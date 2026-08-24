@@ -23,7 +23,7 @@ router.get('/', authenticate, async (req, res, next) => {
 router.patch('/:id/read', authenticate, async (req, res, next) => {
   try {
     const result = await prisma.notification.updateMany({
-      where: { id: req.params.id, userId: req.user!.id },
+      where: { id: String(req.params.id), userId: req.user!.id },
       data: { read: true },
     });
     res.json({ updated: result.count });

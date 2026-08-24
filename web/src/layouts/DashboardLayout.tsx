@@ -1,6 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../context/auth-context';
-import { dashboardPathForRole } from '../components/RequireAuth';
 import type { Role } from '../types';
 
 interface NavItem {
@@ -11,6 +10,7 @@ interface NavItem {
 const NAV: Record<Role, NavItem[]> = {
   FARMER: [
     { to: '/farmer', label: 'Overview' },
+    { to: '/farmer/profile', label: 'My Profile' },
     { to: '/farmer/farms', label: 'My Farms' },
     { to: '/farmer/availability', label: 'Tea Availability' },
     { to: '/farmer/collections', label: 'Collections' },

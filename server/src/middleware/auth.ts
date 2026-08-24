@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { prisma } from '../lib/prisma.js';
+import type { Role } from '../generated/prisma/client.js';
 import { ApiError } from '../lib/api-error.js';
 
 export async function authenticate(req: Request, _res: Response, next: NextFunction) {

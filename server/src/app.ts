@@ -5,6 +5,12 @@ import authRoutes from './modules/auth/auth.routes.js';
 import usersRoutes from './modules/users/users.routes.js';
 import notificationsRoutes from './modules/notifications/notifications.routes.js';
 import paymentsRoutes from './modules/payments/payments.routes.js';
+import farmersRoutes from './modules/farmers/farmers.routes.js';
+import farmsRoutes from './modules/farms/farms.routes.js';
+import teaRoutes from './modules/tea/tea.routes.js';
+import collectionsRoutes from './modules/collections/collections.routes.js';
+import pricesRoutes from './modules/prices/prices.routes.js';
+import reportsRoutes from './modules/reports/reports.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 
 export function createApp() {
@@ -28,6 +34,12 @@ export function createApp() {
   app.use('/api/users', usersRoutes);
   app.use('/api/notifications', notificationsRoutes);
   app.use('/api/payments', paymentsRoutes);
+  app.use('/api/farmers', farmersRoutes);
+  app.use('/api/farms', farmsRoutes);
+  app.use('/api/tea', teaRoutes);
+  app.use('/api/collections', collectionsRoutes);
+  app.use('/api/prices', pricesRoutes);
+  app.use('/api/reports', reportsRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

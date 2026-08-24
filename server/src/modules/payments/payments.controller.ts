@@ -21,7 +21,7 @@ export async function payFarmer(req: Request, res: Response, next: NextFunction)
 
 export async function getPayment(req: Request, res: Response, next: NextFunction) {
   try {
-    const payment = await service.getPayment(req.params.id, req.user!);
+    const payment = await service.getPayment(String(req.params.id), req.user!);
     res.json({ payment });
   } catch (err) {
     next(err);
@@ -30,7 +30,7 @@ export async function getPayment(req: Request, res: Response, next: NextFunction
 
 export async function verifyPayment(req: Request, res: Response, next: NextFunction) {
   try {
-    const payment = await service.verifyPayment(req.params.id, req.user!);
+    const payment = await service.verifyPayment(String(req.params.id), req.user!);
     res.json({ payment });
   } catch (err) {
     next(err);
@@ -48,7 +48,7 @@ export async function listPayments(req: Request, res: Response, next: NextFuncti
 
 export async function webhook(req: Request, res: Response, next: NextFunction) {
   try {
-    const result = await service.handleWebhook(req.body as Buffer, req.headers['x-paystack-signature']);
+    const result = await service.handleWebhook(req.body as Buffer, req.headers['x-paystack-signature'] as string | undefined);
     res.json(result);
   } catch (err) {
     next(err);
