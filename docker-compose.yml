@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tealink-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tealink
+      POSTGRES_PASSWORD: tealink_dev_password
+      POSTGRES_DB: tealink
+    ports:
+      - "5432:5432"
+    volumes:
+      - tealink_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tealink -d tealink"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  tealink_pgdata:

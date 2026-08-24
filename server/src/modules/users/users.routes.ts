@@ -1,0 +1,93 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import type { Role } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { ApiError } from '../../lib/api-error.js';
+import { authenticate, requireRole } from '../../middleware/auth.js';
+import { validate } from '../../middleware/validate.js';
+
+const router = Router();
+
+const updateMeSchema = z.object({
+  name: z.string().min(2).max(120).optional(),
+  phone: z
+    .string()
+    .regex(/^(?:\+?254|0)(?:7|1)\d{8}$/, 'Must be a valid Kenyan phone number')
+    .optional(),
+});
+
+router.get('/me', authenticate, async (req, res, next) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user!.id },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        role: true,
+        status: true,
+        createdAt: true,
+      },
+    });
+    if (!user) throw ApiError.notFound('User not found');
+    res.json({ user });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/me', authenticate, validate(updateMeSchema), async (req, res, next) => {
+  try {
+    const user = await prisma.user.update({
+      where: { id: req.user!.id },
+      data: req.body,
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        role: true,
+        status: true,
+        updatedAt: true,
+      },
+    });
+    res.json({ user });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/', authenticate, requireRole('ADMIN'), async (req, res, next) => {
+  try {
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const limit = Math.min(100, Number(req.query.limit) || 20);
+    const role = req.query.role as Role | undefined;
+
+    const where = role ? { role } : {};
+    const [users, total] = await Promise.all([
+      prisma.user.findMany({
+        where,
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+          role: true,
+          status: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.user.count({ where }),
+    ]);
+
+    res.json({ users, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+export default router;

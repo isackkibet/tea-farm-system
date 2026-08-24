@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --color-tea-50: #f0fdf4;
+  --color-tea-100: #dcfce7;
+  --color-tea-200: #bbf7d0;
+  --color-tea-500: #22c55e;
+  --color-tea-600: #16a34a;
+  --color-tea-700: #15803d;
+  --color-tea-800: #166534;
+  --color-tea-900: #14532d;
+}
+
+body {
+  @apply bg-gray-50 text-gray-900 antialiased;
+}

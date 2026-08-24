@@ -1,0 +1,414 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../server/src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  FARMER
+  BUYER
+  PLUCKER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum TeaAvailabilityStatus {
+  AVAILABLE
+  RESERVED
+  COLLECTED
+  EXPIRED
+}
+
+enum CollectionRequestStatus {
+  PENDING
+  ACCEPTED
+  ON_THE_WAY
+  COLLECTED
+  CANCELLED
+}
+
+enum CollectionStatus {
+  RECORDED
+  CONFIRMED
+  DISPUTED
+  CANCELLED
+}
+
+enum PaymentDirection {
+  INCOMING
+  OUTGOING
+}
+
+enum PaymentMethod {
+  MPESA
+}
+
+enum PaymentProvider {
+  PAYSTACK
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  SUCCESS
+  FAILED
+  CANCELLED
+}
+
+enum JobStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ApplicationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  COMPLETED
+}
+
+enum LedgerDirection {
+  CREDIT
+  DEBIT
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  phone        String     @unique
+  passwordHash String
+  role         Role
+  status       UserStatus @default(ACTIVE)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  farmerProfile        FarmerProfile?
+  buyerProfile         BuyerProfile?
+  pluckerProfile       PluckerProfile?
+  farms                Farm[]
+  teaCollectionsFarmer TeaCollection[]      @relation("CollectionFarmer")
+  teaCollectionsBuyer  TeaCollection[]      @relation("CollectionBuyer")
+  availabilityPosts    TeaAvailability[]
+  collectionRequests   CollectionRequest[]
+  paymentsInitiated    Payment[]            @relation("PaymentInitiator")
+  paymentsReceived     Payment[]            @relation("PaymentRecipientUser")
+  pluckingJobs         PluckingJob[]
+  jobApplications      JobApplication[]
+  ratingsGiven         Rating[]             @relation("RatingFrom")
+  ratingsReceived      Rating[]             @relation("RatingTo")
+  notifications        Notification[]
+  walletEntries        WalletLedger[]
+  expenses             Expense[]
+  auditLogs            AuditLog[]
+  teaPricesAsBuyer     TeaPrice[]          @relation("TeaPriceBuyer")
+  payoutAccount        PaymentRecipient?   @relation("PaymentRecipientProfile")
+  incomingRequests     CollectionRequest[] @relation("CollectionRequestBuyer")
+
+  @@map("users")
+}
+
+model FarmerProfile {
+  id                 String             @id @default(cuid())
+  userId             String             @unique
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nationalId         String?
+  farmName           String?
+  farmSizeAcres      Decimal?           @db.Decimal(8, 2)
+  location           String?
+  latitude           Float?
+  longitude          Float?
+  teaVariety         String?
+  mpesaPhone         String?
+  profilePhoto       String?
+  verificationStatus VerificationStatus @default(PENDING)
+  createdAt          DateTime           @default(now())
+
+  @@map("farmer_profiles")
+}
+
+model BuyerProfile {
+  id                 String             @id @default(cuid())
+  userId             String             @unique
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName        String?
+  location           String?
+  latitude           Float?
+  longitude          Float?
+  mpesaPhone         String?
+  verificationStatus VerificationStatus @default(PENDING)
+  createdAt          DateTime           @default(now())
+
+  @@map("buyer_profiles")
+}
+
+model PluckerProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  experienceYears Int      @default(0)
+  dailyCapacityKg Decimal  @default(0) @db.Decimal(8, 2)
+  location        String?
+  latitude        Float?
+  longitude       Float?
+  available       Boolean  @default(true)
+  rating          Float    @default(0)
+  verified        Boolean  @default(false)
+  mpesaPhone      String?
+  createdAt       DateTime @default(now())
+
+  @@map("plucker_profiles")
+}
+
+model Farm {
+  id         String   @id @default(cuid())
+  farmerId   String
+  farmer     User     @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  name       String
+  sizeAcres  Decimal? @db.Decimal(8, 2)
+  location   String?
+  latitude   Float?
+  longitude  Float?
+  teaVariety String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("farms")
+}
+
+model TeaAvailability {
+  id            String                @id @default(cuid())
+  farmerId      String
+  farmer        User                  @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  estimatedKg   Decimal               @db.Decimal(10, 2)
+  availableDate DateTime
+  status        TeaAvailabilityStatus @default(AVAILABLE)
+  latitude      Float?
+  longitude     Float?
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  @@map("tea_availability")
+}
+
+model TeaPrice {
+  id            String   @id @default(cuid())
+  buyerId       String?
+  buyer         User?    @relation("TeaPriceBuyer", fields: [buyerId], references: [id], onDelete: SetNull)
+  pricePerKg    Decimal  @db.Decimal(10, 2)
+  effectiveDate DateTime @default(now())
+  createdAt     DateTime @default(now())
+
+  @@map("tea_prices")
+}
+
+model TeaCollection {
+  id              String           @id @default(cuid())
+  farmerId        String
+  farmer          User             @relation("CollectionFarmer", fields: [farmerId], references: [id], onDelete: Cascade)
+  buyerId         String
+  buyer           User             @relation("CollectionBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  collectionDate  DateTime         @default(now())
+  weightKg        Decimal          @db.Decimal(10, 2)
+  pricePerKg      Decimal          @db.Decimal(10, 2)
+  grossAmount     Decimal          @db.Decimal(12, 2)
+  paymentStatus   PaymentStatus    @default(PENDING)
+  collectionStatus CollectionStatus @default(RECORDED)
+  notes           String?
+  createdAt       DateTime         @default(now())
+
+  payments Payment[]
+
+  @@map("tea_collections")
+}
+
+model CollectionRequest {
+  id           String                 @id @default(cuid())
+  farmerId     String
+  farmer       User                   @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  buyerId      String
+  buyer        User                   @relation("CollectionRequestBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  estimatedKg  Decimal                @db.Decimal(10, 2)
+  requestedDate DateTime
+  status       CollectionRequestStatus @default(PENDING)
+  location     String?
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+
+  @@map("collection_requests")
+}
+
+model PaymentRecipient {
+  id            String   @id @default(cuid())
+  farmerId      String   @unique
+  farmer        User     @relation("PaymentRecipientProfile", fields: [farmerId], references: [id], onDelete: Cascade)
+  recipientCode String
+  accountName   String
+  accountPhone  String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("payment_recipients")
+}
+
+model Payment {
+  id                String          @id @default(cuid())
+  initiatorId       String
+  initiator         User            @relation("PaymentInitiator", fields: [initiatorId], references: [id])
+  recipientUserId   String?
+  recipientUser     User?           @relation("PaymentRecipientUser", fields: [recipientUserId], references: [id])
+  teaCollectionId   String?
+  teaCollection     TeaCollection?  @relation(fields: [teaCollectionId], references: [id], onDelete: SetNull)
+  direction         PaymentDirection
+  amount            Decimal         @db.Decimal(12, 2)
+  currency          String          @default("KES")
+  method            PaymentMethod
+  provider          PaymentProvider
+  providerReference String          @unique
+  purpose           String?
+  status            PaymentStatus   @default(PENDING)
+  failureReason     String?
+  initiatedAt       DateTime        @default(now())
+  completedAt       DateTime?
+
+  transactions PaymentTransaction[]
+
+  @@map("payments")
+}
+
+model PaymentTransaction {
+  id                String   @id @default(cuid())
+  paymentId         String
+  payment           Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  eventType         String
+  providerReference String?
+  payload           Json
+  receivedAt        DateTime @default(now())
+
+  @@map("payment_transactions")
+}
+
+model PluckingJob {
+  id             String    @id @default(cuid())
+  farmerId       String
+  farmer         User      @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  title          String
+  description    String?
+  farmName       String
+  location       String
+  latitude       Float?
+  longitude      Float?
+  workersNeeded  Int
+  expectedDate   DateTime
+  payPerKg       Decimal   @db.Decimal(10, 2)
+  status         JobStatus @default(OPEN)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  applications JobApplication[]
+
+  @@map("plucking_jobs")
+}
+
+model JobApplication {
+  id         String            @id @default(cuid())
+  jobId      String
+  job        PluckingJob       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  pluckerId  String
+  plucker    User              @relation(fields: [pluckerId], references: [id], onDelete: Cascade)
+  status     ApplicationStatus @default(PENDING)
+  message    String?
+  appliedAt  DateTime          @default(now())
+  decidedAt  DateTime?
+
+  @@unique([jobId, pluckerId])
+  @@map("job_applications")
+}
+
+model Rating {
+  id          String   @id @default(cuid())
+  fromUserId  String
+  fromUser    User     @relation("RatingFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUserId    String
+  toUser      User     @relation("RatingTo", fields: [toUserId], references: [id], onDelete: Cascade)
+  rating      Int
+  comment     String?
+  collectionId String?
+  jobId       String?
+  createdAt   DateTime @default(now())
+
+  @@unique([fromUserId, toUserId, collectionId])
+  @@map("ratings")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  type      String?
+  read      Boolean  @default(false)
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+  @@map("notifications")
+}
+
+model WalletLedger {
+  id           String         @id @default(cuid())
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  direction    LedgerDirection
+  amount       Decimal        @db.Decimal(12, 2)
+  reference    String?
+  description  String?
+  balanceAfter Decimal?       @db.Decimal(12, 2)
+  createdAt    DateTime       @default(now())
+
+  @@index([userId, createdAt])
+  @@map("wallet_ledger")
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    String
+  amount      Decimal  @db.Decimal(12, 2)
+  description String?
+  incurredOn  DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  @@map("expenses")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String?
+  entityId  String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("audit_logs")
+}
