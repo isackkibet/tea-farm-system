@@ -35,12 +35,14 @@ import { FarmAttendancePage } from './pages/farmer/FarmAttendancePage';
 import { FarmProductionPage } from './pages/farmer/FarmProductionPage';
 import { FarmFieldsPage } from './pages/farmer/FarmFieldsPage';
 import { FarmActivitiesPage } from './pages/farmer/FarmActivitiesPage';
+import { FarmerAnalyticsPage } from './pages/farmer/FarmerAnalyticsPage';
 import { ManagerDashboard } from './pages/manager/ManagerDashboard';
 import { ManagerFarmsPage } from './pages/manager/ManagerFarmsPage';
 import { ManagerWorkersPage } from './pages/manager/ManagerWorkersPage';
 import { ManagerAttendancePage } from './pages/manager/ManagerAttendancePage';
 import { ManagerProductionPage } from './pages/manager/ManagerProductionPage';
 import { ManagerInvitationsPage } from './pages/manager/ManagerInvitationsPage';
+import { ManagerAnalyticsPage } from './pages/manager/ManagerAnalyticsPage';
 import { PluckerDashboard } from './pages/plucker/PluckerDashboard';
 import { PluckerJobsPage } from './pages/plucker/PluckerJobsPage';
 import { PluckerApplicationsPage } from './pages/plucker/PluckerApplicationsPage';
@@ -101,6 +103,7 @@ export default function App() {
           <Route path="fields" element={<FarmFieldsPage />} />
           <Route path="activities" element={<FarmActivitiesPage />} />
           <Route path="managers" element={<FarmerManagersPage />} />
+          <Route path="analytics" element={<FarmerAnalyticsPage />} />
           <Route path="*" element={<PlaceholderPage title="Farmer section" phase={3} />} />
         </Route>
 
@@ -119,6 +122,7 @@ export default function App() {
           <Route path="attendance" element={<ManagerAttendancePage />} />
           <Route path="production" element={<ManagerProductionPage />} />
           <Route path="invitations" element={<ManagerInvitationsPage />} />
+          <Route path="analytics" element={<ManagerAnalyticsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="*" element={<PlaceholderPage title="Manager section" phase={6} />} />
         </Route>

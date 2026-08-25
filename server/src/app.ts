@@ -24,6 +24,8 @@ import productionRoutes from './modules/production/production.routes.js';
 import farmManagersRoutes from './modules/farm-managers/farm-managers.routes.js';
 import farmFieldsRoutes from './modules/farm-fields/farm-fields.routes.js';
 import farmActivitiesRoutes from './modules/farm-activities/farm-activities.routes.js';
+import farmAnalyticsRoutes from './modules/farm-analytics/farm-analytics.routes.js';
+import farmAiRoutes from './modules/farm-ai/farm-ai.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 
 export function createApp() {
@@ -66,6 +68,8 @@ export function createApp() {
   app.use('/api/farm-managers', farmManagersRoutes);
   app.use('/api/farm-fields', farmFieldsRoutes);
   app.use('/api/farm-activities', farmActivitiesRoutes);
+  app.use('/api/farm-analytics', farmAnalyticsRoutes);
+  app.use('/api/farm-ai', farmAiRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

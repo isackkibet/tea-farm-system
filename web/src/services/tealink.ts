@@ -502,3 +502,34 @@ export const farmActivityService = {
     return api<{ totalActivities: number; totalCost: number; byType: Record<string, { count: number; totalCost: number }> }>(`/farm-activities/summary?${qs}`);
   },
 };
+
+export const farmAnalyticsService = {
+  dashboard: (farmId: string, from?: string, to?: string) => {
+    const qs = new URLSearchParams({ farmId });
+    if (from) qs.set('from', from);
+    if (to) qs.set('to', to);
+    return api<any>(`/farm-analytics/dashboard?${qs}`);
+  },
+
+  fieldComparison: (farmId: string, from?: string, to?: string) => {
+    const qs = new URLSearchParams({ farmId });
+    if (from) qs.set('from', from);
+    if (to) qs.set('to', to);
+    return api<any>(`/farm-analytics/fields?${qs}`);
+  },
+
+  workerRankings: (farmId: string, from?: string, to?: string) => {
+    const qs = new URLSearchParams({ farmId });
+    if (from) qs.set('from', from);
+    if (to) qs.set('to', to);
+    return api<any>(`/farm-analytics/workers?${qs}`);
+  },
+};
+
+export const farmAiService = {
+  chat: (farmId: string, message: string) =>
+    api<{ response: string; intent: string; period: string }>('/farm-ai/chat', {
+      method: 'POST',
+      body: JSON.stringify({ farmId, message }),
+    }),
+};
