@@ -13,11 +13,13 @@ import { BuyerReportsPage } from './pages/buyer/BuyerReportsPage';
 import { BuyerPaymentsPage } from './pages/buyer/BuyerPaymentsPage';
 import { BuyerFarmersPage } from './pages/buyer/BuyerFarmersPage';
 import { BuyerExpensesPage } from './pages/buyer/BuyerExpensesPage';
+import { BuyerNearbyMapPage } from './pages/buyer/BuyerNearbyMapPage';
 import { BuyerCollectionRequestsPage } from './pages/buyer/BuyerCollectionRequestsPage';
 import { BuyerStkPushPage } from './pages/buyer/BuyerStkPushPage';
 import { FarmerCollectionRequestsPage } from './pages/farmer/FarmerCollectionRequestsPage';
 import { ReceiptPage } from './pages/shared/ReceiptPage';
 import { JobDetailPage } from './pages/shared/JobDetailPage';
+import { NotificationsPage } from './pages/shared/NotificationsPage';
 import { FarmerDashboard } from './pages/farmer/FarmerDashboard';
 import { FarmerProfilePage } from './pages/farmer/FarmerProfilePage';
 import { FarmerFarmsPage } from './pages/farmer/FarmerFarmsPage';
@@ -78,6 +80,7 @@ export default function App() {
           <Route path="jobs/:id" element={<JobDetailPage />} />
           <Route path="pluckers" element={<FarmerPluckersPage />} />
           <Route path="requests" element={<FarmerCollectionRequestsPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="*" element={<PlaceholderPage title="Farmer section" phase={3} />} />
         </Route>
 
@@ -91,6 +94,7 @@ export default function App() {
           }
         >
           <Route index element={<BuyerDashboard />} />
+          <Route path="nearby-map" element={<BuyerNearbyMapPage />} />
           <Route path="find-tea" element={<BuyerFindTeaPage />} />
           <Route path="farmers" element={<BuyerFarmersPage />} />
           <Route path="collections" element={<BuyerCollectionsPage />} />
@@ -100,6 +104,7 @@ export default function App() {
           <Route path="expenses" element={<BuyerExpensesPage />} />
           <Route path="requests" element={<BuyerCollectionRequestsPage />} />
           <Route path="stk" element={<BuyerStkPushPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="*" element={<PlaceholderPage title="Buyer section" phase={4} />} />
         </Route>
 
@@ -119,6 +124,7 @@ export default function App() {
           <Route path="profile" element={<PluckerProfilePage />} />
           <Route path="schedule" element={<PluckerSchedulePage />} />
           <Route path="earnings" element={<PluckerEarningsPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="*" element={<PlaceholderPage title="Plucker section" phase={5} />} />
         </Route>
 
@@ -136,6 +142,7 @@ export default function App() {
           <Route path="verifications" element={<AdminVerificationsPage />} />
           <Route path="payments" element={<AdminPaymentsPage />} />
           <Route path="audit-logs" element={<AdminAuditLogsPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="*" element={<PlaceholderPage title="Admin section" phase={5} />} />
         </Route>
 

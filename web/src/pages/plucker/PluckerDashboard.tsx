@@ -24,6 +24,13 @@ const APP_STATUS: Record<string, { label: string; variant: 'green' | 'amber' | '
   CANCELLED: { label: 'Cancelled', variant: 'gray' },
 };
 
+const JOB_STATUS: Record<string, { label: string; variant: 'green' | 'amber' | 'red' | 'gray' | 'blue' }> = {
+  OPEN: { label: 'Open', variant: 'green' },
+  IN_PROGRESS: { label: 'In Progress', variant: 'amber' },
+  COMPLETED: { label: 'Completed', variant: 'blue' },
+  CANCELLED: { label: 'Cancelled', variant: 'gray' },
+};
+
 export function PluckerDashboard() {
   const { user } = useAuth();
   const [profile, setProfile] = useState<PluckerProfile | null>(null);
@@ -47,12 +54,18 @@ export function PluckerDashboard() {
 
   const completedJobs = applications.filter((a) => a.status === 'COMPLETED').length;
   const pendingApps = applications.filter((a) => a.status === 'PENDING').length;
-  const acceptedApps = applications.filter((a) => a.status === 'ACCEPTED').length;
+  const totalKgPlucked = applications
+    .filter((a) => a.status === 'COMPLETED' && a.job?.estimatedKg)
+    .reduce((sum, a) => sum + Number(a.job?.estimatedKg ?? 0), 0);
+  const totalEarnings = applications
+    .filter((a) => a.status === 'COMPLETED' && a.job?.estimatedKg && a.job?.payPerKg)
+    .reduce((sum, a) => sum + Number(a.job?.estimatedKg ?? 0) * Number(a.job?.payPerKg ?? 0), 0);
+
   const firstName = user?.name?.split(' ')[0] ?? 'there';
 
   return (
     <div className="space-y-6">
-      {/* ── Header ── */}
+      {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
@@ -65,7 +78,7 @@ export function PluckerDashboard() {
         </Button>
       </div>
 
-      {/* ── Profile incomplete banner ── */}
+      {/* Profile incomplete banner */}
       {!loading && profile && !profile.verified && (
         <div className="flex flex-col gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -80,43 +93,53 @@ export function PluckerDashboard() {
         </div>
       )}
 
-      {/* ── Stat cards ── */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard
-          label="Your Rating"
-          value={profile ? `${Number(profile.rating).toFixed(1)} ★` : '—'}
-          sub={profile?.verified ? '✓ Verified plucker' : 'Not yet verified'}
-          icon={<span>⭐</span>}
-        />
-        <StatCard
-          label="Open Jobs"
-          value={String(openJobs)}
-          sub="Available nearby"
-          accent="blue"
-          icon={<span>🌱</span>}
-        />
-        <StatCard
-          label="Applications"
-          value={String(applications.length)}
-          sub={`${pendingApps} pending · ${acceptedApps} accepted`}
-          accent="amber"
-          icon={<span>📝</span>}
-        />
-        <StatCard
-          label="Completed"
-          value={String(completedJobs)}
-          sub="Finished jobs"
-          accent="green"
-          icon={<span>✅</span>}
-        />
+      {/* ── MY WORK Stats ── */}
+      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400">My Work</h2>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+          <StatCard
+            label="Jobs Completed"
+            value={String(completedJobs)}
+            sub="Finished successfully"
+            icon={<span>✅</span>}
+          />
+          <StatCard
+            label="KG Plucked"
+            value={`${totalKgPlucked.toLocaleString()} KG`}
+            sub="Total tea plucked"
+            accent="blue"
+            icon={<span>🍃</span>}
+          />
+          <StatCard
+            label="Earnings"
+            value={`KSh ${totalEarnings.toLocaleString()}`}
+            sub="Total earned"
+            accent="green"
+            icon={<span>💰</span>}
+          />
+          <StatCard
+            label="Rating"
+            value={profile ? `${Number(profile.rating).toFixed(1)} ⭐` : '—'}
+            sub={profile?.verified ? '✓ Verified' : 'Not verified'}
+            accent="amber"
+            icon={<span>⭐</span>}
+          />
+          <StatCard
+            label="Open Jobs"
+            value={String(openJobs)}
+            sub="Available nearby"
+            accent="blue"
+            icon={<span>🌱</span>}
+          />
+        </div>
       </div>
 
-      {/* ── Jobs + Applications ── */}
+      {/* ── Two-column: Jobs + Applications ── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Open jobs nearby */}
         <Card>
           <CardHeader
-            title="Jobs Near You"
+            title="🌱 Jobs Near You"
             subtitle={openJobs > 0 ? `${openJobs} open positions` : undefined}
             action={
               <Link to="/plucker/find-jobs" className="text-xs font-medium text-tea-600 hover:text-tea-700">
@@ -125,44 +148,46 @@ export function PluckerDashboard() {
             }
           />
           <ul className="mt-4 divide-y divide-gray-100">
-            {recentJobs.map((j) => (
-              <li key={j.id} className="py-3">
-                <Link to={`/plucker/jobs/${j.id}`} className="group flex items-start justify-between gap-2">
-                  <div>
-                    <p className="text-sm font-semibold group-hover:text-tea-600">{j.title}</p>
-                    <p className="mt-0.5 text-xs text-gray-400">
-                      {j.farmName} · KSh {Number(j.payPerKg).toLocaleString()}/kg
-                    </p>
-                    <p className="mt-0.5 text-xs text-gray-400">
-                      📅 {new Date(j.expectedDate).toLocaleDateString()}
-                    </p>
-                  </div>
-                  {j.distanceKm != null && (
-                    <span className="shrink-0 text-xs text-gray-400">📍 {j.distanceKm} km</span>
-                  )}
-                </Link>
-              </li>
-            ))}
+            {recentJobs.map((j) => {
+              const s = JOB_STATUS[j.status] ?? { label: j.status, variant: 'gray' as const };
+              return (
+                <li key={j.id} className="py-3">
+                  <Link to={`/plucker/jobs/${j.id}`} className="group flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-semibold group-hover:text-tea-600">{j.title}</p>
+                      <p className="mt-0.5 text-xs text-gray-400">
+                        {j.farmName} · KSh {Number(j.payPerKg).toLocaleString()}/kg
+                      </p>
+                      <p className="mt-0.5 text-xs text-gray-400">
+                        📅 {new Date(j.expectedDate).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <div className="flex flex-col items-end gap-1">
+                      {j.distanceKm != null && (
+                        <span className="shrink-0 text-xs text-gray-400">📍 {j.distanceKm} km</span>
+                      )}
+                      <Badge variant={s.variant}>{s.label}</Badge>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
           {recentJobs.length === 0 && !loading && (
-            <EmptyState
-              icon="🌱"
-              title="No open jobs right now"
-              description="New plucking jobs will appear here as farmers post them."
-            />
+            <EmptyState icon="🌱" title="No open jobs" description="New plucking jobs will appear here as farmers post them." />
           )}
         </Card>
 
         {/* My applications */}
         <Card>
           <CardHeader
-            title="My Applications"
+            title="📝 My Applications"
             action={
               pendingApps > 0 ? <Badge variant="amber">{pendingApps} pending</Badge> : undefined
             }
           />
           <ul className="mt-4 divide-y divide-gray-100">
-            {applications.slice(0, 4).map((a) => {
+            {applications.slice(0, 5).map((a) => {
               const s = APP_STATUS[a.status] ?? { label: a.status, variant: 'gray' as const };
               return (
                 <li key={a.id} className="flex items-center justify-between py-3">
@@ -181,7 +206,7 @@ export function PluckerDashboard() {
             <EmptyState
               icon="📝"
               title="No applications yet"
-              description="Apply to jobs nearby and track their status here."
+              description="Apply to jobs and track them here."
               action={<Button href="/plucker/find-jobs" size="sm">Find jobs</Button>}
             />
           )}
@@ -195,7 +220,7 @@ export function PluckerDashboard() {
         </Card>
       </div>
 
-      {/* ── Quick actions ── */}
+      {/* Quick actions */}
       <Card>
         <CardHeader title="Quick Actions" />
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">

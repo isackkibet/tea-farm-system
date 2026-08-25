@@ -3,10 +3,10 @@ import { Link } from 'react-router';
 import { StatCard } from '../../components/StatCard';
 import { Card, CardHeader } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
-import { EmptyState } from '../../components/ui/EmptyState';
 import { Button } from '../../components/ui/Button';
+import { EmptyState } from '../../components/ui/EmptyState';
 import { useAuth } from '../../context/auth-context';
-import { farmerService, teaService, collectionService } from '../../services/tealink';
+import { farmerService, teaService, collectionService, pluckerService } from '../../services/tealink';
 import { api } from '../../api/client';
 import type { TeaAvailability } from '../../types';
 
@@ -39,6 +39,9 @@ export function FarmerDashboard() {
   const [collections, setCollections] = useState({ weightKg: 0, grossAmount: 0, count: 0 });
   const [pendingRequests, setPendingRequests] = useState<CollectionRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [jobs, setJobs] = useState(0);
+  const [rating] = useState<number | null>(null);
+  const [availablePluckers, setAvailablePluckers] = useState(0);
 
   useEffect(() => {
     Promise.all([
@@ -55,6 +58,12 @@ export function FarmerDashboard() {
         ),
       api<{ items: CollectionRequest[] }>('/requests?status=PENDING')
         .then((r) => setPendingRequests(r.items))
+        .catch(() => {}),
+      api<{ pagination: { total: number } }>('/jobs?status=OPEN')
+        .then((r) => setJobs(r.pagination.total))
+        .catch(() => {}),
+      pluckerService.list({ available: true })
+        .then((r) => setAvailablePluckers(r.items.length))
         .catch(() => {}),
     ])
       .then(([availabilityRes, profileRes]) => {
@@ -76,7 +85,7 @@ export function FarmerDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* ── Header ── */}
+      {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
@@ -89,7 +98,7 @@ export function FarmerDashboard() {
         </Button>
       </div>
 
-      {/* ── Profile incomplete banner ── */}
+      {/* Profile incomplete banner */}
       {!loading && !profileComplete && (
         <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -104,43 +113,53 @@ export function FarmerDashboard() {
         </div>
       )}
 
-      {/* ── Stat cards ── */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard
-          label="Tea Available"
-          value={`${activeKg} KG`}
-          sub="Visible to nearby buyers"
-          icon={<span>🍃</span>}
-        />
-        <StatCard
-          label="Active Posts"
-          value={String(activePosts.length)}
-          sub="Availability declarations"
-          accent="blue"
-          icon={<span>📋</span>}
-        />
-        <StatCard
-          label="Collections"
-          value={String(collections.count)}
-          sub={`${collections.weightKg} KG total`}
-          accent="amber"
-          icon={<span>📦</span>}
-        />
-        <StatCard
-          label="Total Earnings"
-          value={`KSh ${collections.grossAmount.toLocaleString()}`}
-          sub="Via M-PESA payments"
-          accent="green"
-          icon={<span>💰</span>}
-        />
+      {/* ── MY FARM Stats ── */}
+      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400">My Farm</h2>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+          <StatCard
+            label="Tea Sold"
+            value={`${collections.weightKg.toLocaleString()} KG`}
+            sub="Total tea sold"
+            icon={<span>🌱</span>}
+          />
+          <StatCard
+            label="Earnings"
+            value={`KSh ${collections.grossAmount.toLocaleString()}`}
+            sub="Total earned"
+            accent="green"
+            icon={<span>💰</span>}
+          />
+          <StatCard
+            label="Collections"
+            value={String(collections.count)}
+            sub="Total deliveries"
+            accent="blue"
+            icon={<span>📦</span>}
+          />
+          <StatCard
+            label="Rating"
+            value={rating != null ? `${rating.toFixed(1)} ⭐` : '—'}
+            sub="Buyer ratings"
+            accent="amber"
+            icon={<span>⭐</span>}
+          />
+          <StatCard
+            label="Tea Available"
+            value={`${activeKg} KG`}
+            sub="Visible to buyers"
+            accent="green"
+            icon={<span>🍃</span>}
+          />
+        </div>
       </div>
 
-      {/* ── Pending requests + Availability ── */}
+      {/* ── Two-column layout ── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Pending collection requests */}
         <Card>
           <CardHeader
-            title="Collection Requests"
+            title="📥 Collection Requests"
             subtitle={pendingRequests.length > 0 ? `${pendingRequests.length} pending` : 'No new requests'}
             action={
               pendingRequests.length > 0 ? (
@@ -154,8 +173,7 @@ export function FarmerDashboard() {
                 <div>
                   <p className="text-sm font-medium">{req.buyer?.name ?? 'Unknown buyer'}</p>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    {Number(req.estimatedKg)} KG requested ·{' '}
-                    {new Date(req.createdAt).toLocaleDateString()}
+                    {Number(req.estimatedKg)} KG · {new Date(req.createdAt).toLocaleDateString()}
                   </p>
                 </div>
                 <Badge variant="amber">Pending</Badge>
@@ -163,26 +181,19 @@ export function FarmerDashboard() {
             ))}
           </ul>
           {pendingRequests.length === 0 && !loading && (
-            <EmptyState
-              icon="📥"
-              title="No pending requests"
-              description="When buyers request your tea, they'll appear here."
-            />
+            <EmptyState icon="📥" title="No pending requests" description="When buyers request your tea, they'll appear here." />
           )}
           <div className="mt-4 border-t border-gray-100 pt-4">
-            <Link
-              to="/farmer/requests"
-              className="text-sm font-medium text-tea-600 hover:text-tea-700"
-            >
+            <Link to="/farmer/requests" className="text-sm font-medium text-tea-600 hover:text-tea-700">
               View all requests →
             </Link>
           </div>
         </Card>
 
-        {/* Current availability */}
+        {/* Tea availability */}
         <Card>
           <CardHeader
-            title="My Tea Availability"
+            title="🍃 Tea Availability"
             action={
               <Link to="/farmer/availability" className="text-xs font-medium text-tea-600 hover:text-tea-700">
                 + Declare
@@ -215,10 +226,7 @@ export function FarmerDashboard() {
           )}
           {activePosts.length > 0 && (
             <div className="mt-4 border-t border-gray-100 pt-4">
-              <Link
-                to="/farmer/availability"
-                className="text-sm font-medium text-tea-600 hover:text-tea-700"
-              >
+              <Link to="/farmer/availability" className="text-sm font-medium text-tea-600 hover:text-tea-700">
                 Manage availability →
               </Link>
             </div>
@@ -226,7 +234,52 @@ export function FarmerDashboard() {
         </Card>
       </div>
 
-      {/* ── Quick actions strip ── */}
+      {/* ── Plucking Jobs + Pluckers ── */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader
+            title="👷 Plucking Jobs"
+            subtitle={jobs > 0 ? `${jobs} open` : undefined}
+            action={
+              <Link to="/farmer/jobs" className="text-xs font-medium text-tea-600 hover:text-tea-700">
+                Manage →
+              </Link>
+            }
+          />
+          <div className="mt-4 text-center py-4">
+            <p className="text-3xl font-bold text-tea-600">{jobs}</p>
+            <p className="mt-1 text-sm text-gray-500">Open jobs posted</p>
+          </div>
+          <div className="mt-3 border-t border-gray-100 pt-3">
+            <Link to="/farmer/jobs" className="text-sm font-medium text-tea-600 hover:text-tea-700">
+              Post or manage jobs →
+            </Link>
+          </div>
+        </Card>
+
+        <Card>
+          <CardHeader
+            title="🔍 Available Pluckers"
+            subtitle={availablePluckers > 0 ? `${availablePluckers} available` : undefined}
+            action={
+              <Link to="/farmer/pluckers" className="text-xs font-medium text-tea-600 hover:text-tea-700">
+                Browse →
+              </Link>
+            }
+          />
+          <div className="mt-4 text-center py-4">
+            <p className="text-3xl font-bold text-blue-600">{availablePluckers}</p>
+            <p className="mt-1 text-sm text-gray-500">Pluckers near you</p>
+          </div>
+          <div className="mt-3 border-t border-gray-100 pt-3">
+            <Link to="/farmer/pluckers" className="text-sm font-medium text-tea-600 hover:text-tea-700">
+              Find pluckers for your farm →
+            </Link>
+          </div>
+        </Card>
+      </div>
+
+      {/* Quick actions */}
       <Card>
         <CardHeader title="Quick Actions" />
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">

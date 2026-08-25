@@ -32,4 +32,27 @@ router.patch('/:id/read', authenticate, async (req, res, next) => {
   }
 });
 
+router.patch('/mark-all-read', authenticate, async (req, res, next) => {
+  try {
+    const result = await prisma.notification.updateMany({
+      where: { userId: req.user!.id, read: false },
+      data: { read: true },
+    });
+    res.json({ updated: result.count });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/:id', authenticate, async (req, res, next) => {
+  try {
+    const result = await prisma.notification.deleteMany({
+      where: { id: String(req.params.id), userId: req.user!.id },
+    });
+    res.json({ deleted: result.count });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;

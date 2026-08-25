@@ -74,6 +74,8 @@ export interface TeaAvailability {
   farmName?: string | null;
   location?: string | null;
   verified?: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
   estimatedKg: number;
   availableDate: string;
   status: 'AVAILABLE' | 'RESERVED' | 'COLLECTED' | 'EXPIRED';

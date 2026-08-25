@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../context/auth-context';
 import { Avatar } from '../components/ui/Avatar';
+import { NotificationBell } from '../components/NotificationBell';
 import type { Role } from '../types';
 
 interface NavItem {
@@ -21,9 +22,11 @@ const NAV: Record<Role, NavItem[]> = {
     { to: '/farmer/payments', label: 'Payments', icon: '💰' },
     { to: '/farmer/jobs', label: 'Plucking Jobs', icon: '👷' },
     { to: '/farmer/pluckers', label: 'Find Pluckers', icon: '🔍' },
+    { to: '/farmer/notifications', label: 'Notifications', icon: '🔔' },
   ],
   BUYER: [
     { to: '/buyer', label: 'Overview', icon: '🏡' },
+    { to: '/buyer/nearby-map', label: 'Nearby Map', icon: '🗺️' },
     { to: '/buyer/find-tea', label: 'Find Tea', icon: '🌱' },
     { to: '/buyer/farmers', label: 'Farmers', icon: '👨‍🌾' },
     { to: '/buyer/requests', label: 'Requests', icon: '📥' },
@@ -32,6 +35,7 @@ const NAV: Record<Role, NavItem[]> = {
     { to: '/buyer/payments', label: 'Payments', icon: '💰' },
     { to: '/buyer/reports', label: 'Reports', icon: '📊' },
     { to: '/buyer/expenses', label: 'Expenses', icon: '🧾' },
+    { to: '/buyer/notifications', label: 'Notifications', icon: '🔔' },
   ],
   PLUCKER: [
     { to: '/plucker', label: 'Overview', icon: '🏡' },
@@ -40,6 +44,7 @@ const NAV: Record<Role, NavItem[]> = {
     { to: '/plucker/profile', label: 'Profile', icon: '👤' },
     { to: '/plucker/schedule', label: 'Schedule', icon: '📅' },
     { to: '/plucker/earnings', label: 'Earnings', icon: '💰' },
+    { to: '/plucker/notifications', label: 'Notifications', icon: '🔔' },
   ],
   ADMIN: [
     { to: '/admin', label: 'Overview', icon: '🏡' },
@@ -47,6 +52,7 @@ const NAV: Record<Role, NavItem[]> = {
     { to: '/admin/verifications', label: 'Verifications', icon: '✅' },
     { to: '/admin/payments', label: 'Payments', icon: '💰' },
     { to: '/admin/audit-logs', label: 'Audit Logs', icon: '📋' },
+    { to: '/admin/notifications', label: 'Notifications', icon: '🔔' },
   ],
 };
 
@@ -185,8 +191,9 @@ export function DashboardLayout() {
           {/* Desktop: page context placeholder — spacer */}
           <div className="hidden flex-1 lg:block" />
 
-          {/* Right side: user avatar */}
-          <div className="flex items-center gap-3">
+          {/* Right side: notification bell + user avatar */}
+          <div className="flex items-center gap-2">
+            <NotificationBell />
             <span className="hidden text-sm font-medium text-gray-700 sm:block">{user.name}</span>
             <Avatar name={user.name} size="sm" />
           </div>
