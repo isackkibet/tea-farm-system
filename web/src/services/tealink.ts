@@ -3,6 +3,7 @@ import type {
   Collection, FarmerProfile, Farm, Payment, PluckerProfile, PluckerSchedule,
   PluckingJob, JobApplication, Receipt, ReportSummary, TeaAvailability, Rating,
   WalletEntry, FarmWorker, Attendance, ProductionRecord, PaymentApproval,
+  FarmManager, FarmInvitation, FarmField, FarmActivity, FarmActivityType,
 } from '../types';
 
 export interface FarmPayload {
@@ -313,18 +314,19 @@ export const farmWorkerService = {
 };
 
 export const attendanceService = {
-  list: (params: { farmId: string; date?: string; from?: string; to?: string }) => {
+  list: (params: { farmId: string; date?: string; from?: string; to?: string; fieldId?: string }) => {
     const qs = new URLSearchParams({ farmId: params.farmId });
     if (params.date) qs.set('date', params.date);
     if (params.from) qs.set('from', params.from);
     if (params.to) qs.set('to', params.to);
+    if (params.fieldId) qs.set('fieldId', params.fieldId);
     return api<{ attendance: Attendance[] }>(`/attendance?${qs}`);
   },
 
-  checkIn: (workerId: string, date?: string, status?: string) =>
+  checkIn: (workerId: string, date?: string, status?: string, fieldId?: string) =>
     api<{ attendance: Attendance }>('/attendance/check-in', {
       method: 'POST',
-      body: JSON.stringify({ workerId, date, status }),
+      body: JSON.stringify({ workerId, date, status, fieldId }),
     }),
 
   checkOut: (workerId: string, date?: string) =>
@@ -333,10 +335,10 @@ export const attendanceService = {
       body: JSON.stringify({ workerId, date }),
     }),
 
-  bulkCheckIn: (workerIds: string[], date?: string, status?: string) =>
+  bulkCheckIn: (workerIds: string[], date?: string, status?: string, fieldId?: string) =>
     api<{ attendance: Attendance[]; count: number }>('/attendance/bulk', {
       method: 'POST',
-      body: JSON.stringify({ workerIds, date, status }),
+      body: JSON.stringify({ workerIds, date, status, fieldId }),
     }),
 };
 
@@ -358,13 +360,13 @@ export const productionService = {
     return api<any>(`/production/summary?${qs}`);
   },
 
-  record: (payload: { workerId: string; date?: string; weightKg: number; payPerKg?: number; notes?: string }) =>
+  record: (payload: { workerId: string; date?: string; weightKg: number; payPerKg?: number; notes?: string; fieldId?: string }) =>
     api<{ record: ProductionRecord }>('/production', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
 
-  bulkRecord: (records: Array<{ workerId: string; weightKg: number; payPerKg?: number; notes?: string }>, date?: string) =>
+  bulkRecord: (records: Array<{ workerId: string; weightKg: number; payPerKg?: number; notes?: string; fieldId?: string }>, date?: string) =>
     api<{ records: ProductionRecord[]; count: number }>('/production/bulk', {
       method: 'POST',
       body: JSON.stringify({ records, date }),
@@ -387,4 +389,116 @@ export const productionService = {
       method: 'PATCH',
       body: JSON.stringify({ status }),
     }),
+};
+
+export const farmManagerService = {
+  invite: (payload: {
+    farmId: string; email: string;
+    canManageWorkers?: boolean; canManageAttendance?: boolean;
+    canManageProduction?: boolean; canViewReports?: boolean;
+    canManagePayments?: boolean; canManageSettings?: boolean; canInviteManagers?: boolean;
+  }) =>
+    api<{ invitation: FarmInvitation }>('/farm-managers/invite', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  list: (farmId?: string) => {
+    const qs = farmId ? `?farmId=${farmId}` : '';
+    return api<{ managers: FarmManager[] }>(`/farm-managers${qs}`);
+  },
+
+  updatePermissions: (id: string, payload: Partial<{
+    canManageWorkers: boolean; canManageAttendance: boolean;
+    canManageProduction: boolean; canViewReports: boolean;
+    canManagePayments: boolean; canManageSettings: boolean; canInviteManagers: boolean;
+  }>) =>
+    api<{ manager: FarmManager }>(`/farm-managers/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  revoke: (id: string) =>
+    api<{ deleted: boolean }>(`/farm-managers/${id}`, { method: 'DELETE' }),
+
+  acceptInvitation: (invitationId: string) =>
+    api<{ manager: FarmManager }>('/farm-managers/accept', {
+      method: 'POST',
+      body: JSON.stringify({ invitationId }),
+    }),
+
+  rejectInvitation: (invitationId: string) =>
+    api<{ rejected: boolean }>('/farm-managers/reject', {
+      method: 'POST',
+      body: JSON.stringify({ invitationId }),
+    }),
+
+  myInvitations: () =>
+    api<{ invitations: FarmInvitation[] }>('/farm-managers/invitations'),
+
+  myManagedFarms: () =>
+    api<{ farms: Array<FarmManager & { farm: Farm & { _count: { workers: number } } }> }>('/farm-managers/my-farms'),
+};
+
+export const farmFieldService = {
+  list: (farmId: string) =>
+    api<{ fields: FarmField[] }>(`/farm-fields?farmId=${farmId}`),
+
+  get: (id: string) =>
+    api<{ field: FarmField & { farm: Farm } }>(`/farm-fields/${id}`),
+
+  create: (payload: { farmId: string; name: string; areaAcres?: number; teaVariety?: string; latitude?: number; longitude?: number; notes?: string }) =>
+    api<{ field: FarmField }>('/farm-fields', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  update: (id: string, payload: Partial<{ name: string; areaAcres: number; teaVariety: string; latitude: number; longitude: number; notes: string }>) =>
+    api<{ field: FarmField }>(`/farm-fields/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  remove: (id: string) =>
+    api<{ deleted: boolean }>(`/farm-fields/${id}`, { method: 'DELETE' }),
+
+  stats: (farmId: string) =>
+    api<{ fields: FarmField[]; totalFields: number; totalArea: number }>(`/farm-fields/stats?farmId=${farmId}`),
+};
+
+export const farmActivityService = {
+  list: (params: { farmId: string; fieldId?: string; activityType?: string; from?: string; to?: string; page?: number }) => {
+    const qs = new URLSearchParams({ farmId: params.farmId });
+    if (params.fieldId) qs.set('fieldId', params.fieldId);
+    if (params.activityType) qs.set('activityType', params.activityType);
+    if (params.from) qs.set('from', params.from);
+    if (params.to) qs.set('to', params.to);
+    if (params.page) qs.set('page', String(params.page));
+    return api<{ activities: FarmActivity[]; pagination: { page: number; total: number; pages: number } }>(`/farm-activities?${qs}`);
+  },
+
+  get: (id: string) =>
+    api<{ activity: FarmActivity }>(`/farm-activities/${id}`),
+
+  create: (payload: { farmId: string; fieldId?: string; activityType: FarmActivityType; description?: string; date: string; cost?: number; workerIds?: string[] }) =>
+    api<{ activity: FarmActivity }>('/farm-activities', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  update: (id: string, payload: Partial<{ fieldId: string | null; activityType: FarmActivityType; description: string; date: string; cost: number; workerIds: string[] }>) =>
+    api<{ activity: FarmActivity }>(`/farm-activities/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  remove: (id: string) =>
+    api<{ deleted: boolean }>(`/farm-activities/${id}`, { method: 'DELETE' }),
+
+  summary: (farmId: string, from?: string, to?: string) => {
+    const qs = new URLSearchParams({ farmId });
+    if (from) qs.set('from', from);
+    if (to) qs.set('to', to);
+    return api<{ totalActivities: number; totalCost: number; byType: Record<string, { count: number; totalCost: number }> }>(`/farm-activities/summary?${qs}`);
+  },
 };

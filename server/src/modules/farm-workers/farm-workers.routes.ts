@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { authenticate, requireRole } from '../../middleware/auth.js';
 import { prisma } from '../../lib/prisma.js';
 import { ApiError } from '../../lib/api-error.js';
+import { checkFarmAccess } from '../../middleware/farm-access.js';
 
 const router = Router();
 
@@ -13,11 +14,8 @@ router.get('/', async (req, res, next) => {
     const farmId = req.query.farmId as string;
     if (!farmId) throw ApiError.badRequest('farmId is required');
 
-    const farm = await prisma.farm.findUnique({ where: { id: farmId } });
-    if (!farm) throw ApiError.notFound('Farm not found');
-    if (farm.farmerId !== req.user!.id && req.user!.role !== 'ADMIN') {
-      throw ApiError.forbidden('Not your farm');
-    }
+    const access = await checkFarmAccess(req.user!.id, farmId);
+    if (!access) throw ApiError.forbidden('Not your farm');
 
     const workers = await prisma.farmWorker.findMany({
       where: { farmId },
@@ -34,14 +32,13 @@ router.get('/', async (req, res, next) => {
 });
 
 // Create worker
-router.post('/', requireRole('FARMER', 'ADMIN'), async (req, res, next) => {
+router.post('/', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, res, next) => {
   try {
     const { farmId, name, phone, role, payPerKg, dailyRate } = req.body;
     if (!farmId || !name) throw ApiError.badRequest('farmId and name are required');
 
-    const farm = await prisma.farm.findUnique({ where: { id: farmId } });
-    if (!farm) throw ApiError.notFound('Farm not found');
-    if (farm.farmerId !== req.user!.id) throw ApiError.forbidden('Not your farm');
+    const access = await checkFarmAccess(req.user!.id, farmId);
+    if (!access || !access.permissions.canManageWorkers) throw ApiError.forbidden('Not your farm');
 
     const worker = await prisma.farmWorker.create({
       data: {
@@ -61,7 +58,7 @@ router.post('/', requireRole('FARMER', 'ADMIN'), async (req, res, next) => {
 });
 
 // Update worker
-router.patch('/:id', requireRole('FARMER', 'ADMIN'), async (req, res, next) => {
+router.patch('/:id', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, res, next) => {
   try {
     const workerId = String(req.params.id);
     const worker = await prisma.farmWorker.findUnique({
@@ -69,7 +66,9 @@ router.patch('/:id', requireRole('FARMER', 'ADMIN'), async (req, res, next) => {
       include: { farm: true },
     });
     if (!worker) throw ApiError.notFound('Worker not found');
-    if (worker.farm.farmerId !== req.user!.id) throw ApiError.forbidden('Not your farm');
+
+    const access = await checkFarmAccess(req.user!.id, worker.farmId);
+    if (!access || !access.permissions.canManageWorkers) throw ApiError.forbidden('Not your farm');
 
     const updated = await prisma.farmWorker.update({
       where: { id: workerId },
@@ -91,7 +90,7 @@ router.patch('/:id', requireRole('FARMER', 'ADMIN'), async (req, res, next) => {
 });
 
 // Delete worker
-router.delete('/:id', requireRole('FARMER', 'ADMIN'), async (req, res, next) => {
+router.delete('/:id', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, res, next) => {
   try {
     const workerId = String(req.params.id);
     const worker = await prisma.farmWorker.findUnique({
@@ -99,7 +98,9 @@ router.delete('/:id', requireRole('FARMER', 'ADMIN'), async (req, res, next) => 
       include: { farm: true },
     });
     if (!worker) throw ApiError.notFound('Worker not found');
-    if (worker.farm.farmerId !== req.user!.id) throw ApiError.forbidden('Not your farm');
+
+    const access = await checkFarmAccess(req.user!.id, worker.farmId);
+    if (!access || !access.permissions.canManageWorkers) throw ApiError.forbidden('Not your farm');
 
     await prisma.farmWorker.delete({ where: { id: workerId } });
     res.json({ deleted: true });

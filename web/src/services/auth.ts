@@ -6,7 +6,7 @@ export interface RegisterPayload {
   email: string;
   phone: string;
   password: string;
-  role: 'FARMER' | 'BUYER' | 'PLUCKER';
+  role: 'FARMER' | 'BUYER' | 'PLUCKER' | 'MANAGER';
 }
 
 export const authService = {

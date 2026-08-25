@@ -2,15 +2,16 @@ import { Router } from 'express';
 import { authenticate, requireRole } from '../../middleware/auth.js';
 import { prisma } from '../../lib/prisma.js';
 import { ApiError } from '../../lib/api-error.js';
+import { checkFarmAccess } from '../../middleware/farm-access.js';
 
 const router = Router();
 
 router.use(authenticate);
 
 // Record daily production
-router.post('/', requireRole('FARMER', 'ADMIN'), async (req, res, next) => {
+router.post('/', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, res, next) => {
   try {
-    const { workerId, date, weightKg, payPerKg, notes } = req.body;
+    const { workerId, date, weightKg, payPerKg, notes, fieldId } = req.body;
     if (!workerId || weightKg === undefined) {
       throw ApiError.badRequest('workerId and weightKg are required');
     }
@@ -20,7 +21,16 @@ router.post('/', requireRole('FARMER', 'ADMIN'), async (req, res, next) => {
       include: { farm: true },
     });
     if (!worker) throw ApiError.notFound('Worker not found');
-    if (worker.farm.farmerId !== req.user!.id) throw ApiError.forbidden('Not your farm');
+
+    const access = await checkFarmAccess(req.user!.id, worker.farmId);
+    if (!access || !access.permissions.canManageProduction) throw ApiError.forbidden('Not your farm');
+
+    if (fieldId) {
+      const field = await prisma.farmField.findFirst({
+        where: { id: fieldId, farmId: worker.farmId },
+      });
+      if (!field) throw ApiError.notFound('Field not found on this farm');
+    }
 
     const recordDate = date ? new Date(date) : new Date();
     recordDate.setHours(0, 0, 0, 0);
@@ -35,9 +45,11 @@ router.post('/', requireRole('FARMER', 'ADMIN'), async (req, res, next) => {
         payPerKg: rate,
         totalPay,
         notes,
+        ...(fieldId ? { fieldId } : {}),
       },
       create: {
         workerId,
+        fieldId: fieldId ?? null,
         date: recordDate,
         weightKg,
         payPerKg: rate,
@@ -54,7 +66,7 @@ router.post('/', requireRole('FARMER', 'ADMIN'), async (req, res, next) => {
 });
 
 // Bulk record production
-router.post('/bulk', requireRole('FARMER', 'ADMIN'), async (req, res, next) => {
+router.post('/bulk', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, res, next) => {
   try {
     const { records, date } = req.body;
     if (!records?.length) throw ApiError.badRequest('records array is required');
@@ -63,7 +75,7 @@ router.post('/bulk', requireRole('FARMER', 'ADMIN'), async (req, res, next) => {
     recordDate.setHours(0, 0, 0, 0);
 
     const results = await Promise.all(
-      records.map(async (r: { workerId: string; weightKg: number; payPerKg?: number; notes?: string }) => {
+      records.map(async (r: { workerId: string; weightKg: number; payPerKg?: number; notes?: string; fieldId?: string }) => {
         const worker = await prisma.farmWorker.findUnique({ where: { id: r.workerId } });
         if (!worker) throw ApiError.notFound(`Worker ${r.workerId} not found`);
 
@@ -72,9 +84,10 @@ router.post('/bulk', requireRole('FARMER', 'ADMIN'), async (req, res, next) => {
 
         return prisma.productionRecord.upsert({
           where: { workerId_date: { workerId: r.workerId, date: recordDate } },
-          update: { weightKg: r.weightKg, payPerKg: rate, totalPay, notes: r.notes },
+          update: { weightKg: r.weightKg, payPerKg: rate, totalPay, notes: r.notes, ...(r.fieldId ? { fieldId: r.fieldId } : {}) },
           create: {
             workerId: r.workerId,
+            fieldId: r.fieldId ?? null,
             date: recordDate,
             weightKg: r.weightKg,
             payPerKg: rate,
@@ -97,6 +110,7 @@ router.get('/', async (req, res, next) => {
   try {
     const farmId = req.query.farmId as string | undefined;
     const workerId = req.query.workerId as string | undefined;
+    const fieldId = req.query.fieldId as string | undefined;
     const date = req.query.date as string | undefined;
     const from = req.query.from as string | undefined;
     const to = req.query.to as string | undefined;
@@ -116,9 +130,13 @@ router.get('/', async (req, res, next) => {
       where: {
         ...(workerId ? { workerId } : {}),
         ...(farmId ? { worker: { farmId } } : {}),
+        ...(fieldId ? { fieldId } : {}),
         ...(Object.keys(dateFilter).length > 0 ? { date: dateFilter as any } : {}),
       },
-      include: { worker: { select: { id: true, name: true, role: true } } },
+      include: {
+        worker: { select: { id: true, name: true, role: true } },
+        field: { select: { id: true, name: true } },
+      },
       orderBy: [{ date: 'desc' }, { worker: { name: 'asc' } }],
       take: 200,
     });
@@ -149,7 +167,10 @@ router.get('/summary', async (req, res, next) => {
         worker: { farmId },
         ...(Object.keys(dateFilter).length > 0 ? { date: dateFilter as any } : {}),
       },
-      include: { worker: { select: { id: true, name: true } } },
+      include: {
+        worker: { select: { id: true, name: true } },
+        field: { select: { id: true, name: true } },
+      },
     });
 
     const totalKg = records.reduce((sum: number, r: typeof records[number]) => sum + Number(r.weightKg), 0);
@@ -213,7 +234,7 @@ router.get('/approvals', async (req, res, next) => {
 });
 
 // Create payment approval
-router.post('/approvals', requireRole('FARMER', 'ADMIN'), async (req, res, next) => {
+router.post('/approvals', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, res, next) => {
   try {
     const { workerId, amount, period, notes } = req.body;
     if (!workerId || !amount) throw ApiError.badRequest('workerId and amount required');
@@ -223,7 +244,9 @@ router.post('/approvals', requireRole('FARMER', 'ADMIN'), async (req, res, next)
       include: { farm: true },
     });
     if (!worker) throw ApiError.notFound('Worker not found');
-    if (worker.farm.farmerId !== req.user!.id) throw ApiError.forbidden('Not your farm');
+
+    const access = await checkFarmAccess(req.user!.id, worker.farmId);
+    if (!access || !access.permissions.canManageProduction) throw ApiError.forbidden('Not your farm');
 
     const approval = await prisma.paymentApproval.create({
       data: { workerId, amount, period, notes },

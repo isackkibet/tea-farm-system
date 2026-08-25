@@ -9,7 +9,7 @@ export const registerSchema = z.object({
   email: z.string().email(),
   phone: kenyanPhone,
   password: z.string().min(8).max(72),
-  role: z.enum(['FARMER', 'BUYER', 'PLUCKER']),
+  role: z.enum(['FARMER', 'BUYER', 'PLUCKER', 'MANAGER']),
 });
 
 export const loginSchema = z.object({

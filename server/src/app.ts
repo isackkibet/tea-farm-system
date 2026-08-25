@@ -21,6 +21,9 @@ import requestsRoutes from './modules/requests/requests.routes.js';
 import farmWorkersRoutes from './modules/farm-workers/farm-workers.routes.js';
 import attendanceRoutes from './modules/attendance/attendance.routes.js';
 import productionRoutes from './modules/production/production.routes.js';
+import farmManagersRoutes from './modules/farm-managers/farm-managers.routes.js';
+import farmFieldsRoutes from './modules/farm-fields/farm-fields.routes.js';
+import farmActivitiesRoutes from './modules/farm-activities/farm-activities.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 
 export function createApp() {
@@ -60,6 +63,9 @@ export function createApp() {
   app.use('/api/farm-workers', farmWorkersRoutes);
   app.use('/api/attendance', attendanceRoutes);
   app.use('/api/production', productionRoutes);
+  app.use('/api/farm-managers', farmManagersRoutes);
+  app.use('/api/farm-fields', farmFieldsRoutes);
+  app.use('/api/farm-activities', farmActivitiesRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

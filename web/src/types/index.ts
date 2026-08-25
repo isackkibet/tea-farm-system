@@ -1,4 +1,4 @@
-export type Role = 'FARMER' | 'BUYER' | 'PLUCKER' | 'ADMIN';
+export type Role = 'FARMER' | 'BUYER' | 'PLUCKER' | 'ADMIN' | 'MANAGER';
 
 export interface User {
   id: string;
@@ -232,6 +232,8 @@ export interface Attendance {
   id: string;
   workerId: string;
   worker?: { id: string; name: string; role: string };
+  fieldId?: string | null;
+  field?: { id: string; name: string } | null;
   date: string;
   status: 'PRESENT' | 'ABSENT' | 'HALF_DAY' | 'LEAVE';
   checkInTime: string | null;
@@ -244,6 +246,8 @@ export interface ProductionRecord {
   id: string;
   workerId: string;
   worker?: { id: string; name: string; role: string };
+  fieldId?: string | null;
+  field?: { id: string; name: string } | null;
   date: string;
   weightKg: string;
   payPerKg: string;
@@ -263,4 +267,72 @@ export interface PaymentApproval {
   paidAt: string | null;
   notes: string | null;
   createdAt: string;
+}
+
+export interface FarmManager {
+  id: string;
+  farmId: string;
+  userId: string;
+  canManageWorkers: boolean;
+  canManageAttendance: boolean;
+  canManageProduction: boolean;
+  canViewReports: boolean;
+  canManagePayments: boolean;
+  canManageSettings: boolean;
+  canInviteManagers: boolean;
+  createdAt: string;
+  user?: { id: string; name: string; email: string; phone: string };
+  farm?: { id: string; name: string; location?: string | null };
+}
+
+export interface FarmInvitation {
+  id: string;
+  farmId: string;
+  senderId: string;
+  recipientId: string | null;
+  recipientEmail: string;
+  status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED' | 'CANCELLED';
+  canManageWorkers: boolean;
+  canManageAttendance: boolean;
+  canManageProduction: boolean;
+  canViewReports: boolean;
+  canManagePayments: boolean;
+  canManageSettings: boolean;
+  canInviteManagers: boolean;
+  createdAt: string;
+  expiresAt: string;
+  farm?: { id: string; name: string; location?: string | null; sizeAcres?: string | null };
+  sender?: { id: string; name: string };
+}
+
+export interface FarmField {
+  id: string;
+  farmId: string;
+  name: string;
+  areaAcres: string | null;
+  teaVariety: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  notes: string | null;
+  createdAt: string;
+  _count?: { activities: number; productions: number; attendance: number };
+}
+
+export type FarmActivityType =
+  | 'FERTILIZER' | 'SPRAYING' | 'WEEDING' | 'PRUNING' | 'PLANTING'
+  | 'HARVESTING' | 'SOIL_TREATMENT' | 'MAINTENANCE' | 'OTHER';
+
+export interface FarmActivity {
+  id: string;
+  farmId: string;
+  fieldId: string | null;
+  activityType: FarmActivityType;
+  description: string | null;
+  date: string;
+  cost: string | null;
+  recordedById: string | null;
+  createdAt: string;
+  field?: { id: string; name: string } | null;
+  workers?: Array<{ id: string; worker: { id: string; name: string; role: string } }>;
+  recordedBy?: { id: string; name: string } | null;
 }

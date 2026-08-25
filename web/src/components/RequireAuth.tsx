@@ -36,5 +36,7 @@ export function dashboardPathForRole(role: Role): string {
       return '/plucker';
     case 'ADMIN':
       return '/admin';
+    case 'MANAGER':
+      return '/manager';
   }
 }

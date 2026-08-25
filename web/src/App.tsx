@@ -28,10 +28,19 @@ import { FarmerCollectionsPage } from './pages/farmer/FarmerCollectionsPage';
 import { FarmerPaymentsPage } from './pages/farmer/FarmerPaymentsPage';
 import { FarmerJobsPage } from './pages/farmer/FarmerJobsPage';
 import { FarmerPluckersPage } from './pages/farmer/FarmerPluckersPage';
+import { FarmerManagersPage } from './pages/farmer/FarmerManagersPage';
 import { FarmOperationsPage } from './pages/farmer/FarmOperationsPage';
 import { FarmWorkersPage } from './pages/farmer/FarmWorkersPage';
 import { FarmAttendancePage } from './pages/farmer/FarmAttendancePage';
 import { FarmProductionPage } from './pages/farmer/FarmProductionPage';
+import { FarmFieldsPage } from './pages/farmer/FarmFieldsPage';
+import { FarmActivitiesPage } from './pages/farmer/FarmActivitiesPage';
+import { ManagerDashboard } from './pages/manager/ManagerDashboard';
+import { ManagerFarmsPage } from './pages/manager/ManagerFarmsPage';
+import { ManagerWorkersPage } from './pages/manager/ManagerWorkersPage';
+import { ManagerAttendancePage } from './pages/manager/ManagerAttendancePage';
+import { ManagerProductionPage } from './pages/manager/ManagerProductionPage';
+import { ManagerInvitationsPage } from './pages/manager/ManagerInvitationsPage';
 import { PluckerDashboard } from './pages/plucker/PluckerDashboard';
 import { PluckerJobsPage } from './pages/plucker/PluckerJobsPage';
 import { PluckerApplicationsPage } from './pages/plucker/PluckerApplicationsPage';
@@ -89,7 +98,29 @@ export default function App() {
           <Route path="workers" element={<FarmWorkersPage />} />
           <Route path="attendance" element={<FarmAttendancePage />} />
           <Route path="production" element={<FarmProductionPage />} />
+          <Route path="fields" element={<FarmFieldsPage />} />
+          <Route path="activities" element={<FarmActivitiesPage />} />
+          <Route path="managers" element={<FarmerManagersPage />} />
           <Route path="*" element={<PlaceholderPage title="Farmer section" phase={3} />} />
+        </Route>
+
+        {/* ── Manager ── */}
+        <Route
+          path="/manager"
+          element={
+            <RequireAuth roles={['MANAGER']}>
+              <DashboardLayout />
+            </RequireAuth>
+          }
+        >
+          <Route index element={<ManagerDashboard />} />
+          <Route path="farms" element={<ManagerFarmsPage />} />
+          <Route path="workers" element={<ManagerWorkersPage />} />
+          <Route path="attendance" element={<ManagerAttendancePage />} />
+          <Route path="production" element={<ManagerProductionPage />} />
+          <Route path="invitations" element={<ManagerInvitationsPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="*" element={<PlaceholderPage title="Manager section" phase={6} />} />
         </Route>
 
         {/* ── Buyer ── */}

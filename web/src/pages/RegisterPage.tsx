@@ -9,6 +9,7 @@ const ROLES = [
   { value: 'FARMER' as const, label: 'Farmer', description: 'I grow and sell tea' },
   { value: 'BUYER' as const, label: 'Tea Buyer', description: 'I buy tea from farmers' },
   { value: 'PLUCKER' as const, label: 'Tea Plucker', description: 'I pluck tea for farmers' },
+  { value: 'MANAGER' as const, label: 'Manager', description: 'I manage a farm for an owner' },
 ];
 
 export function RegisterPage() {
@@ -69,7 +70,7 @@ export function RegisterPage() {
 
           <fieldset>
             <legend className="mb-2 block text-sm font-medium text-gray-700">I am a...</legend>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {ROLES.map((r) => (
                 <button
                   key={r.value}

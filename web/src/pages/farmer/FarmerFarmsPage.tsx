@@ -127,6 +127,9 @@ export function FarmerFarmsPage() {
                 {locating ? '⏳ Locating...' : latitude ? '✅ Location captured' : '📍 Use my location'}
               </button>
             </div>
+            <p className="mt-1 text-xs text-amber-600">
+              ⚠️ Use the farm's GPS coordinates in Kenya, not your current location. You can enter them manually.
+            </p>
             <div className="mt-2 grid grid-cols-2 gap-3">
               <input
                 value={latitude}

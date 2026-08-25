@@ -6,8 +6,9 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { useAuth } from '../../context/auth-context';
-import { farmService, farmWorkerService, productionService, attendanceService } from '../../services/tealink';
-import type { Farm, FarmWorker } from '../../types';
+import { FarmMap } from '../../components/FarmMap';
+import { farmService, farmWorkerService, productionService, attendanceService, farmFieldService } from '../../services/tealink';
+import type { Farm, FarmWorker, FarmField } from '../../types';
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -23,6 +24,7 @@ export function FarmOperationsPage() {
   const [workers, setWorkers] = useState<FarmWorker[]>([]);
   const [summary, setSummary] = useState<any>(null);
   const [todayAttendance, setTodayAttendance] = useState<any[]>([]);
+  const [fields, setFields] = useState<FarmField[]>([]);
   const [loading, setLoading] = useState(true);
 
   const firstName = user?.name?.split(' ')[0] ?? 'there';
@@ -46,6 +48,7 @@ export function FarmOperationsPage() {
       farmWorkerService.list(selectedFarm.id).then((r) => setWorkers(r.workers)),
       productionService.summary(selectedFarm.id, today, today).then((s) => setSummary(s)).catch(() => {}),
       attendanceService.list({ farmId: selectedFarm.id, date: today }).then((r) => setTodayAttendance(r.attendance)).catch(() => {}),
+      farmFieldService.list(selectedFarm.id).then((r) => setFields(r.fields)).catch(() => {}),
     ]).catch(() => {});
   }, [selectedFarm]);
 
@@ -119,6 +122,12 @@ export function FarmOperationsPage() {
                   👷 Workers ({activeWorkers.length})
                 </Link>
                 <Link
+                  to="/farmer/fields"
+                  className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                >
+                  🗺️ Fields ({fields.length})
+                </Link>
+                <Link
                   to="/farmer/attendance"
                   className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
                 >
@@ -130,9 +139,18 @@ export function FarmOperationsPage() {
                 >
                   📊 Production
                 </Link>
+                <Link
+                  to="/farmer/activities"
+                  className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                >
+                  🧪 Activities
+                </Link>
               </div>
             </div>
           </Card>
+
+          {/* Farm Map */}
+          <FarmMap farm={selectedFarm} fields={fields} height="300px" />
 
           {/* TODAY Stats */}
           <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">

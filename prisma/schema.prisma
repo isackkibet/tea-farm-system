@@ -12,6 +12,7 @@ enum Role {
   BUYER
   PLUCKER
   ADMIN
+  MANAGER
 }
 
 enum UserStatus {
@@ -121,6 +122,10 @@ model User {
   teaPricesAsBuyer     TeaPrice[]          @relation("TeaPriceBuyer")
   payoutAccount        PaymentRecipient?   @relation("PaymentRecipientProfile")
   incomingRequests     CollectionRequest[] @relation("CollectionRequestBuyer")
+  managedFarms         FarmManager[]
+  sentInvitations      FarmInvitation[]    @relation("InvitationSender")
+  receivedInvitations  FarmInvitation[]    @relation("InvitationRecipient")
+  recordedActivities   FarmActivity[]
 
   @@map("users")
 }
@@ -190,9 +195,75 @@ model Farm {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  workers FarmWorker[]
+  workers     FarmWorker[]
+  managers    FarmManager[]
+  invitations FarmInvitation[]
+  fields      FarmField[]
+  activities  FarmActivity[]
 
   @@map("farms")
+}
+
+model FarmField {
+  id          String   @id @default(cuid())
+  farmId      String
+  farm        Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  name        String
+  areaAcres   Decimal? @db.Decimal(8, 2)
+  teaVariety  String?
+  latitude    Float?
+  longitude   Float?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  activities     FarmActivity[]
+  productions    ProductionRecord[]
+  attendance     Attendance[]
+
+  @@map("farm_fields")
+}
+
+enum FarmActivityType {
+  FERTILIZER
+  SPRAYING
+  WEEDING
+  PRUNING
+  PLANTING
+  HARVESTING
+  SOIL_TREATMENT
+  MAINTENANCE
+  OTHER
+}
+
+model FarmActivity {
+  id            String            @id @default(cuid())
+  farmId        String
+  farm          Farm              @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  fieldId       String?
+  field         FarmField?        @relation(fields: [fieldId], references: [id], onDelete: SetNull)
+  activityType  FarmActivityType
+  description   String?
+  date          DateTime          @db.Date
+  cost          Decimal?          @db.Decimal(12, 2)
+  recordedById  String?
+  recordedBy    User?             @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime          @default(now())
+
+  workers       FarmActivityWorker[]
+
+  @@map("farm_activities")
+}
+
+model FarmActivityWorker {
+  id          String      @id @default(cuid())
+  activityId  String
+  activity    FarmActivity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  workerId    String
+  worker      FarmWorker  @relation(fields: [workerId], references: [id], onDelete: Cascade)
+
+  @@unique([activityId, workerId])
+  @@map("farm_activity_workers")
 }
 
 model TeaAvailability {
@@ -468,9 +539,10 @@ model FarmWorker {
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
-  attendance     Attendance[]
-  productions    ProductionRecord[]
+  attendance       Attendance[]
+  productions      ProductionRecord[]
   paymentApprovals PaymentApproval[]
+  farmActivities   FarmActivityWorker[]
 
   @@map("farm_workers")
 }
@@ -479,6 +551,8 @@ model Attendance {
   id            String           @id @default(cuid())
   workerId      String
   worker        FarmWorker       @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  fieldId       String?
+  field         FarmField?       @relation(fields: [fieldId], references: [id], onDelete: SetNull)
   date          DateTime         @db.Date
   status        AttendanceStatus @default(PRESENT)
   checkInTime   DateTime?
@@ -495,6 +569,8 @@ model ProductionRecord {
   id            String   @id @default(cuid())
   workerId      String
   worker        FarmWorker @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  fieldId       String?
+  field         FarmField? @relation(fields: [fieldId], references: [id], onDelete: SetNull)
   date          DateTime @db.Date
   weightKg      Decimal  @db.Decimal(10, 2)
   payPerKg      Decimal  @db.Decimal(8, 2)
@@ -522,4 +598,56 @@ model PaymentApproval {
   updatedAt     DateTime               @updatedAt
 
   @@map("payment_approvals")
+}
+
+model FarmManager {
+  id            String   @id @default(cuid())
+  farmId        String
+  farm          Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  canManageWorkers     Boolean @default(true)
+  canManageAttendance  Boolean @default(true)
+  canManageProduction  Boolean @default(true)
+  canViewReports       Boolean @default(true)
+  canManagePayments    Boolean @default(false)
+  canManageSettings    Boolean @default(false)
+  canInviteManagers    Boolean @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([farmId, userId])
+  @@map("farm_managers")
+}
+
+model FarmInvitation {
+  id            String   @id @default(cuid())
+  farmId        String
+  farm          Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  senderId      String
+  sender        User     @relation("InvitationSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId   String?
+  recipient     User?    @relation("InvitationRecipient", fields: [recipientId], references: [id], onDelete: SetNull)
+  recipientEmail String
+  status        InvitationStatus @default(PENDING)
+  canManageWorkers     Boolean @default(true)
+  canManageAttendance  Boolean @default(true)
+  canManageProduction  Boolean @default(true)
+  canViewReports       Boolean @default(true)
+  canManagePayments    Boolean @default(false)
+  canManageSettings    Boolean @default(false)
+  canInviteManagers    Boolean @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  expiresAt     DateTime
+
+  @@map("farm_invitations")
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  EXPIRED
+  CANCELLED
 }

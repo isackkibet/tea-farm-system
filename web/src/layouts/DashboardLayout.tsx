@@ -18,8 +18,11 @@ const NAV: Record<Role, NavItem[]> = {
     { to: '/farmer/workers', label: 'Workers', icon: '👷' },
     { to: '/farmer/attendance', label: 'Attendance', icon: '📋' },
     { to: '/farmer/production', label: 'Production', icon: '📊' },
+    { to: '/farmer/fields', label: 'Farm Fields', icon: '🗺️' },
+    { to: '/farmer/activities', label: 'Activities', icon: '🧪' },
     { to: '/farmer/profile', label: 'My Profile', icon: '👤' },
     { to: '/farmer/farms', label: 'My Farms', icon: '🌿' },
+    { to: '/farmer/managers', label: 'Managers', icon: '🔑' },
     { to: '/farmer/availability', label: 'Tea Availability', icon: '🍃' },
     { to: '/farmer/requests', label: 'Requests', icon: '📥' },
     { to: '/farmer/collections', label: 'Collections', icon: '📦' },
@@ -27,6 +30,15 @@ const NAV: Record<Role, NavItem[]> = {
     { to: '/farmer/jobs', label: 'Plucking Jobs', icon: '🔧' },
     { to: '/farmer/pluckers', label: 'Find Pluckers', icon: '🔍' },
     { to: '/farmer/notifications', label: 'Notifications', icon: '🔔' },
+  ],
+  MANAGER: [
+    { to: '/manager', label: 'Overview', icon: '🏡' },
+    { to: '/manager/farms', label: 'My Farms', icon: '🌿' },
+    { to: '/manager/workers', label: 'Workers', icon: '👷' },
+    { to: '/manager/attendance', label: 'Attendance', icon: '📋' },
+    { to: '/manager/production', label: 'Production', icon: '📊' },
+    { to: '/manager/invitations', label: 'Invitations', icon: '✉️' },
+    { to: '/manager/notifications', label: 'Notifications', icon: '🔔' },
   ],
   BUYER: [
     { to: '/buyer', label: 'Overview', icon: '🏡' },
@@ -68,6 +80,7 @@ const ROLE_LABEL: Record<Role, string> = {
   BUYER: 'Tea Buyer',
   PLUCKER: 'Tea Plucker',
   ADMIN: 'Administrator',
+  MANAGER: 'Farm Manager',
 };
 
 const ROLE_COLOR: Record<Role, string> = {
@@ -75,6 +88,7 @@ const ROLE_COLOR: Record<Role, string> = {
   BUYER: 'bg-blue-600',
   PLUCKER: 'bg-amber-500',
   ADMIN: 'bg-purple-600',
+  MANAGER: 'bg-emerald-600',
 };
 
 export function DashboardLayout() {
