@@ -1,5 +1,6 @@
 import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
+import { sendEmail, sendSms, sendPush, isQuietHours, type Channel, type DeliveryResult } from '../../lib/channels.js';
 
 export interface CreateNotificationInput {
   userId: string;
@@ -9,8 +10,63 @@ export interface CreateNotificationInput {
   metadata?: Record<string, unknown>;
 }
 
+async function getPreferences(userId: string) {
+  return prisma.notificationPreferences.upsert({
+    where: { userId },
+    update: {},
+    create: { userId },
+  });
+}
+
+async function dispatchToChannels(
+  notificationId: string,
+  userId: string,
+  title: string,
+  body: string,
+): Promise<void> {
+  try {
+    const prefs = await getPreferences(userId);
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, phone: true } });
+    if (!user) return;
+
+    const quiet = isQuietHours(prefs);
+    const channels: Array<{ channel: Channel; enabled: boolean }> = [
+      { channel: 'EMAIL', enabled: prefs.emailEnabled },
+      { channel: 'SMS', enabled: prefs.smsEnabled && !quiet },
+      { channel: 'PUSH', enabled: prefs.pushEnabled },
+    ];
+
+    await Promise.all(
+      channels.map(async ({ channel, enabled }) => {
+        let result: DeliveryResult;
+        if (!enabled) {
+          result = { status: 'SKIPPED', detail: 'channel disabled by user' };
+        } else if (channel === 'EMAIL') {
+          result = quiet
+            ? { status: 'SKIPPED', detail: 'quiet hours' }
+            : await sendEmail(user.email, title, body);
+        } else if (channel === 'SMS') {
+          result = await sendSms(user.phone ?? '', `${title}: ${body}`);
+        } else {
+          result = await sendPush(userId, title, body);
+        }
+        return prisma.notificationDelivery.create({
+          data: {
+            notificationId,
+            channel,
+            status: result.status,
+            detail: result.detail,
+          },
+        });
+      }),
+    );
+  } catch (err) {
+    console.error('[notifications] dispatch error:', err);
+  }
+}
+
 export async function createNotification(input: CreateNotificationInput) {
-  return prisma.notification.create({
+  const notification = await prisma.notification.create({
     data: {
       userId: input.userId,
       title: input.title,
@@ -19,6 +75,44 @@ export async function createNotification(input: CreateNotificationInput) {
       metadata: input.metadata ? (input.metadata as Prisma.InputJsonValue) : undefined,
     },
   });
+
+  void dispatchToChannels(notification.id, input.userId, input.title, input.body);
+
+  return notification;
+}
+
+export async function getMyPreferences(userId: string) {
+  return getPreferences(userId);
+}
+
+export async function updatePreferences(
+  userId: string,
+  data: {
+    inAppEnabled?: boolean;
+    emailEnabled?: boolean;
+    smsEnabled?: boolean;
+    pushEnabled?: boolean;
+    quietStartHour?: number | null;
+    quietEndHour?: number | null;
+  },
+) {
+  await getPreferences(userId);
+  return prisma.notificationPreferences.update({ where: { userId }, data });
+}
+
+export async function getDeliveries(userId: string, limit = 50) {
+  const notifications = await prisma.notification.findMany({
+    where: { userId },
+    select: {
+      id: true,
+      title: true,
+      createdAt: true,
+      deliveries: { select: { channel: true, status: true, detail: true, createdAt: true } },
+    },
+    orderBy: { createdAt: 'desc' },
+    take: limit,
+  });
+  return notifications.filter((n) => n.deliveries.length > 0);
 }
 
 export async function notifyCollectionRequest(farmerId: string, buyerName: string, estimatedKg: number) {

@@ -17,7 +17,7 @@ async function generateReport(res: Response, filename: string, contentType: stri
 }
 
 export async function production(req: Request, res: Response) {
-  const userId = (req as any).userId;
+  const userId = (req as any).user?.id ?? (req as any).userId;
   const { farmId } = req.query;
   if (!farmId) return res.status(400).json({ error: 'farmId required' });
   const date = new Date().toISOString().slice(0, 10);
@@ -26,7 +26,7 @@ export async function production(req: Request, res: Response) {
 }
 
 export async function attendance(req: Request, res: Response) {
-  const userId = (req as any).userId;
+  const userId = (req as any).user?.id ?? (req as any).userId;
   const { farmId } = req.query;
   if (!farmId) return res.status(400).json({ error: 'farmId required' });
   const date = new Date().toISOString().slice(0, 10);
@@ -35,7 +35,7 @@ export async function attendance(req: Request, res: Response) {
 }
 
 export async function workers(req: Request, res: Response) {
-  const userId = (req as any).userId;
+  const userId = (req as any).user?.id ?? (req as any).userId;
   const { farmId } = req.query;
   if (!farmId) return res.status(400).json({ error: 'farmId required' });
   const date = new Date().toISOString().slice(0, 10);
@@ -44,7 +44,7 @@ export async function workers(req: Request, res: Response) {
 }
 
 export async function expenses(req: Request, res: Response) {
-  const userId = (req as any).userId;
+  const userId = (req as any).user?.id ?? (req as any).userId;
   const { farmId } = req.query;
   if (!farmId) return res.status(400).json({ error: 'farmId required' });
   const date = new Date().toISOString().slice(0, 10);
@@ -53,7 +53,7 @@ export async function expenses(req: Request, res: Response) {
 }
 
 export async function fullReport(req: Request, res: Response) {
-  const userId = (req as any).userId;
+  const userId = (req as any).user?.id ?? (req as any).userId;
   const { farmId } = req.query;
   if (!farmId) return res.status(400).json({ error: 'farmId required' });
   const date = new Date().toISOString().slice(0, 10);

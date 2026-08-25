@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Card, CardHeader } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { FarmAiChat } from '../../components/FarmAiChat';
+import { ExportButtons } from '../../components/ExportButtons';
 import { farmManagerService, farmAnalyticsService } from '../../services/tealink';
 import type { Farm } from '../../types';
 import {
@@ -69,6 +70,11 @@ export function ManagerAnalyticsPage() {
           <input type="date" value={to} onChange={(e) => setTo(e.target.value)}
             className="rounded-lg border border-gray-300 px-2 py-1 text-xs" />
         </div>
+        {selectedFarm && (
+          <div className="mt-3 border-t border-gray-100 pt-3">
+            <ExportButtons farmId={selectedFarm.id} from={from} to={to} />
+          </div>
+        )}
       </Card>
 
       {dash && (

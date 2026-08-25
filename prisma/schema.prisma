@@ -118,6 +118,7 @@ model User {
   notifications        Notification[]
   walletEntries        WalletLedger[]
   expenses             Expense[]
+  notificationPreferences NotificationPreferences?
   auditLogs            AuditLog[]
   teaPricesAsBuyer     TeaPrice[]          @relation("TeaPriceBuyer")
   payoutAccount        PaymentRecipient?   @relation("PaymentRecipientProfile")
@@ -458,9 +459,38 @@ model Notification {
   read      Boolean  @default(false)
   metadata  Json?
   createdAt DateTime @default(now())
+  deliveries NotificationDelivery[]
 
   @@index([userId, read])
   @@map("notifications")
+}
+
+model NotificationPreferences {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  inAppEnabled   Boolean  @default(true)
+  emailEnabled   Boolean  @default(true)
+  smsEnabled     Boolean  @default(false)
+  pushEnabled    Boolean  @default(false)
+  quietStartHour Int?
+  quietEndHour   Int?
+  updatedAt      DateTime @updatedAt
+
+  @@map("notification_preferences")
+}
+
+model NotificationDelivery {
+  id             String   @id @default(cuid())
+  notificationId String
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  channel        String
+  status         String
+  detail         String?
+  createdAt      DateTime @default(now())
+
+  @@index([notificationId])
+  @@map("notification_deliveries")
 }
 
 model WalletLedger {

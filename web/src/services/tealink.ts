@@ -1,4 +1,4 @@
-import { api } from '../api/client';
+import { api, download } from '../api/client';
 import type {
   Collection, FarmerProfile, Farm, Payment, PluckerProfile, PluckerSchedule,
   PluckingJob, JobApplication, Receipt, ReportSummary, TeaAvailability, Rating,
@@ -543,4 +543,43 @@ export const weatherService = {
 
   historical: (lat: number, lon: number, startDate: string, endDate: string) =>
     api<{ daily: any[] }>(`/weather/historical?lat=${lat}&lon=${lon}&start_date=${startDate}&end_date=${endDate}`),
+};
+
+const dateStamp = () => new Date().toISOString().slice(0, 10);
+
+export const farmReportService = {
+  production: (farmId: string, from?: string, to?: string) => {
+    const qs = new URLSearchParams({ farmId });
+    if (from) qs.set('from', from);
+    if (to) qs.set('to', to);
+    return download(`/farm-reports/production?${qs}`, `production-${dateStamp()}.csv`);
+  },
+
+  attendance: (farmId: string, from?: string, to?: string) => {
+    const qs = new URLSearchParams({ farmId });
+    if (from) qs.set('from', from);
+    if (to) qs.set('to', to);
+    return download(`/farm-reports/attendance?${qs}`, `attendance-${dateStamp()}.csv`);
+  },
+
+  workers: (farmId: string, from?: string, to?: string) => {
+    const qs = new URLSearchParams({ farmId });
+    if (from) qs.set('from', from);
+    if (to) qs.set('to', to);
+    return download(`/farm-reports/workers?${qs}`, `workers-${dateStamp()}.csv`);
+  },
+
+  expenses: (farmId: string, from?: string, to?: string) => {
+    const qs = new URLSearchParams({ farmId });
+    if (from) qs.set('from', from);
+    if (to) qs.set('to', to);
+    return download(`/farm-reports/expenses?${qs}`, `expenses-${dateStamp()}.csv`);
+  },
+
+  full: (farmId: string, from?: string, to?: string) => {
+    const qs = new URLSearchParams({ farmId });
+    if (from) qs.set('from', from);
+    if (to) qs.set('to', to);
+    return download(`/farm-reports/full?${qs}`, `farm-report-${dateStamp()}.txt`);
+  },
 };

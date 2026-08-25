@@ -3,7 +3,7 @@ import * as farmAiService from './farm-ai.service.js';
 
 export async function chat(req: Request, res: Response) {
   try {
-    const userId = (req as any).userId;
+    const userId = (req as any).user?.id ?? (req as any).userId;
     const { farmId, message } = req.body;
 
     if (!farmId || !message) {

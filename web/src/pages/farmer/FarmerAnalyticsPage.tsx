@@ -4,6 +4,7 @@ import { Badge } from '../../components/ui/Badge';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { FarmMap } from '../../components/FarmMap';
 import { FarmAiChat } from '../../components/FarmAiChat';
+import { ExportButtons } from '../../components/ExportButtons';
 import { farmService, farmAnalyticsService, farmFieldService } from '../../services/tealink';
 import type { Farm, FarmField } from '../../types';
 import {
@@ -133,6 +134,11 @@ export function FarmerAnalyticsPage() {
               className="rounded-lg border border-gray-300 px-2 py-1 text-xs" />
           </div>
         </div>
+        {selectedFarm && (
+          <div className="mt-3 border-t border-gray-100 pt-3">
+            <ExportButtons farmId={selectedFarm.id} from={from} to={to} />
+          </div>
+        )}
       </Card>
 
       {dash && (
