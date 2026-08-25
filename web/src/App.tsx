@@ -3,42 +3,62 @@ import { AuthProvider, useAuth } from './context/auth-context';
 import { RequireAuth, dashboardPathForRole } from './components/RequireAuth';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { PlaceholderPage } from './components/PlaceholderPage';
+import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { BuyerDashboard } from './pages/buyer/BuyerDashboard';
 import { BuyerFindTeaPage } from './pages/buyer/BuyerFindTeaPage';
 import { BuyerCollectionsPage } from './pages/buyer/BuyerCollectionsPage';
 import { BuyerReportsPage } from './pages/buyer/BuyerReportsPage';
+import { BuyerPaymentsPage } from './pages/buyer/BuyerPaymentsPage';
+import { BuyerFarmersPage } from './pages/buyer/BuyerFarmersPage';
+import { BuyerExpensesPage } from './pages/buyer/BuyerExpensesPage';
+import { BuyerCollectionRequestsPage } from './pages/buyer/BuyerCollectionRequestsPage';
+import { BuyerStkPushPage } from './pages/buyer/BuyerStkPushPage';
+import { FarmerCollectionRequestsPage } from './pages/farmer/FarmerCollectionRequestsPage';
+import { ReceiptPage } from './pages/shared/ReceiptPage';
+import { JobDetailPage } from './pages/shared/JobDetailPage';
 import { FarmerDashboard } from './pages/farmer/FarmerDashboard';
 import { FarmerProfilePage } from './pages/farmer/FarmerProfilePage';
 import { FarmerFarmsPage } from './pages/farmer/FarmerFarmsPage';
 import { FarmerAvailabilityPage } from './pages/farmer/FarmerAvailabilityPage';
 import { FarmerCollectionsPage } from './pages/farmer/FarmerCollectionsPage';
+import { FarmerPaymentsPage } from './pages/farmer/FarmerPaymentsPage';
+import { FarmerJobsPage } from './pages/farmer/FarmerJobsPage';
+import { FarmerPluckersPage } from './pages/farmer/FarmerPluckersPage';
 import { PluckerDashboard } from './pages/plucker/PluckerDashboard';
+import { PluckerJobsPage } from './pages/plucker/PluckerJobsPage';
+import { PluckerApplicationsPage } from './pages/plucker/PluckerApplicationsPage';
+import { PluckerProfilePage } from './pages/plucker/PluckerProfilePage';
+import { PluckerSchedulePage } from './pages/plucker/PluckerSchedulePage';
+import { PluckerEarningsPage } from './pages/plucker/PluckerEarningsPage';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { AdminVerificationsPage } from './pages/admin/AdminVerificationsPage';
+import { AdminPaymentsPage } from './pages/admin/AdminPaymentsPage';
+import { AdminUsersPage } from './pages/admin/AdminUsersPage';
+import { AdminAuditLogsPage } from './pages/admin/AdminAuditLogsPage';
 
-function RootRedirect() {
-  return (
-    <RequireAuth>
-      <RedirectToDashboard />
-    </RequireAuth>
-  );
-}
-
-function RedirectToDashboard() {
-  const { user } = useAuth();
-  if (!user) return null;
-  return <Navigate to={dashboardPathForRole(user.role)} replace />;
+/**
+ * "/" — show landing page to guests; redirect logged-in users to their dashboard.
+ * No auth required to view the landing page.
+ */
+function HomeRoute() {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (user) return <Navigate to={dashboardPathForRole(user.role)} replace />;
+  return <LandingPage />;
 }
 
 export default function App() {
   return (
     <AuthProvider>
       <Routes>
+        {/* ── Public ── */}
+        <Route path="/" element={<HomeRoute />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
+        {/* ── Farmer ── */}
         <Route
           path="/farmer"
           element={
@@ -52,9 +72,16 @@ export default function App() {
           <Route path="farms" element={<FarmerFarmsPage />} />
           <Route path="availability" element={<FarmerAvailabilityPage />} />
           <Route path="collections" element={<FarmerCollectionsPage />} />
+          <Route path="payments" element={<FarmerPaymentsPage />} />
+          <Route path="payments/:id/receipt" element={<ReceiptPage />} />
+          <Route path="jobs" element={<FarmerJobsPage />} />
+          <Route path="jobs/:id" element={<JobDetailPage />} />
+          <Route path="pluckers" element={<FarmerPluckersPage />} />
+          <Route path="requests" element={<FarmerCollectionRequestsPage />} />
           <Route path="*" element={<PlaceholderPage title="Farmer section" phase={3} />} />
         </Route>
 
+        {/* ── Buyer ── */}
         <Route
           path="/buyer"
           element={
@@ -65,11 +92,18 @@ export default function App() {
         >
           <Route index element={<BuyerDashboard />} />
           <Route path="find-tea" element={<BuyerFindTeaPage />} />
+          <Route path="farmers" element={<BuyerFarmersPage />} />
           <Route path="collections" element={<BuyerCollectionsPage />} />
+          <Route path="payments" element={<BuyerPaymentsPage />} />
+          <Route path="payments/:id/receipt" element={<ReceiptPage />} />
           <Route path="reports" element={<BuyerReportsPage />} />
+          <Route path="expenses" element={<BuyerExpensesPage />} />
+          <Route path="requests" element={<BuyerCollectionRequestsPage />} />
+          <Route path="stk" element={<BuyerStkPushPage />} />
           <Route path="*" element={<PlaceholderPage title="Buyer section" phase={4} />} />
         </Route>
 
+        {/* ── Plucker ── */}
         <Route
           path="/plucker"
           element={
@@ -79,9 +113,16 @@ export default function App() {
           }
         >
           <Route index element={<PluckerDashboard />} />
+          <Route path="find-jobs" element={<PluckerJobsPage />} />
+          <Route path="jobs/:id" element={<JobDetailPage />} />
+          <Route path="applications" element={<PluckerApplicationsPage />} />
+          <Route path="profile" element={<PluckerProfilePage />} />
+          <Route path="schedule" element={<PluckerSchedulePage />} />
+          <Route path="earnings" element={<PluckerEarningsPage />} />
           <Route path="*" element={<PlaceholderPage title="Plucker section" phase={5} />} />
         </Route>
 
+        {/* ── Admin ── */}
         <Route
           path="/admin"
           element={
@@ -91,11 +132,14 @@ export default function App() {
           }
         >
           <Route index element={<AdminDashboard />} />
+          <Route path="users" element={<AdminUsersPage />} />
           <Route path="verifications" element={<AdminVerificationsPage />} />
+          <Route path="payments" element={<AdminPaymentsPage />} />
+          <Route path="audit-logs" element={<AdminAuditLogsPage />} />
           <Route path="*" element={<PlaceholderPage title="Admin section" phase={5} />} />
         </Route>
 
-        <Route path="/" element={<RootRedirect />} />
+        {/* ── Fallback ── */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AuthProvider>

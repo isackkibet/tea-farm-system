@@ -48,6 +48,8 @@ Two directions are implemented in `server/src/modules/payments/`:
 
 Every webhook event (`POST /api/payments/webhook`) is HMAC-SHA512 signature-verified against the raw body, logged into `payment_transactions`, and drives payment status transitions. Successful payouts mark the tea collection as paid, write wallet ledger entries, and notify both parties.
 
+**Payment Mode**: All payments are processed via **Paystack M-PESA** (STK Push for incoming, Direct Transfer for outgoing). The system explicitly labels all transactions as "Paystack" in the UI and stores `paymentMode: 'paystack_mpesa'` on collections.
+
 > Set `PAYSTACK_SECRET_KEY` in `.env`. Without it, payment initiation returns HTTP 503 while everything else works.
 
 ## Core API

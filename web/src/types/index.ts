@@ -26,6 +26,9 @@ export interface Notification {
 
 export interface Payment {
   id: string;
+  initiatorId: string;
+  recipientUserId: string | null;
+  teaCollectionId: string | null;
   direction: 'INCOMING' | 'OUTGOING';
   amount: string;
   currency: string;
@@ -36,6 +39,8 @@ export interface Payment {
   failureReason: string | null;
   initiatedAt: string;
   completedAt: string | null;
+  initiator?: { id: string; name: string };
+  recipientUser?: { id: string; name: string };
 }
 
 export interface FarmerProfile {
@@ -98,4 +103,112 @@ export interface ReportSummary {
   collections: number;
   farmers: number;
   pendingKes: number;
+}
+
+export interface Receipt {
+  receiptNumber: string;
+  reference: string;
+  date: string;
+  type: 'INCOMING' | 'OUTGOING';
+  amount: number;
+  currency: string;
+  from: { name: string; email: string; phone?: string };
+  to: { name: string; email: string; phone?: string };
+  collection: {
+    weightKg: number;
+    pricePerKg: number;
+    total: number;
+    date: string;
+    farmer?: string;
+    buyer?: string;
+  } | null;
+  provider: string;
+  method: string;
+  status: string;
+}
+
+export interface PaymentSummary {
+  status: string;
+  count: number;
+  totalAmount: number;
+}
+
+export interface PluckerProfile {
+  id: string;
+  userId: string;
+  experienceYears: number;
+  dailyCapacityKg: string;
+  location: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  available: boolean;
+  rating: number;
+  verified: boolean;
+  mpesaPhone: string | null;
+}
+
+export interface PluckerSchedule {
+  id: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  active: boolean;
+}
+
+export interface PluckingJob {
+  id: string;
+  farmerId: string;
+  buyerId: string | null;
+  title: string;
+  description: string | null;
+  farmName: string;
+  location: string;
+  latitude: number | null;
+  longitude: number | null;
+  workersNeeded: number;
+  expectedDate: string;
+  estimatedKg: string | null;
+  payPerKg: string;
+  status: 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+  createdAt: string;
+  farmer?: { id: string; name: string; phone?: string };
+  buyer?: { id: string; name: string; phone?: string };
+  applications?: JobApplication[];
+  applicationCount?: number;
+  acceptedCount?: number;
+  distanceKm?: number | null;
+}
+
+export interface JobApplication {
+  id: string;
+  jobId: string;
+  pluckerId: string;
+  status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'COMPLETED';
+  message: string | null;
+  appliedAt: string;
+  decidedAt: string | null;
+  plucker?: { id: string; name: string; phone: string; pluckerProfile?: { experienceYears: number; dailyCapacityKg: string; rating: number } | null };
+  job?: PluckingJob;
+}
+
+export interface Rating {
+  id: string;
+  fromUserId: string;
+  toUserId: string;
+  rating: number;
+  comment: string | null;
+  jobId: string | null;
+  collectionId: string | null;
+  createdAt: string;
+  fromUser?: { id: string; name: string };
+  toUser?: { id: string; name: string };
+}
+
+export interface WalletEntry {
+  id: string;
+  direction: 'CREDIT' | 'DEBIT';
+  amount: string;
+  reference: string | null;
+  description: string | null;
+  createdAt: string;
 }

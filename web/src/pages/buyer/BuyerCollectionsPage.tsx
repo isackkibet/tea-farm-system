@@ -17,7 +17,13 @@ export function BuyerCollectionsPage() {
   const [totals, setTotals] = useState({ weightKg: 0, grossAmount: 0 });
   const [loading, setLoading] = useState(true);
 
-  const [form, setForm] = useState({ farmerId: '', weightKg: '', pricePerKg: '26', notes: '' });
+  const [form, setForm] = useState({ 
+    farmerId: '', 
+    weightKg: '', 
+    pricePerKg: '26', 
+    notes: '',
+    paymentMode: 'paystack_mpesa' as 'paystack_mpesa'
+  });
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -67,7 +73,7 @@ export function BuyerCollectionsPage() {
   };
 
   const handlePay = async (collectionId: string) => {
-    if (!window.confirm('Send M-PESA payout to the farmer?')) return;
+    if (!window.confirm('Send M-PESA payout via Paystack to the farmer?')) return;
     try {
       const { payment } = await import('../../api/client').then((m) =>
         m.api<{ payment: { id: string } }>('/payments/farmer', {
@@ -75,7 +81,7 @@ export function BuyerCollectionsPage() {
           body: JSON.stringify({ teaCollectionId: collectionId }),
         }),
       );
-      window.alert(`Payment initiated (ID: ${payment.id.slice(-8)})`);
+      window.alert(`Paystack payment initiated (ID: ${payment.id.slice(-8)})`);
       load();
     } catch (err) {
       window.alert(err instanceof ApiRequestError ? err.message : 'Payment failed');
@@ -86,7 +92,7 @@ export function BuyerCollectionsPage() {
     <div className="max-w-4xl">
       <h1 className="text-2xl font-bold">Tea Collections</h1>
       <p className="mt-1 text-sm text-gray-500">
-        Record what you buy, track payments, and send payouts.
+        Record what you buy, track payments, and send payouts via <span className="font-semibold text-tea-700">Paystack M-PESA</span>.
       </p>
 
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -157,6 +163,9 @@ export function BuyerCollectionsPage() {
               <p className="text-sm text-gray-500">Total</p>
               <p className="text-lg font-bold text-tea-700">KSh {Number(gross).toLocaleString()}</p>
             </div>
+            <div className="flex items-center gap-2 rounded-lg bg-tea-50 px-3 py-2">
+              <span className="text-xs font-semibold text-tea-700">Paystack M-PESA</span>
+            </div>
             <button
               type="submit"
               disabled={submitting}
@@ -201,9 +210,14 @@ export function BuyerCollectionsPage() {
                     KSh {Number(c.grossAmount).toLocaleString()}
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${PAY_STYLE[c.paymentStatus]}`}>
-                      {c.paymentStatus}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${PAY_STYLE[c.paymentStatus]}`}>
+                        {c.paymentStatus}
+                      </span>
+                      <span className="rounded bg-tea-100 px-1.5 py-0.5 text-[10px] font-bold text-tea-700">
+                        Paystack
+                      </span>
+                    </div>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-right">
                     {c.paymentStatus === 'PENDING' && c.collectionStatus !== 'CANCELLED' && (

@@ -11,6 +11,13 @@ import teaRoutes from './modules/tea/tea.routes.js';
 import collectionsRoutes from './modules/collections/collections.routes.js';
 import pricesRoutes from './modules/prices/prices.routes.js';
 import reportsRoutes from './modules/reports/reports.routes.js';
+import pluckersRoutes from './modules/pluckers/pluckers.routes.js';
+import jobsRoutes from './modules/jobs/jobs.routes.js';
+import ratingsRoutes from './modules/ratings/ratings.routes.js';
+import expensesRoutes from './modules/expenses/expenses.routes.js';
+import walletRoutes from './modules/users/wallet.routes.js';
+import auditRoutes from './modules/audit/audit.routes.js';
+import requestsRoutes from './modules/requests/requests.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 
 export function createApp() {
@@ -40,6 +47,13 @@ export function createApp() {
   app.use('/api/collections', collectionsRoutes);
   app.use('/api/prices', pricesRoutes);
   app.use('/api/reports', reportsRoutes);
+  app.use('/api/pluckers', pluckersRoutes);
+  app.use('/api/jobs', jobsRoutes);
+  app.use('/api/ratings', ratingsRoutes);
+  app.use('/api/expenses', expensesRoutes);
+  app.use('/api/users', walletRoutes);
+  app.use('/api/audit', auditRoutes);
+  app.use('/api/requests', requestsRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

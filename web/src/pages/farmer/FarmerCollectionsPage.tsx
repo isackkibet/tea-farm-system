@@ -29,7 +29,9 @@ export function FarmerCollectionsPage() {
   return (
     <div className="max-w-4xl">
       <h1 className="text-2xl font-bold">My Collections</h1>
-      <p className="mt-1 text-sm text-gray-500">Tea you have sold and payment status.</p>
+      <p className="mt-1 text-sm text-gray-500">
+        Tea you have sold and payment status via <span className="font-semibold text-tea-700">Paystack M-PESA</span>.
+      </p>
 
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
@@ -80,9 +82,14 @@ export function FarmerCollectionsPage() {
                     KSh {Number(c.grossAmount).toLocaleString()}
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${PAY_STYLE[c.paymentStatus]}`}>
-                      {c.paymentStatus}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${PAY_STYLE[c.paymentStatus]}`}>
+                        {c.paymentStatus}
+                      </span>
+                      <span className="rounded bg-tea-100 px-1.5 py-0.5 text-[10px] font-bold text-tea-700">
+                        Paystack
+                      </span>
+                    </div>
                   </td>
                 </tr>
               ))}

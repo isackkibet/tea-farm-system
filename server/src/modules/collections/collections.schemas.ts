@@ -6,6 +6,7 @@ export const createCollectionSchema = z.object({
   pricePerKg: z.coerce.number().positive().max(10000),
   collectionDate: z.coerce.date().optional(),
   notes: z.string().max(500).optional(),
+  paymentMode: z.enum(['paystack_mpesa']).default('paystack_mpesa'),
 });
 
 export const updateCollectionSchema = z.object({

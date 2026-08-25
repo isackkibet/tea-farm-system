@@ -17,5 +17,9 @@
     "db:studio": "prisma studio",
     "build": "npm run build --workspace server && npm run build --workspace web",
     "typecheck": "npm run typecheck --workspace server && npm run typecheck --workspace web"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.1.0",
+    "@prisma/adapter-neon": "^7.9.1"
   }
 }

@@ -86,7 +86,12 @@ export async function listFarmers(user: AuthUser, input: ListFarmersInput) {
       ? { farmerProfile: { verificationStatus: input.verification } }
       : {};
 
-  const [users, total] = await Promise.all([
+  const buyerProfilePromise =
+    user.role === 'BUYER'
+      ? prisma.buyerProfile.findUnique({ where: { userId: user.id } })
+      : Promise.resolve(null);
+
+  const [users, total, buyerProfile] = await Promise.all([
     prisma.user.findMany({
       where: {
         role: 'FARMER',
@@ -102,6 +107,7 @@ export async function listFarmers(user: AuthUser, input: ListFarmersInput) {
     prisma.user.count({
       where: { role: 'FARMER', status: 'ACTIVE', ...searchWhere, ...verificationWhere },
     }),
+    buyerProfilePromise,
   ]);
 
   let farmers = users.map((u) => ({
@@ -138,6 +144,7 @@ export async function listFarmers(user: AuthUser, input: ListFarmersInput) {
 
   return {
     farmers: farmers.map((f) => ({ ...f, availableKg: kgByFarmer.get(f.id) ?? 0 })),
+    buyerProfile,
     pagination: { page: input.page, limit: input.limit, total, pages: Math.ceil(total / input.limit) },
   };
 }

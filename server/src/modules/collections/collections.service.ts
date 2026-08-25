@@ -46,9 +46,9 @@ export async function create(buyerId: string, input: CreateCollectionInput) {
     data: {
       userId: input.farmerId,
       title: 'New tea collection recorded',
-      body: `${input.weightKg} KG at KSh ${input.pricePerKg}/KG = KSh ${collection.grossAmount}.`,
+      body: `${input.weightKg} KG at KSh ${input.pricePerKg}/KG = KSh ${collection.grossAmount}. Payment via Paystack M-PESA.`,
       type: 'COLLECTION',
-      metadata: { collectionId: collection.id },
+      metadata: { collectionId: collection.id, paymentMode: input.paymentMode },
     },
   });
 

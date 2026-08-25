@@ -108,10 +108,12 @@ model User {
   collectionRequests   CollectionRequest[]
   paymentsInitiated    Payment[]            @relation("PaymentInitiator")
   paymentsReceived     Payment[]            @relation("PaymentRecipientUser")
-  pluckingJobs         PluckingJob[]
+  pluckingJobsPosted   PluckingJob[]       @relation("PluckingJobFarmer")
+  pluckingJobsBuyer    PluckingJob[]       @relation("PluckingJobBuyer")
   jobApplications      JobApplication[]
-  ratingsGiven         Rating[]             @relation("RatingFrom")
-  ratingsReceived      Rating[]             @relation("RatingTo")
+  ratingsGiven         Rating[]            @relation("RatingFrom")
+  ratingsReceived      Rating[]            @relation("RatingTo")
+  pluckerSchedule      PluckerSchedule[]
   notifications        Notification[]
   walletEntries        WalletLedger[]
   expenses             Expense[]
@@ -306,7 +308,9 @@ model PaymentTransaction {
 model PluckingJob {
   id             String    @id @default(cuid())
   farmerId       String
-  farmer         User      @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  farmer         User      @relation("PluckingJobFarmer", fields: [farmerId], references: [id], onDelete: Cascade)
+  buyerId        String?
+  buyer          User?     @relation("PluckingJobBuyer", fields: [buyerId], references: [id], onDelete: SetNull)
   title          String
   description    String?
   farmName       String
@@ -315,6 +319,7 @@ model PluckingJob {
   longitude      Float?
   workersNeeded  Int
   expectedDate   DateTime
+  estimatedKg    Decimal?  @db.Decimal(10, 2)
   payPerKg       Decimal   @db.Decimal(10, 2)
   status         JobStatus @default(OPEN)
   createdAt      DateTime  @default(now())
@@ -331,8 +336,8 @@ model JobApplication {
   job        PluckingJob       @relation(fields: [jobId], references: [id], onDelete: Cascade)
   pluckerId  String
   plucker    User              @relation(fields: [pluckerId], references: [id], onDelete: Cascade)
-  status     ApplicationStatus @default(PENDING)
   message    String?
+  status     ApplicationStatus @default(PENDING)
   appliedAt  DateTime          @default(now())
   decidedAt  DateTime?
 
@@ -341,19 +346,33 @@ model JobApplication {
 }
 
 model Rating {
-  id          String   @id @default(cuid())
-  fromUserId  String
-  fromUser    User     @relation("RatingFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
-  toUserId    String
-  toUser      User     @relation("RatingTo", fields: [toUserId], references: [id], onDelete: Cascade)
-  rating      Int
-  comment     String?
+  id           String   @id @default(cuid())
+  fromUserId   String
+  fromUser     User     @relation("RatingFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUserId     String
+  toUser       User     @relation("RatingTo", fields: [toUserId], references: [id], onDelete: Cascade)
+  rating       Int
+  comment      String?
   collectionId String?
-  jobId       String?
-  createdAt   DateTime @default(now())
+  jobId        String?
+  createdAt    DateTime @default(now())
 
   @@unique([fromUserId, toUserId, collectionId])
   @@map("ratings")
+}
+
+model PluckerSchedule {
+  id        String   @id @default(cuid())
+  pluckerId String
+  plucker   User     @relation(fields: [pluckerId], references: [id], onDelete: Cascade)
+  dayOfWeek Int
+  startTime String
+  endTime   String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@unique([pluckerId, dayOfWeek, startTime])
+  @@map("plucker_schedules")
 }
 
 model Notification {

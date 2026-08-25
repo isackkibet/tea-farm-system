@@ -3,33 +3,31 @@ import { PrismaClient, Role } from '../server/src/generated/prisma/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcryptjs';
 
-const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL ?? '',
-});
-const prisma = new PrismaClient({ adapter });
-
-async function upsertUser(input: {
-  name: string;
-  email: string;
-  phone: string;
-  password: string;
-  role: Role;
-}) {
-  const passwordHash = await bcrypt.hash(input.password, 10);
-  return prisma.user.upsert({
-    where: { email: input.email },
-    update: {},
-    create: {
-      name: input.name,
-      email: input.email,
-      phone: input.phone,
-      passwordHash,
-      role: input.role,
-    },
-  });
-}
-
 async function main() {
+  const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
+  const prisma = new PrismaClient({ adapter });
+
+  async function upsertUser(input: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+    role: Role;
+  }) {
+    const passwordHash = await bcrypt.hash(input.password, 10);
+    return prisma.user.upsert({
+      where: { email: input.email },
+      update: {},
+      create: {
+        name: input.name,
+        email: input.email,
+        phone: input.phone,
+        passwordHash,
+        role: input.role,
+      },
+    });
+  }
+
   const admin = await upsertUser({
     name: 'TeaLink Admin',
     email: 'admin@tealink.co.ke',
@@ -147,11 +145,11 @@ async function main() {
   console.log(`  Buyer:   ${buyer.email} / Buyer123!`);
   console.log(`  Farmer:  ${john.email} / Farmer123!`);
   console.log(`  Plucker: ${mary.email} / Plucker123!`);
+
+  await prisma.$disconnect();
 }
 
-main()
-  .catch((err) => {
-    console.error(err);
-    process.exit(1);
-  })
-  .finally(() => prisma.$disconnect());
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

@@ -15,5 +15,15 @@ export const payFarmerSchema = z.object({
   teaCollectionId: z.string().cuid(),
 });
 
+export const listPaymentsSchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(100).default(20),
+  status: z.enum(['PENDING', 'PROCESSING', 'SUCCESS', 'FAILED', 'CANCELLED']).optional(),
+  direction: z.enum(['INCOMING', 'OUTGOING']).optional(),
+  from: z.coerce.date().optional(),
+  to: z.coerce.date().optional(),
+});
+
 export type StkPushInput = z.infer<typeof stkPushSchema>;
 export type PayFarmerInput = z.infer<typeof payFarmerSchema>;
+export type ListPaymentsQuery = z.infer<typeof listPaymentsSchema>;

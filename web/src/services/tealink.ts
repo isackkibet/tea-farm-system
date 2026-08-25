@@ -1,5 +1,9 @@
 import { api } from '../api/client';
-import type { Collection, FarmerProfile, Farm, ReportSummary, TeaAvailability } from '../types';
+import type {
+  Collection, FarmerProfile, Farm, Payment, PluckerProfile, PluckerSchedule,
+  PluckingJob, JobApplication, Receipt, ReportSummary, TeaAvailability, Rating,
+  WalletEntry,
+} from '../types';
 
 export interface FarmPayload {
   name: string;
@@ -116,4 +120,171 @@ export const reportService = {
     const suffix = qs.toString() ? `?${qs}` : '';
     return api<ReportSummary>(`/reports/range${suffix}`);
   },
+};
+
+export const paymentService = {
+  initiateStk: (payload: { amount: number; phone: string; purpose?: string; teaCollectionId?: string }) =>
+    api<{ payment: Payment; chargeStatus: string; displayText: string; message: string }>('/payments/stk', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  list: (params?: { status?: string; direction?: string; page?: number }) => {
+    const qs = new URLSearchParams();
+    if (params?.status) qs.set('status', params.status);
+    if (params?.direction) qs.set('direction', params.direction);
+    if (params?.page) qs.set('page', String(params.page));
+    const suffix = qs.toString() ? `?${qs}` : '';
+    return api<{
+      items: Payment[];
+      summary: { byStatus: Array<{ status: string; count: number; totalAmount: number }> };
+      pagination: { page: number; total: number; pages: number };
+    }>(`/payments${suffix}`);
+  },
+
+  get: (id: string) => api<{ payment: Payment }>(`/payments/${id}`),
+
+  verify: (id: string) => api<{ payment: Payment }>(`/payments/${id}/verify`),
+
+  retry: (id: string) => api<{ payment: Payment; message: string }>(`/payments/${id}/retry`, {
+    method: 'POST',
+  }),
+
+  receipt: (id: string) => api<{ receipt: Receipt }>(`/payments/${id}/receipt`),
+
+  payFarmer: (teaCollectionId: string) =>
+    api<{ payment: Payment; transferCode: string }>('/payments/farmer', {
+      method: 'POST',
+      body: JSON.stringify({ teaCollectionId }),
+    }),
+};
+
+export const pluckerService = {
+  getMyProfile: () => api<{ profile: PluckerProfile | null }>('/pluckers/me/profile'),
+
+  updateMyProfile: (payload: Partial<{
+    experienceYears: number;
+    dailyCapacityKg: number;
+    location: string;
+    latitude: number;
+    longitude: number;
+    mpesaPhone: string;
+    available: boolean;
+  }>) =>
+    api<{ profile: PluckerProfile }>('/pluckers/me/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  getMySchedule: () => api<{ schedule: PluckerSchedule[] }>('/pluckers/me/schedule'),
+
+  addScheduleSlot: (payload: { dayOfWeek: number; startTime: string; endTime: string }) =>
+    api<{ slot: PluckerSchedule }>('/pluckers/me/schedule', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  removeScheduleSlot: (slotId: string) =>
+    api<{ deleted: boolean }>(`/pluckers/me/schedule/${slotId}`, { method: 'DELETE' }),
+
+  list: (params?: { search?: string; lat?: number; lng?: number; radiusKm?: number; available?: boolean }) => {
+    const qs = new URLSearchParams({ limit: '50' });
+    if (params?.search) qs.set('search', params.search);
+    if (params?.lat !== undefined) qs.set('lat', String(params.lat));
+    if (params?.lng !== undefined) qs.set('lng', String(params.lng));
+    if (params?.radiusKm) qs.set('radiusKm', String(params.radiusKm));
+    if (params?.available !== undefined) qs.set('available', String(params.available));
+    return api<{ items: Array<PluckerProfile & { id: string; name: string; phone: string; distanceKm?: number | null }> }>(
+      `/pluckers?${qs}`,
+    );
+  },
+
+  get: (id: string) => api<{ plucker: any }>(`/pluckers/${id}`),
+};
+
+export const jobService = {
+  create: (payload: {
+    title: string; description?: string; farmName: string; location: string;
+    latitude?: number; longitude?: number; workersNeeded: number;
+    expectedDate: string; estimatedKg?: number; payPerKg: number;
+  }) =>
+    api<{ job: PluckingJob }>('/jobs', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  list: (params?: { status?: string; search?: string; lat?: number; lng?: number }) => {
+    const qs = new URLSearchParams();
+    if (params?.status) qs.set('status', params.status);
+    if (params?.search) qs.set('search', params.search);
+    if (params?.lat !== undefined) qs.set('lat', String(params.lat));
+    if (params?.lng !== undefined) qs.set('lng', String(params.lng));
+    const suffix = qs.toString() ? `?${qs}` : '';
+    return api<{ items: PluckingJob[]; pagination: { page: number; total: number; pages: number } }>(`/jobs${suffix}`);
+  },
+
+  get: (id: string) => api<{ job: PluckingJob }>(`/jobs/${id}`),
+
+  updateStatus: (id: string, status: string) =>
+    api<{ job: PluckingJob }>(`/jobs/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+
+  complete: (id: string) =>
+    api<{ job: PluckingJob }>(`/jobs/${id}/complete`, { method: 'PATCH' }),
+
+  apply: (id: string, message?: string) =>
+    api<{ application: JobApplication }>(`/jobs/${id}/apply`, {
+      method: 'POST',
+      body: JSON.stringify({ message }),
+    }),
+
+  decideApplication: (jobId: string, appId: string, status: 'ACCEPTED' | 'REJECTED') =>
+    api<{ application: JobApplication }>(`/jobs/${jobId}/applications/${appId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+
+  myApplications: () => api<{ applications: JobApplication[] }>('/jobs/my-applications'),
+};
+
+export const ratingService = {
+  rate: (payload: { toUserId: string; rating: number; comment?: string; jobId?: string; collectionId?: string }) =>
+    api<{ rating: Rating }>('/ratings', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  list: (userId?: string) => {
+    const qs = userId ? `?userId=${userId}` : '';
+    return api<{ items: Rating[]; pagination: { total: number } }>(`/ratings${qs}`);
+  },
+};
+
+export const walletService = {
+  list: () => api<{ entries: WalletEntry[] }>('/users/me/wallet'),
+};
+
+export const collectionRequestService = {
+  list: (params?: { status?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.status) qs.set('status', params.status);
+    const suffix = qs.toString() ? `?${qs}` : '';
+    return api<{ items: Array<{
+      id: string; estimatedKg: string; requestedDate: string; status: string;
+      location: string | null; createdAt: string;
+      farmer: { id: string; name: string; phone: string; farmerProfile?: { farmName: string | null; location: string | null } | null };
+      buyer: { id: string; name: string; phone: string };
+    }> }>(`/requests${suffix}`);
+  },
+
+  create: (payload: { buyerId: string; estimatedKg: number; requestedDate: string; location?: string }) =>
+    api<{ request: any }>('/requests', { method: 'POST', body: JSON.stringify(payload) }),
+
+  updateStatus: (id: string, status: string) =>
+    api<{ request: any }>(`/requests/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+
+  cancel: (id: string) =>
+    api<{ request: any }>(`/requests/${id}/cancel`, { method: 'PATCH' }),
 };

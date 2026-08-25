@@ -90,4 +90,30 @@ router.get('/', authenticate, requireRole('ADMIN'), async (req, res, next) => {
   }
 });
 
+router.patch('/:id/status', authenticate, requireRole('ADMIN'), async (req, res, next) => {
+  try {
+    const { status } = req.body as { status: 'ACTIVE' | 'SUSPENDED' };
+    if (!['ACTIVE', 'SUSPENDED'].includes(status)) {
+      throw new Error('Invalid status');
+    }
+    const user = await prisma.user.update({
+      where: { id: String(req.params.id) },
+      data: { status },
+      select: { id: true, name: true, email: true, phone: true, role: true, status: true, createdAt: true },
+    });
+    await prisma.auditLog.create({
+      data: {
+        userId: req.user!.id,
+        action: `USER_${status}`,
+        entity: 'users',
+        entityId: user.id,
+        metadata: { targetUser: user.email },
+      },
+    });
+    res.json({ user });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;

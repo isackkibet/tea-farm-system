@@ -32,7 +32,7 @@ export async function rangeSummary(user: AuthUser, from?: Date, to?: Date) {
     ...dateFilter,
   };
 
-  const [totals, distinctFarmers] = await Promise.all([
+  const [totals, distinctFarmers, pendingResult] = await Promise.all([
     prisma.teaCollection.aggregate({
       where,
       _sum: { weightKg: true, grossAmount: true },
@@ -43,6 +43,15 @@ export async function rangeSummary(user: AuthUser, from?: Date, to?: Date) {
       distinct: ['farmerId'],
       select: { farmerId: true },
     }),
+    prisma.teaCollection.aggregate({
+      where: {
+        ...scopeWhere(user),
+        collectionStatus: { not: 'CANCELLED' },
+        paymentStatus: PaymentStatus.PENDING,
+        ...dateFilter,
+      },
+      _sum: { grossAmount: true },
+    }),
   ]);
 
   return {
@@ -52,6 +61,7 @@ export async function rangeSummary(user: AuthUser, from?: Date, to?: Date) {
     amountKes: totals._sum.grossAmount?.toNumber() ?? 0,
     collections: totals._count,
     farmers: distinctFarmers.length,
+    pendingKes: pendingResult._sum.grossAmount?.toNumber() ?? 0,
   };
 }
 

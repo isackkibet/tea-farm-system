@@ -37,10 +37,28 @@ export async function verifyPayment(req: Request, res: Response, next: NextFunct
   }
 }
 
+export async function retryPayment(req: Request, res: Response, next: NextFunction) {
+  try {
+    const result = await service.retryPayment(String(req.params.id), req.user!);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getReceipt(req: Request, res: Response, next: NextFunction) {
+  try {
+    const receipt = await service.getReceipt(String(req.params.id), req.user!);
+    res.json({ receipt });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function listPayments(req: Request, res: Response, next: NextFunction) {
   try {
-    const payments = await service.listPayments(req.user!);
-    res.json({ payments });
+    const result = await service.listPayments(req.user!, res.locals.validated!.query as never);
+    res.json(result);
   } catch (err) {
     next(err);
   }
@@ -48,7 +66,10 @@ export async function listPayments(req: Request, res: Response, next: NextFuncti
 
 export async function webhook(req: Request, res: Response, next: NextFunction) {
   try {
-    const result = await service.handleWebhook(req.body as Buffer, req.headers['x-paystack-signature'] as string | undefined);
+    const result = await service.handleWebhook(
+      req.body as Buffer,
+      req.headers['x-paystack-signature'] as string | undefined,
+    );
     res.json(result);
   } catch (err) {
     next(err);

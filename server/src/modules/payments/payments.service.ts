@@ -4,19 +4,13 @@ import { prisma } from '../../lib/prisma.js';
 import { ApiError } from '../../lib/api-error.js';
 import { normalizeKenyanPhone } from '../../utils/phone.js';
 import * as paystack from './paystack.client.js';
-import type { StkPushInput } from './payments.schemas.js';
+import type { ListPaymentsQuery, StkPushInput } from './payments.schemas.js';
 
 type AuthUser = { id: string; role: string };
 
 function newReference(prefix: string) {
   return `${prefix}-${Date.now()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 }
-
-function toKes(amount: DecimalSource) {
-  return new Prisma.Decimal(amount);
-}
-
-type DecimalSource = Prisma.Decimal | number | string;
 
 async function notify(userId: string, title: string, body: string, type: string) {
   await prisma.notification.create({ data: { userId, title, body, type } });
@@ -39,7 +33,7 @@ export async function initiateStkPush(user: AuthUser, input: StkPushInput) {
       initiatorId: user.id,
       teaCollectionId: input.teaCollectionId ?? null,
       direction: 'INCOMING',
-      amount: toKes(input.amount),
+      amount: input.amount,
       currency: 'KES',
       method: 'MPESA',
       provider: 'PAYSTACK',
@@ -50,8 +44,9 @@ export async function initiateStkPush(user: AuthUser, input: StkPushInput) {
   });
 
   try {
+    const payer = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
     const charge = await paystack.chargeMpesa({
-      email: (await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).email,
+      email: payer.email,
       amountKes: input.amount,
       phone: normalizeKenyanPhone(input.phone),
       reference,
@@ -185,7 +180,22 @@ export async function payFarmer(user: AuthUser, collectionId: string) {
 export async function getPayment(paymentId: string, user: AuthUser) {
   const payment = await prisma.payment.findUnique({
     where: { id: paymentId },
-    include: { transactions: { orderBy: { receivedAt: 'desc' }, take: 10 } },
+    include: {
+      transactions: { orderBy: { receivedAt: 'desc' }, take: 10 },
+      initiator: { select: { id: true, name: true, email: true } },
+      recipientUser: { select: { id: true, name: true, email: true } },
+      teaCollection: {
+        select: {
+          id: true,
+          weightKg: true,
+          pricePerKg: true,
+          grossAmount: true,
+          collectionDate: true,
+          farmer: { select: { id: true, name: true } },
+          buyer: { select: { id: true, name: true } },
+        },
+      },
+    },
   });
   if (!payment) throw ApiError.notFound('Payment not found');
   if (
@@ -208,10 +218,206 @@ export async function verifyPayment(paymentId: string, user: AuthUser) {
     await markPaymentFailed(payment.id, result.gateway_response);
   }
 
-  return prisma.payment.findUniqueOrThrow({
-    where: { id: payment.id },
-    include: { transactions: { orderBy: { receivedAt: 'desc' }, take: 10 } },
+  return getPayment(paymentId, user);
+}
+
+export async function retryPayment(paymentId: string, user: AuthUser) {
+  const payment = await prisma.payment.findUnique({
+    where: { id: paymentId },
+    include: { teaCollection: true },
   });
+
+  if (!payment) throw ApiError.notFound('Payment not found');
+  if (payment.initiatorId !== user.id && user.role !== 'ADMIN') {
+    throw ApiError.forbidden('Only the initiator can retry a payment');
+  }
+  if (payment.status !== PaymentStatus.FAILED) {
+    throw ApiError.conflict('Only failed payments can be retried');
+  }
+
+  const newRef = newReference(payment.direction === 'INCOMING' ? 'TL-STK' : 'TL-PAY');
+
+  const updated = await prisma.payment.update({
+    where: { id: paymentId },
+    data: {
+      status: PaymentStatus.PENDING,
+      providerReference: newRef,
+      failureReason: null,
+      completedAt: null,
+    },
+  });
+
+  if (payment.direction === 'INCOMING') {
+    try {
+      const payer = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+      await paystack.chargeMpesa({
+        email: payer.email,
+        amountKes: payment.amount.toNumber(),
+        phone: normalizeKenyanPhone(payer.phone),
+        reference: newRef,
+      });
+      await prisma.payment.update({
+        where: { id: paymentId },
+        data: { status: PaymentStatus.PROCESSING },
+      });
+      return { payment: updated, message: 'Retry initiated. Customer should receive STK prompt.' };
+    } catch (err) {
+      await prisma.payment.update({
+        where: { id: paymentId },
+        data: {
+          status: PaymentStatus.FAILED,
+          failureReason: err instanceof Error ? err.message : 'Retry failed',
+        },
+      });
+      throw err;
+    }
+  }
+
+  if (payment.direction === 'OUTGOING' && payment.recipientUserId) {
+    const recipient = await prisma.paymentRecipient.findUnique({
+      where: { farmerId: payment.recipientUserId },
+    });
+    if (!recipient) throw ApiError.badRequest('No Paystack recipient configured for this farmer');
+
+    try {
+      await paystack.initiateTransfer({
+        amountKes: payment.amount.toNumber(),
+        recipientCode: recipient.recipientCode,
+        reference: newRef,
+        reason: `TeaLink retry payout`,
+      });
+      await prisma.payment.update({
+        where: { id: paymentId },
+        data: { status: PaymentStatus.PROCESSING },
+      });
+      return { payment: updated, message: 'Retry initiated. Transfer in progress.' };
+    } catch (err) {
+      await prisma.payment.update({
+        where: { id: paymentId },
+        data: {
+          status: PaymentStatus.FAILED,
+          failureReason: err instanceof Error ? err.message : 'Retry failed',
+        },
+      });
+      throw err;
+    }
+  }
+
+  return { payment: updated, message: 'Payment reset to PENDING. Manual retry required.' };
+}
+
+export async function getReceipt(paymentId: string, user: AuthUser) {
+  const payment = await prisma.payment.findUnique({
+    where: { id: paymentId },
+    include: {
+      initiator: { select: { id: true, name: true, email: true, phone: true } },
+      recipientUser: { select: { id: true, name: true, email: true, phone: true } },
+      teaCollection: {
+        select: {
+          weightKg: true,
+          pricePerKg: true,
+          grossAmount: true,
+          collectionDate: true,
+          farmer: { select: { name: true } },
+          buyer: { select: { name: true } },
+        },
+      },
+    },
+  });
+
+  if (!payment) throw ApiError.notFound('Payment not found');
+  if (payment.status !== PaymentStatus.SUCCESS) {
+    throw ApiError.badRequest('Receipts are only available for successful payments');
+  }
+  if (
+    user.role !== 'ADMIN' &&
+    payment.initiatorId !== user.id &&
+    payment.recipientUserId !== user.id
+  ) {
+    throw ApiError.forbidden('You do not have access to this receipt');
+  }
+
+  return {
+    receiptNumber: `RCP-${payment.providerReference}`,
+    reference: payment.providerReference,
+    date: payment.completedAt ?? payment.initiatedAt,
+    type: payment.direction,
+    amount: payment.amount.toNumber(),
+    currency: payment.currency,
+    from: payment.direction === 'OUTGOING'
+      ? { name: payment.initiator.name, email: payment.initiator.email, phone: payment.initiator.phone }
+      : { name: payment.recipientUser?.name ?? 'TeaLink', email: payment.recipientUser?.email },
+    to: payment.direction === 'OUTGOING'
+      ? { name: payment.recipientUser?.name, email: payment.recipientUser?.email, phone: payment.recipientUser?.phone }
+      : { name: payment.initiator.name, email: payment.initiator.email },
+    collection: payment.teaCollection
+      ? {
+          weightKg: payment.teaCollection.weightKg.toNumber(),
+          pricePerKg: payment.teaCollection.pricePerKg.toNumber(),
+          total: payment.teaCollection.grossAmount.toNumber(),
+          date: payment.teaCollection.collectionDate,
+          farmer: payment.teaCollection.farmer?.name,
+          buyer: payment.teaCollection.buyer?.name,
+        }
+      : null,
+    provider: 'Paystack',
+    method: 'M-PESA',
+    status: 'PAID',
+  };
+}
+
+export async function listPayments(user: AuthUser, query: ListPaymentsQuery) {
+  const where: Prisma.PaymentWhereInput = {
+    ...(user.role !== 'ADMIN'
+      ? { OR: [{ initiatorId: user.id }, { recipientUserId: user.id }] }
+      : {}),
+    ...(query.status && { status: query.status }),
+    ...(query.direction && { direction: query.direction }),
+    ...(query.from || query.to
+      ? {
+          initiatedAt: {
+            ...(query.from && { gte: query.from }),
+            ...(query.to && { lte: query.to }),
+          },
+        }
+      : {}),
+  };
+
+  const [items, total] = await Promise.all([
+    prisma.payment.findMany({
+      where,
+      orderBy: { initiatedAt: 'desc' },
+      skip: (query.page - 1) * query.limit,
+      take: query.limit,
+      include: {
+        recipientUser: { select: { id: true, name: true } },
+        initiator: { select: { id: true, name: true } },
+      },
+    }),
+    prisma.payment.count({ where }),
+  ]);
+
+  const statusCounts = await prisma.payment.groupBy({
+    by: ['status'],
+    where: user.role !== 'ADMIN'
+      ? { OR: [{ initiatorId: user.id }, { recipientUserId: user.id }] }
+      : {},
+    _count: true,
+    _sum: { amount: true },
+  });
+
+  return {
+    items,
+    summary: {
+      total: total,
+      byStatus: statusCounts.map((s) => ({
+        status: s.status,
+        count: s._count,
+        totalAmount: s._sum.amount?.toNumber() ?? 0,
+      })),
+    },
+    pagination: { page: query.page, limit: query.limit, total, pages: Math.ceil(total / query.limit) },
+  };
 }
 
 async function markPaymentSucceeded(paymentId: string, reason: string) {
@@ -247,13 +453,13 @@ async function markPaymentSucceeded(paymentId: string, reason: string) {
     await notify(
       payment.recipientUserId,
       'Payment received',
-      `KSh ${payment.amount} has been sent to your M-PESA. Reference: ${payment.providerReference}`,
+      `KSh ${payment.amount} has been sent to your M-PESA via Paystack. Reference: ${payment.providerReference}`,
       'PAYMENT_SUCCESS',
     );
     await notify(
       payment.initiatorId,
       'Payment successful',
-      `KSh ${payment.amount} was sent successfully. Reference: ${payment.providerReference}`,
+      `KSh ${payment.amount} was sent successfully via Paystack. Reference: ${payment.providerReference}`,
       'PAYMENT_SUCCESS',
     );
   }
@@ -272,7 +478,7 @@ async function markPaymentFailed(paymentId: string, reason: string) {
     await notify(
       payment.initiatorId,
       'Payment failed',
-      `Payout of KSh ${payment.amount} failed: ${reason}. Reference: ${payment.providerReference}`,
+      `Payout of KSh ${payment.amount} via Paystack failed: ${reason}. Reference: ${payment.providerReference}. You can retry this payment.`,
       'PAYMENT_FAILED',
     );
   }
@@ -319,23 +525,4 @@ export async function handleWebhook(rawBody: Buffer, signature: string | undefin
   }
 
   return { handled: true };
-}
-
-export async function listPayments(user: AuthUser) {
-  const where =
-    user.role === 'ADMIN'
-      ? {}
-      : {
-          OR: [{ initiatorId: user.id }, { recipientUserId: user.id }],
-        };
-
-  return prisma.payment.findMany({
-    where,
-    orderBy: { initiatedAt: 'desc' },
-    take: 100,
-    include: {
-      recipientUser: { select: { id: true, name: true } },
-      initiator: { select: { id: true, name: true } },
-    },
-  });
 }
