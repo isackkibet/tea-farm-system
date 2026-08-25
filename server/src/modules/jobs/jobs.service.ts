@@ -13,9 +13,10 @@ function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-async function notify(userId: string, title: string, body: string, type: string) {
-  await prisma.notification.create({ data: { userId, title, body, type } });
-}
+import { createNotification } from '../notifications/notifications.service.js';
+
+const notify = (userId: string, title: string, body: string, type: string) =>
+  createNotification({ userId, title, body, type });
 
 export async function createJob(userId: string, input: CreateJobInput) {
   return prisma.pluckingJob.create({

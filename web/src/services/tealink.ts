@@ -324,16 +324,16 @@ export const attendanceService = {
     return api<{ attendance: Attendance[] }>(`/attendance?${qs}`);
   },
 
-  checkIn: (workerId: string, date?: string, status?: string, fieldId?: string) =>
-    api<{ attendance: Attendance }>('/attendance/check-in', {
+  checkIn: (workerId: string, date?: string, status?: string, fieldId?: string, gps?: { lat: number; lng: number }) =>
+    api<{ attendance: Attendance; distanceM: number | null }>('/attendance/check-in', {
       method: 'POST',
-      body: JSON.stringify({ workerId, date, status, fieldId }),
+      body: JSON.stringify({ workerId, date, status, fieldId, ...gps }),
     }),
 
-  checkOut: (workerId: string, date?: string) =>
+  checkOut: (workerId: string, date?: string, gps?: { lat: number; lng: number }) =>
     api<{ attendance: Attendance }>('/attendance/check-out', {
       method: 'POST',
-      body: JSON.stringify({ workerId, date }),
+      body: JSON.stringify({ workerId, date, ...gps }),
     }),
 
   bulkCheckIn: (workerIds: string[], date?: string, status?: string, fieldId?: string) =>

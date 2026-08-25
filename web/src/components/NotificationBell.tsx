@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../context/auth-context';
 import { api } from '../api/client';
+import { useRealtime } from '../hooks/useRealtime';
 
 interface Notification {
   id: string;
@@ -36,7 +37,18 @@ export function NotificationBell() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [toast, setToast] = useState<Notification | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const live = useRealtime((payload) => {
+    if (payload?.id && payload?.title) {
+      setNotifications((prev) => [{ ...payload, read: false }, ...prev].slice(0, 15));
+      setUnreadCount((prev) => prev + 1);
+      setToast(payload as Notification);
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+      toastTimer.current = setTimeout(() => setToast(null), 5000);
+    }
+  });
 
   useEffect(() => {
     if (!user) return;
@@ -97,6 +109,9 @@ export function NotificationBell() {
         <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
         </svg>
+        {live && (
+          <span className="absolute bottom-0.5 right-0.5 h-2 w-2 rounded-full bg-green-500 ring-2 ring-white" title="Live" />
+        )}
         {unreadCount > 0 && (
           <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
             {unreadCount > 9 ? '9+' : unreadCount}
@@ -179,6 +194,22 @@ export function NotificationBell() {
               className="text-xs font-medium text-gray-500 hover:text-gray-700"
             >
               ⚙️ Notification settings
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Live toast */}
+      {toast && !open && (
+        <div className="fixed right-6 top-6 z-[100] w-80 max-w-[calc(100vw-3rem)] animate-[fadeIn_0.2s_ease-out] rounded-xl border border-tea-200 bg-white p-4 shadow-2xl">
+          <div className="flex items-start gap-3">
+            <span className="text-xl">{NOTIF_ICONS[toast.type ?? 'SYSTEM'] ?? '🔔'}</span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold text-gray-900">{toast.title}</p>
+              <p className="mt-0.5 line-clamp-2 text-xs text-gray-500">{toast.body}</p>
+            </div>
+            <button onClick={() => setToast(null)} className="shrink-0 text-xs text-gray-400 hover:text-gray-600">
+              ✕
             </button>
           </div>
         </div>

@@ -3,6 +3,7 @@ import { authenticate, requireRole } from '../../middleware/auth.js';
 import { prisma } from '../../lib/prisma.js';
 import { ApiError } from '../../lib/api-error.js';
 import { checkFarmAccess } from '../../middleware/farm-access.js';
+import { publishFarmUpdate } from '../../lib/event-bus.js';
 
 const router = Router();
 
@@ -57,6 +58,12 @@ router.post('/', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, res, nex
         notes,
         recordedBy: req.user!.id,
       },
+    });
+
+    void publishFarmUpdate(worker.farmId, 'production', {
+      workerId,
+      workerName: worker.name,
+      weightKg: record.weightKg,
     });
 
     res.json({ record });

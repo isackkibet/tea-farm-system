@@ -14,6 +14,10 @@ export function FarmAttendancePage() {
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().slice(0, 10));
   const [loading, setLoading] = useState(true);
   const [checkingIn, setCheckingIn] = useState<string | null>(null);
+  const [gpsEnabled, setGpsEnabled] = useState(true);
+  const [gpsPos, setGpsPos] = useState<{ lat: number; lng: number } | null>(null);
+  const [gpsError, setGpsError] = useState('');
+  const [fenceError, setFenceError] = useState('');
 
   useEffect(() => {
     farmService.list()
@@ -36,13 +40,27 @@ export function FarmAttendancePage() {
       .finally(() => setLoading(false));
   }, [selectedFarm, selectedDate]);
 
+  useEffect(() => {
+    if (!gpsEnabled || gpsPos || gpsError) return;
+    if (!('geolocation' in navigator)) {
+      setGpsError('Geolocation not supported on this device');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => setGpsPos({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      () => setGpsError('Location permission denied or unavailable'),
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  }, [gpsEnabled, gpsPos, gpsError]);
+
   const getAttendance = (workerId: string) =>
     attendance.find((a) => a.workerId === workerId);
 
   const checkIn = async (workerId: string, status: string) => {
     setCheckingIn(workerId);
+    setFenceError('');
     try {
-      const res = await attendanceService.checkIn(workerId, selectedDate, status);
+      const res = await attendanceService.checkIn(workerId, selectedDate, status, undefined, gpsEnabled && gpsPos ? gpsPos : undefined);
       setAttendance((prev) => {
         const existing = prev.findIndex((a) => a.workerId === workerId);
         if (existing >= 0) {
@@ -52,8 +70,14 @@ export function FarmAttendancePage() {
         }
         return [...prev, res.attendance];
       });
-    } catch {
-      // silent
+      if (res.distanceM != null) {
+        setFenceError('');
+      }
+    } catch (err: any) {
+      const data = err?.data ?? {};
+      if (data?.code === 'GEOFENCE_OUT_OF_RANGE') {
+        setFenceError(data.error ?? 'Too far from the farm to check in');
+      }
     } finally {
       setCheckingIn(null);
     }
@@ -62,7 +86,7 @@ export function FarmAttendancePage() {
   const checkOut = async (workerId: string) => {
     setCheckingIn(workerId);
     try {
-      const res = await attendanceService.checkOut(workerId, selectedDate);
+      const res = await attendanceService.checkOut(workerId, selectedDate, gpsEnabled && gpsPos ? gpsPos : undefined);
       setAttendance((prev) =>
         prev.map((a) => (a.workerId === workerId ? res.attendance : a))
       );
@@ -105,6 +129,42 @@ export function FarmAttendancePage() {
             className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
           />
         </div>
+      </div>
+
+      {/* GPS check-in status */}
+      <div className={`flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 ${
+        gpsEnabled && gpsPos ? 'border-green-200 bg-green-50' : gpsEnabled ? 'border-amber-200 bg-amber-50' : 'border-gray-200 bg-gray-50'
+      }`}>
+        <span className="text-lg">📍</span>
+        <div className="min-w-0 flex-1">
+          {gpsEnabled && gpsPos && (
+            <>
+              <p className="text-sm font-semibold text-green-800">GPS verification active</p>
+              <p className="text-xs text-green-700">
+                Check-ins are verified against the farm location (500m radius).
+              </p>
+            </>
+          )}
+          {gpsEnabled && !gpsPos && !gpsError && (
+            <p className="text-sm text-amber-700">Acquiring your location…</p>
+          )}
+          {gpsEnabled && gpsError && <p className="text-sm text-amber-700">{gpsError}</p>}
+          {!gpsEnabled && (
+            <p className="text-sm text-gray-500">GPS verification off — check-ins won't be location-checked.</p>
+          )}
+        </div>
+        {fenceError && <p className="w-full text-xs font-semibold text-red-600">⚠️ {fenceError}</p>}
+        <button
+          onClick={() => {
+            setGpsEnabled(!gpsEnabled);
+            setGpsError('');
+            if (gpsEnabled) setGpsPos(null);
+          }}
+          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${gpsEnabled ? 'bg-tea-600' : 'bg-gray-300'}`}
+          aria-label="Toggle GPS verification"
+        >
+          <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${gpsEnabled ? 'left-[22px]' : 'left-0.5'}`} />
+        </button>
       </div>
 
       {/* Farm selector */}
@@ -182,6 +242,11 @@ export function FarmAttendancePage() {
                         {att.checkInTime && (
                           <span className="text-[10px] text-gray-400">
                             In: {new Date(att.checkInTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        )}
+                        {att.distanceM != null && (
+                          <span className="text-[10px] font-medium text-green-600" title="GPS-verified check-in">
+                            📍 {att.distanceM}m
                           </span>
                         )}
                         {att.checkInTime && !att.checkOutTime && (

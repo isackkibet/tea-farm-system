@@ -239,6 +239,11 @@ export interface Attendance {
   checkInTime: string | null;
   checkOutTime: string | null;
   hoursWorked: string | null;
+  checkInLat?: number | null;
+  checkInLng?: number | null;
+  checkOutLat?: number | null;
+  checkOutLng?: number | null;
+  distanceM?: number | null;
   notes: string | null;
 }
 

@@ -3,15 +3,17 @@ import { authenticate, requireRole } from '../../middleware/auth.js';
 import { prisma } from '../../lib/prisma.js';
 import { ApiError } from '../../lib/api-error.js';
 import { checkFarmAccess } from '../../middleware/farm-access.js';
+import { publishFarmUpdate } from '../../lib/event-bus.js';
+import { checkGeofence } from '../../lib/geo.js';
 
 const router = Router();
 
 router.use(authenticate);
 
-// Check in a worker
+// Check in a worker (with optional GPS geofence verification)
 router.post('/check-in', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, res, next) => {
   try {
-    const { workerId, date, status, notes, fieldId } = req.body;
+    const { workerId, date, status, notes, fieldId, lat, lng } = req.body;
     if (!workerId) throw ApiError.badRequest('workerId is required');
 
     const worker = await prisma.farmWorker.findUnique({
@@ -23,11 +25,34 @@ router.post('/check-in', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, 
     const access = await checkFarmAccess(req.user!.id, worker.farmId);
     if (!access || !access.permissions.canManageAttendance) throw ApiError.forbidden('Not your farm');
 
+    let reference: { lat: number; lng: number } | null =
+      worker.farm.latitude != null && worker.farm.longitude != null
+        ? { lat: worker.farm.latitude, lng: worker.farm.longitude }
+        : null;
+
     if (fieldId) {
       const field = await prisma.farmField.findFirst({
         where: { id: fieldId, farmId: worker.farmId },
       });
       if (!field) throw ApiError.notFound('Field not found on this farm');
+      if (field.latitude != null && field.longitude != null) {
+        reference = { lat: field.latitude, lng: field.longitude };
+      }
+    }
+
+    let distanceM: number | null = null;
+    let gps: { lat: number; lng: number } | null = null;
+    if (lat != null && lng != null) {
+      const fence = checkGeofence({ lat, lng }, reference);
+      if (!fence.ok) {
+        return res.status(422).json({
+          error: fence.message,
+          distanceM: fence.distanceM,
+          code: 'GEOFENCE_OUT_OF_RANGE',
+        });
+      }
+      gps = { lat, lng };
+      distanceM = fence.distanceM;
     }
 
     const attendanceDate = date ? new Date(date) : new Date();
@@ -42,6 +67,8 @@ router.post('/check-in', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, 
         checkInTime: new Date(),
         notes,
         ...(fieldId ? { fieldId } : {}),
+        ...(gps ? { checkInLat: gps.lat, checkInLng: gps.lng } : {}),
+        ...(distanceM != null ? { distanceM } : {}),
       },
       create: {
         workerId,
@@ -50,19 +77,27 @@ router.post('/check-in', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, 
         status: status ?? 'PRESENT',
         checkInTime: new Date(),
         notes,
+        ...(gps ? { checkInLat: gps.lat, checkInLng: gps.lng } : {}),
+        ...(distanceM != null ? { distanceM } : {}),
       },
     });
 
-    res.json({ attendance });
+    void publishFarmUpdate(worker.farmId, 'attendance', {
+      workerId,
+      workerName: worker.name,
+      status: attendance.status,
+    });
+
+    return res.json({ attendance, distanceM });
   } catch (err) {
-    next(err);
+    return next(err);
   }
 });
 
-// Check out a worker
+// Check out a worker (with optional GPS capture)
 router.post('/check-out', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, res, next) => {
   try {
-    const { workerId, date } = req.body;
+    const { workerId, date, lat, lng } = req.body;
     if (!workerId) throw ApiError.badRequest('workerId is required');
 
     const worker = await prisma.farmWorker.findUnique({
@@ -91,6 +126,7 @@ router.post('/check-out', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req,
       data: {
         checkOutTime: new Date(),
         hoursWorked: Math.round(hoursWorked * 100) / 100,
+        ...(lat != null && lng != null ? { checkOutLat: lat, checkOutLng: lng } : {}),
       },
     });
 

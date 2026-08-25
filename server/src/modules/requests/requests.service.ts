@@ -5,9 +5,10 @@ import type { CreateRequestInput, ListRequestsQuery } from './requests.schemas.j
 
 type AuthUser = { id: string; role: string };
 
-async function notify(userId: string, title: string, body: string, type: string) {
-  await prisma.notification.create({ data: { userId, title, body, type } });
-}
+import { createNotification } from '../notifications/notifications.service.js';
+
+const notify = (userId: string, title: string, body: string, type: string) =>
+  createNotification({ userId, title, body, type });
 
 export async function create(farmerId: string, input: CreateRequestInput) {
   const buyer = await prisma.user.findFirst({

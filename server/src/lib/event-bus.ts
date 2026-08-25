@@ -1,4 +1,5 @@
 import type { Response } from 'express';
+import { prisma } from './prisma.js';
 
 export interface RealtimeEvent {
   type: string;
@@ -35,4 +36,21 @@ export function publish(event: RealtimeEvent): void {
 
 export function connectedCount(): number {
   return clients.size;
+}
+
+export async function publishFarmUpdate(farmId: string, type: string, payload: Record<string, unknown>): Promise<void> {
+  try {
+    const [farm, managers] = await Promise.all([
+      prisma.farm.findUnique({ where: { id: farmId }, select: { farmerId: true } }),
+      prisma.farmManager.findMany({ where: { farmId, status: 'ACTIVE' }, select: { userId: true } }),
+    ]);
+    if (!farm) return;
+
+    const recipients = new Set<string>([farm.farmerId, ...managers.map((m) => m.userId)]);
+    for (const userId of recipients) {
+      publish({ type: `farm:${type}`, userId, payload: { farmId, ...payload } });
+    }
+  } catch (err) {
+    console.error('[event-bus] publishFarmUpdate error:', err);
+  }
 }

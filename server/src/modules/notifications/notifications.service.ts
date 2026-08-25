@@ -1,6 +1,7 @@
 import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 import { sendEmail, sendSms, sendPush, isQuietHours, type Channel, type DeliveryResult } from '../../lib/channels.js';
+import { publish } from '../../lib/event-bus.js';
 
 export interface CreateNotificationInput {
   userId: string;
@@ -79,6 +80,18 @@ export async function createNotification(input: CreateNotificationInput) {
   });
 
   void dispatchToChannels(notification.id, input.userId, input.title, input.body);
+
+  publish({
+    type: 'notification',
+    userId: input.userId,
+    payload: {
+      id: notification.id,
+      title: notification.title,
+      body: notification.body,
+      type: notification.type,
+      createdAt: notification.createdAt,
+    },
+  });
 
   return notification;
 }

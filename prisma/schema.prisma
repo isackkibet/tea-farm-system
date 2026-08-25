@@ -588,6 +588,11 @@ model Attendance {
   checkInTime   DateTime?
   checkOutTime  DateTime?
   hoursWorked   Decimal?         @db.Decimal(4, 2)
+  checkInLat    Float?
+  checkInLng    Float?
+  checkOutLat   Float?
+  checkOutLng   Float?
+  distanceM     Float?
   notes         String?
   createdAt     DateTime         @default(now())
 

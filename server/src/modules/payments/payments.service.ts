@@ -12,9 +12,10 @@ function newReference(prefix: string) {
   return `${prefix}-${Date.now()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 }
 
-async function notify(userId: string, title: string, body: string, type: string) {
-  await prisma.notification.create({ data: { userId, title, body, type } });
-}
+import { createNotification } from '../notifications/notifications.service.js';
+
+const notify = (userId: string, title: string, body: string, type: string) =>
+  createNotification({ userId, title, body, type });
 
 export async function initiateStkPush(user: AuthUser, input: StkPushInput) {
   if (input.teaCollectionId) {
