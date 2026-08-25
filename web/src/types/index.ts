@@ -336,3 +336,12 @@ export interface FarmActivity {
   workers?: Array<{ id: string; worker: { id: string; name: string; role: string } }>;
   recordedBy?: { id: string; name: string } | null;
 }
+
+export interface NotificationPreferences {
+  inAppEnabled: boolean;
+  emailEnabled: boolean;
+  smsEnabled: boolean;
+  pushEnabled: boolean;
+  quietStartHour: number | null;
+  quietEndHour: number | null;
+}

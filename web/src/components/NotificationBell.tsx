@@ -170,6 +170,17 @@ export function NotificationBell() {
               </button>
             </div>
           )}
+          <div className="border-t border-gray-100 px-4 py-2.5 text-center">
+            <button
+              onClick={() => {
+                navigate(`/${rolePrefix}/notifications/settings`);
+                setOpen(false);
+              }}
+              className="text-xs font-medium text-gray-500 hover:text-gray-700"
+            >
+              ⚙️ Notification settings
+            </button>
+          </div>
         </div>
       )}
     </div>

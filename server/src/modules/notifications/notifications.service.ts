@@ -40,11 +40,13 @@ async function dispatchToChannels(
       channels.map(async ({ channel, enabled }) => {
         let result: DeliveryResult;
         if (!enabled) {
-          result = { status: 'SKIPPED', detail: 'channel disabled by user' };
+          const quietSuppressed = channel === 'SMS' && prefs.smsEnabled && quiet;
+          result = {
+            status: 'SKIPPED',
+            detail: quietSuppressed ? 'quiet hours' : 'channel disabled by user',
+          };
         } else if (channel === 'EMAIL') {
-          result = quiet
-            ? { status: 'SKIPPED', detail: 'quiet hours' }
-            : await sendEmail(user.email, title, body);
+          result = await sendEmail(user.email, title, body);
         } else if (channel === 'SMS') {
           result = await sendSms(user.phone ?? '', `${title}: ${body}`);
         } else {

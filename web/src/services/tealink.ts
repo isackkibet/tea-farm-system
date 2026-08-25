@@ -4,6 +4,7 @@ import type {
   PluckingJob, JobApplication, Receipt, ReportSummary, TeaAvailability, Rating,
   WalletEntry, FarmWorker, Attendance, ProductionRecord, PaymentApproval,
   FarmManager, FarmInvitation, FarmField, FarmActivity, FarmActivityType,
+  NotificationPreferences,
 } from '../types';
 
 export interface FarmPayload {
@@ -546,6 +547,17 @@ export const weatherService = {
 };
 
 const dateStamp = () => new Date().toISOString().slice(0, 10);
+
+export const notificationService = {
+  getPreferences: () =>
+    api<{ prefs: NotificationPreferences; deliveries: any[] }>('/notifications/preferences'),
+
+  updatePreferences: (data: Partial<NotificationPreferences>) =>
+    api<{ prefs: NotificationPreferences }>('/notifications/preferences', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+};
 
 export const farmReportService = {
   production: (farmId: string, from?: string, to?: string) => {

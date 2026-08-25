@@ -20,6 +20,7 @@ import { FarmerCollectionRequestsPage } from './pages/farmer/FarmerCollectionReq
 import { ReceiptPage } from './pages/shared/ReceiptPage';
 import { JobDetailPage } from './pages/shared/JobDetailPage';
 import { NotificationsPage } from './pages/shared/NotificationsPage';
+import { NotificationSettingsPage } from './pages/shared/NotificationSettingsPage';
 import { FarmerDashboard } from './pages/farmer/FarmerDashboard';
 import { FarmerProfilePage } from './pages/farmer/FarmerProfilePage';
 import { FarmerFarmsPage } from './pages/farmer/FarmerFarmsPage';
@@ -96,6 +97,7 @@ export default function App() {
           <Route path="pluckers" element={<FarmerPluckersPage />} />
           <Route path="requests" element={<FarmerCollectionRequestsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="notifications/settings" element={<NotificationSettingsPage />} />
           <Route path="operations" element={<FarmOperationsPage />} />
           <Route path="workers" element={<FarmWorkersPage />} />
           <Route path="attendance" element={<FarmAttendancePage />} />
@@ -124,6 +126,7 @@ export default function App() {
           <Route path="invitations" element={<ManagerInvitationsPage />} />
           <Route path="analytics" element={<ManagerAnalyticsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="notifications/settings" element={<NotificationSettingsPage />} />
           <Route path="*" element={<PlaceholderPage title="Manager section" phase={6} />} />
         </Route>
 
@@ -148,6 +151,7 @@ export default function App() {
           <Route path="requests" element={<BuyerCollectionRequestsPage />} />
           <Route path="stk" element={<BuyerStkPushPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="notifications/settings" element={<NotificationSettingsPage />} />
           <Route path="*" element={<PlaceholderPage title="Buyer section" phase={4} />} />
         </Route>
 
@@ -168,6 +172,7 @@ export default function App() {
           <Route path="schedule" element={<PluckerSchedulePage />} />
           <Route path="earnings" element={<PluckerEarningsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="notifications/settings" element={<NotificationSettingsPage />} />
           <Route path="*" element={<PlaceholderPage title="Plucker section" phase={5} />} />
         </Route>
 
@@ -186,6 +191,7 @@ export default function App() {
           <Route path="payments" element={<AdminPaymentsPage />} />
           <Route path="audit-logs" element={<AdminAuditLogsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="notifications/settings" element={<NotificationSettingsPage />} />
           <Route path="*" element={<PlaceholderPage title="Admin section" phase={5} />} />
         </Route>
 
