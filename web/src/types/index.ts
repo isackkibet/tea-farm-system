@@ -214,3 +214,53 @@ export interface WalletEntry {
   description: string | null;
   createdAt: string;
 }
+
+export interface FarmWorker {
+  id: string;
+  farmId: string;
+  name: string;
+  phone: string | null;
+  role: string;
+  payPerKg: string;
+  dailyRate: string | null;
+  status: 'ACTIVE' | 'INACTIVE' | 'TERMINATED';
+  joinedAt: string;
+  _count?: { attendance: number; productions: number };
+}
+
+export interface Attendance {
+  id: string;
+  workerId: string;
+  worker?: { id: string; name: string; role: string };
+  date: string;
+  status: 'PRESENT' | 'ABSENT' | 'HALF_DAY' | 'LEAVE';
+  checkInTime: string | null;
+  checkOutTime: string | null;
+  hoursWorked: string | null;
+  notes: string | null;
+}
+
+export interface ProductionRecord {
+  id: string;
+  workerId: string;
+  worker?: { id: string; name: string; role: string };
+  date: string;
+  weightKg: string;
+  payPerKg: string;
+  totalPay: string;
+  notes: string | null;
+}
+
+export interface PaymentApproval {
+  id: string;
+  workerId: string;
+  worker?: { id: string; name: string; phone: string | null };
+  amount: string;
+  period: string | null;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'PAID';
+  approvedBy: string | null;
+  approvedAt: string | null;
+  paidAt: string | null;
+  notes: string | null;
+  createdAt: string;
+}

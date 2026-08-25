@@ -18,6 +18,9 @@ import expensesRoutes from './modules/expenses/expenses.routes.js';
 import walletRoutes from './modules/users/wallet.routes.js';
 import auditRoutes from './modules/audit/audit.routes.js';
 import requestsRoutes from './modules/requests/requests.routes.js';
+import farmWorkersRoutes from './modules/farm-workers/farm-workers.routes.js';
+import attendanceRoutes from './modules/attendance/attendance.routes.js';
+import productionRoutes from './modules/production/production.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 
 export function createApp() {
@@ -54,6 +57,9 @@ export function createApp() {
   app.use('/api/users', walletRoutes);
   app.use('/api/audit', auditRoutes);
   app.use('/api/requests', requestsRoutes);
+  app.use('/api/farm-workers', farmWorkersRoutes);
+  app.use('/api/attendance', attendanceRoutes);
+  app.use('/api/production', productionRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -14,13 +14,17 @@ interface NavItem {
 const NAV: Record<Role, NavItem[]> = {
   FARMER: [
     { to: '/farmer', label: 'Overview', icon: '🏡' },
+    { to: '/farmer/operations', label: 'Farm Operations', icon: '🌾' },
+    { to: '/farmer/workers', label: 'Workers', icon: '👷' },
+    { to: '/farmer/attendance', label: 'Attendance', icon: '📋' },
+    { to: '/farmer/production', label: 'Production', icon: '📊' },
     { to: '/farmer/profile', label: 'My Profile', icon: '👤' },
     { to: '/farmer/farms', label: 'My Farms', icon: '🌿' },
     { to: '/farmer/availability', label: 'Tea Availability', icon: '🍃' },
     { to: '/farmer/requests', label: 'Requests', icon: '📥' },
     { to: '/farmer/collections', label: 'Collections', icon: '📦' },
     { to: '/farmer/payments', label: 'Payments', icon: '💰' },
-    { to: '/farmer/jobs', label: 'Plucking Jobs', icon: '👷' },
+    { to: '/farmer/jobs', label: 'Plucking Jobs', icon: '🔧' },
     { to: '/farmer/pluckers', label: 'Find Pluckers', icon: '🔍' },
     { to: '/farmer/notifications', label: 'Notifications', icon: '🔔' },
   ],

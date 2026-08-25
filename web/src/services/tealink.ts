@@ -2,7 +2,7 @@ import { api } from '../api/client';
 import type {
   Collection, FarmerProfile, Farm, Payment, PluckerProfile, PluckerSchedule,
   PluckingJob, JobApplication, Receipt, ReportSummary, TeaAvailability, Rating,
-  WalletEntry,
+  WalletEntry, FarmWorker, Attendance, ProductionRecord, PaymentApproval,
 } from '../types';
 
 export interface FarmPayload {
@@ -287,4 +287,104 @@ export const collectionRequestService = {
 
   cancel: (id: string) =>
     api<{ request: any }>(`/requests/${id}/cancel`, { method: 'PATCH' }),
+};
+
+export const farmWorkerService = {
+  list: (farmId: string) =>
+    api<{ workers: FarmWorker[] }>(`/farm-workers?farmId=${farmId}`),
+
+  get: (id: string) =>
+    api<{ worker: FarmWorker; stats: any; recentAttendance: Attendance[] }>(`/farm-workers/${id}`),
+
+  create: (payload: { farmId: string; name: string; phone?: string; role?: string; payPerKg?: number; dailyRate?: number }) =>
+    api<{ worker: FarmWorker }>('/farm-workers', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  update: (id: string, payload: Partial<{ name: string; phone: string; role: string; payPerKg: number; dailyRate: number; status: string }>) =>
+    api<{ worker: FarmWorker }>(`/farm-workers/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  remove: (id: string) =>
+    api<{ deleted: boolean }>(`/farm-workers/${id}`, { method: 'DELETE' }),
+};
+
+export const attendanceService = {
+  list: (params: { farmId: string; date?: string; from?: string; to?: string }) => {
+    const qs = new URLSearchParams({ farmId: params.farmId });
+    if (params.date) qs.set('date', params.date);
+    if (params.from) qs.set('from', params.from);
+    if (params.to) qs.set('to', params.to);
+    return api<{ attendance: Attendance[] }>(`/attendance?${qs}`);
+  },
+
+  checkIn: (workerId: string, date?: string, status?: string) =>
+    api<{ attendance: Attendance }>('/attendance/check-in', {
+      method: 'POST',
+      body: JSON.stringify({ workerId, date, status }),
+    }),
+
+  checkOut: (workerId: string, date?: string) =>
+    api<{ attendance: Attendance }>('/attendance/check-out', {
+      method: 'POST',
+      body: JSON.stringify({ workerId, date }),
+    }),
+
+  bulkCheckIn: (workerIds: string[], date?: string, status?: string) =>
+    api<{ attendance: Attendance[]; count: number }>('/attendance/bulk', {
+      method: 'POST',
+      body: JSON.stringify({ workerIds, date, status }),
+    }),
+};
+
+export const productionService = {
+  list: (params: { farmId?: string; workerId?: string; date?: string; from?: string; to?: string }) => {
+    const qs = new URLSearchParams();
+    if (params.farmId) qs.set('farmId', params.farmId);
+    if (params.workerId) qs.set('workerId', params.workerId);
+    if (params.date) qs.set('date', params.date);
+    if (params.from) qs.set('from', params.from);
+    if (params.to) qs.set('to', params.to);
+    return api<{ records: ProductionRecord[]; totals: { kg: number; pay: number; count: number } }>(`/production?${qs}`);
+  },
+
+  summary: (farmId: string, from?: string, to?: string) => {
+    const qs = new URLSearchParams({ farmId });
+    if (from) qs.set('from', from);
+    if (to) qs.set('to', to);
+    return api<any>(`/production/summary?${qs}`);
+  },
+
+  record: (payload: { workerId: string; date?: string; weightKg: number; payPerKg?: number; notes?: string }) =>
+    api<{ record: ProductionRecord }>('/production', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  bulkRecord: (records: Array<{ workerId: string; weightKg: number; payPerKg?: number; notes?: string }>, date?: string) =>
+    api<{ records: ProductionRecord[]; count: number }>('/production/bulk', {
+      method: 'POST',
+      body: JSON.stringify({ records, date }),
+    }),
+
+  approvals: (farmId: string, status?: string) => {
+    const qs = new URLSearchParams({ farmId });
+    if (status) qs.set('status', status);
+    return api<{ approvals: PaymentApproval[] }>(`/production/approvals?${qs}`);
+  },
+
+  createApproval: (payload: { workerId: string; amount: number; period?: string; notes?: string }) =>
+    api<{ approval: PaymentApproval }>('/production/approvals', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateApproval: (id: string, status: string) =>
+    api<{ approval: PaymentApproval }>(`/production/approvals/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
 };
