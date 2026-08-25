@@ -5,10 +5,11 @@ import { Card, CardHeader } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { WeatherWidget } from '../../components/WeatherWidget';
 import { useAuth } from '../../context/auth-context';
-import { farmerService, teaService, collectionService, pluckerService } from '../../services/tealink';
+import { farmerService, teaService, collectionService, pluckerService, farmService } from '../../services/tealink';
 import { api } from '../../api/client';
-import type { TeaAvailability } from '../../types';
+import type { TeaAvailability, Farm } from '../../types';
 
 interface CollectionRequest {
   id: string;
@@ -42,11 +43,13 @@ export function FarmerDashboard() {
   const [jobs, setJobs] = useState(0);
   const [rating] = useState<number | null>(null);
   const [availablePluckers, setAvailablePluckers] = useState(0);
+  const [farm, setFarm] = useState<Farm | null>(null);
 
   useEffect(() => {
     Promise.all([
       teaService.myAvailability(),
       farmerService.getMyProfile(),
+      farmService.list().then((r) => { if (r.farms.length > 0) setFarm(r.farms[0]); }).catch(() => {}),
       collectionService
         .list()
         .then((r) =>
@@ -97,6 +100,11 @@ export function FarmerDashboard() {
           🍃 Declare Availability
         </Button>
       </div>
+
+      {/* Weather widget */}
+      {farm?.latitude && farm?.longitude && (
+        <WeatherWidget lat={farm.latitude} lon={farm.longitude} compact />
+      )}
 
       {/* Profile incomplete banner */}
       {!loading && !profileComplete && (

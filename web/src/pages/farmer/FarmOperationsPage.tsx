@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { useAuth } from '../../context/auth-context';
 import { FarmMap } from '../../components/FarmMap';
+import { WeatherForecast } from '../../components/WeatherForecast';
 import { farmService, farmWorkerService, productionService, attendanceService, farmFieldService } from '../../services/tealink';
 import type { Farm, FarmWorker, FarmField } from '../../types';
 
@@ -151,6 +152,11 @@ export function FarmOperationsPage() {
 
           {/* Farm Map */}
           <FarmMap farm={selectedFarm} fields={fields} height="300px" />
+
+          {/* Weather Forecast */}
+          {selectedFarm?.latitude && selectedFarm?.longitude && (
+            <WeatherForecast lat={selectedFarm.latitude} lon={selectedFarm.longitude} />
+          )}
 
           {/* TODAY Stats */}
           <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">

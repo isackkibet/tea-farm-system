@@ -533,3 +533,14 @@ export const farmAiService = {
       body: JSON.stringify({ farmId, message }),
     }),
 };
+
+export const weatherService = {
+  forecast: (lat: number, lon: number, days = 7) =>
+    api<{ daily: any[]; alerts: any[]; advice: string[] }>(`/weather/forecast?lat=${lat}&lon=${lon}&days=${days}`),
+
+  today: (lat: number, lon: number) =>
+    api<any>(`/weather/today?lat=${lat}&lon=${lon}`),
+
+  historical: (lat: number, lon: number, startDate: string, endDate: string) =>
+    api<{ daily: any[] }>(`/weather/historical?lat=${lat}&lon=${lon}&start_date=${startDate}&end_date=${endDate}`),
+};
