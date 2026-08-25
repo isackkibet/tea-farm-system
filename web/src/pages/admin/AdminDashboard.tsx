@@ -126,7 +126,7 @@ export function AdminDashboard() {
       </div>
 
       {/* ── Role breakdown ── */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
           { role: 'FARMER', count: roleCounts.FARMER, icon: '👨‍🌾', color: 'bg-tea-50 text-tea-700 border-tea-100' },
           { role: 'BUYER', count: roleCounts.BUYER, icon: '🧑‍💼', color: 'bg-blue-50 text-blue-700 border-blue-100' },

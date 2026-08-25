@@ -51,7 +51,9 @@ function detectIntent(text: string): string {
 
   if (lower.match(/which field|best field|top field|field performance|field.*produce|field.*kg|which.*field/)) return 'field_comparison';
   if (lower.match(/worker.*productiv|best worker|top worker|most productive|who.*most|worker.*rank|worker.*produce/)) return 'worker_ranking';
-  if (lower.match(/fertilizer|spraying|weeding|pruning|planting|harvest|soil|maintenance|activity.*last|when.*fertiliz|when.*spray|when.*weed/)) return 'last_activity';
+  // Production amount questions must win over activity lookups
+  if (lower.match(/total.*(kg|production|harvest|produc)|how much.*(tea|kg|harvest|produc)|how many kg|harvest.*(this|today|yesterday|week|month|year)/)) return 'total_production';
+  if (lower.match(/fertilizer|spraying|weeding|pruning|planting|soil|maintenance|activity.*last|when.*(fertiliz|spray|weed|prune|plant|harvest)/)) return 'last_activity';
   if (lower.match(/expense|spent|cost|spend|how much.*farm|total.*expense|total.*cost|money.*spent/)) return 'expenses';
   if (lower.match(/attendance|attend.*rate|present|absent|how many.*present|how many.*absent|show up/)) return 'attendance';
   if (lower.match(/total.*kg|total.*production|how much.*tea|how much.*harvest|total.*harvest|total.*produce/)) return 'total_production';

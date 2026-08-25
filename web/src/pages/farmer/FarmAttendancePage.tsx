@@ -185,17 +185,17 @@ export function FarmAttendancePage() {
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <div className="rounded-xl bg-green-50 p-4 text-center">
-          <p className="text-2xl font-bold text-green-700">{presentCount}</p>
+          <p className="text-xl sm:text-2xl font-bold text-green-700">{presentCount}</p>
           <p className="text-xs text-green-600">Present</p>
         </div>
         <div className="rounded-xl bg-red-50 p-4 text-center">
-          <p className="text-2xl font-bold text-red-700">{absentCount}</p>
+          <p className="text-xl sm:text-2xl font-bold text-red-700">{absentCount}</p>
           <p className="text-xs text-red-600">Absent</p>
         </div>
         <div className="rounded-xl bg-amber-50 p-4 text-center">
-          <p className="text-2xl font-bold text-amber-700">{halfDayCount}</p>
+          <p className="text-xl sm:text-2xl font-bold text-amber-700">{halfDayCount}</p>
           <p className="text-xs text-amber-600">Half Day</p>
         </div>
       </div>

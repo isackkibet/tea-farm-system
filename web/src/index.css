@@ -14,3 +14,40 @@
 body {
   @apply bg-gray-50 text-gray-900 antialiased;
 }
+
+/* ── Mobile responsiveness polish ── */
+
+/* Prevent iOS Safari from zooming in when focusing inputs (< 16px) */
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Denser data tables so less horizontal scrolling is needed */
+  table th,
+  table td {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+  }
+
+  /* Slightly tighter card interiors */
+  .rounded-xl.p-4,
+  .rounded-xl.px-4 {
+    padding-left: 0.875rem;
+    padding-right: 0.875rem;
+  }
+}
+
+/* Remove tap highlight flash on mobile browsers */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Respect iPhone notch / home indicator */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

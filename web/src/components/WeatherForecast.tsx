@@ -108,9 +108,9 @@ export function WeatherForecast({ lat, lon }: { lat: number; lon: number }) {
       {/* 7-Day Forecast */}
       <div className="rounded-xl bg-white border border-gray-200 p-6">
         <h3 className="text-lg font-bold text-gray-900 mb-4">7-Day Forecast</h3>
-        <div className="grid grid-cols-7 gap-2">
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
           {forecast.map((day) => (
-            <div key={day.date} className="text-center rounded-lg bg-gray-50 border border-gray-100 p-3 hover:bg-gray-100 transition">
+            <div key={day.date} className="text-center rounded-lg bg-gray-50 border border-gray-100 p-2.5 sm:p-3 hover:bg-gray-100 transition">
               <p className="text-[10px] font-semibold text-gray-500 uppercase">{dayName(day.date)}</p>
               <p className="text-2xl my-1">{WMO_ICONS[day.weatherCode] ?? '🌡️'}</p>
               <p className="text-sm font-bold text-gray-900">{day.tempMax}°</p>

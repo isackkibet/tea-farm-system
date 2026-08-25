@@ -227,7 +227,7 @@ export function DashboardLayout() {
 
       {/* ── Mobile bottom nav ── */}
       <nav
-        className="fixed bottom-0 inset-x-0 z-30 flex border-t border-gray-200 bg-white lg:hidden"
+        className="pb-safe fixed inset-x-0 bottom-0 z-30 flex border-t border-gray-200 bg-white lg:hidden"
         aria-label="Mobile navigation"
       >
         {bottomNav.map((item) => (
