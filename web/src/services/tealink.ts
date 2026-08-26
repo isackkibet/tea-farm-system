@@ -7,6 +7,7 @@ import type {
   NotificationPreferences,
   TransportVehicle, TransportDriver, TransportPickup, TransportStats,
   TransportLocation, TransportLoadingRecord,
+  Factory, WorkerPayment, WorkerPaymentSummary,
 } from '../types';
 
 export interface FarmPayload {
@@ -363,7 +364,7 @@ export const productionService = {
     return api<any>(`/production/summary?${qs}`);
   },
 
-  record: (payload: { workerId: string; date?: string; weightKg: number; payPerKg?: number; notes?: string; fieldId?: string }) =>
+  record: (payload: { workerId: string; date?: string; weightKg: number; payPerKg?: number; notes?: string; fieldId?: string; factoryId?: string; lorryId?: string; destination?: string }) =>
     api<{ record: ProductionRecord }>('/production', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -709,4 +710,61 @@ export const loadingService = {
 
 export const transportService = {
   stats: () => api<TransportStats>('/transport/stats'),
+};
+
+// ── Factory Prices ────────────────────────────────────────────────────────
+
+export const factoryService = {
+  list: (farmId?: string) => {
+    const qs = farmId ? `?farmId=${farmId}` : '';
+    return api<{ factories: Factory[] }>(`/factories${qs}`);
+  },
+
+  create: (payload: {
+    farmId: string; name: string; location?: string;
+    pluckingPricePerKg: number; factoryPricePerKg: number; notes?: string;
+  }) =>
+    api<{ factory: Factory }>('/factories', { method: 'POST', body: JSON.stringify(payload) }),
+
+  get: (id: string) => api<{ factory: Factory }>(`/factories/${id}`),
+
+  update: (id: string, payload: Partial<{
+    name: string; location: string; pluckingPricePerKg: number;
+    factoryPricePerKg: number; notes: string; active: boolean;
+  }>) =>
+    api<{ factory: Factory }>(`/factories/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+
+  remove: (id: string) => api<{ deleted: boolean }>(`/factories/${id}`, { method: 'DELETE' }),
+};
+
+// ── Worker Payments ───────────────────────────────────────────────────────
+
+export const workerPaymentService = {
+  list: (params?: { farmId?: string; workerId?: string; from?: string; to?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.farmId) qs.set('farmId', params.farmId);
+    if (params?.workerId) qs.set('workerId', params.workerId);
+    if (params?.from) qs.set('from', params.from);
+    if (params?.to) qs.set('to', params.to);
+    const suffix = qs.toString() ? `?${qs}` : '';
+    return api<{ items: WorkerPayment[]; totals: { totalAmount: number; totalBonus: number; count: number } }>(`/worker-payments${suffix}`);
+  },
+
+  create: (payload: {
+    workerId: string; farmId: string; amount: number;
+    bonus?: number; period?: string; description?: string;
+  }) =>
+    api<{ payment: WorkerPayment }>('/worker-payments', { method: 'POST', body: JSON.stringify(payload) }),
+
+  summary: (farmId: string) =>
+    api<{ workers: WorkerPaymentSummary[] }>(`/worker-payments/summary?farmId=${farmId}`),
+
+  remove: (id: string) => api<{ deleted: boolean }>(`/worker-payments/${id}`, { method: 'DELETE' }),
+};
+
+// ── Enhanced Production ───────────────────────────────────────────────────
+
+export const productionDashboardService = {
+  get: (farmId: string) =>
+    api<any>(`/production/dashboard?farmId=${farmId}`),
 };

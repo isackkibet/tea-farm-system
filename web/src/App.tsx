@@ -34,6 +34,8 @@ import { FarmOperationsPage } from './pages/farmer/FarmOperationsPage';
 import { FarmWorkersPage } from './pages/farmer/FarmWorkersPage';
 import { FarmAttendancePage } from './pages/farmer/FarmAttendancePage';
 import { FarmProductionPage } from './pages/farmer/FarmProductionPage';
+import { FactoriesPage } from './pages/farmer/FactoriesPage';
+import { WorkerPaymentsPage } from './pages/farmer/WorkerPaymentsPage';
 import { FarmFieldsPage } from './pages/farmer/FarmFieldsPage';
 import { FarmActivitiesPage } from './pages/farmer/FarmActivitiesPage';
 import { FarmerAnalyticsPage } from './pages/farmer/FarmerAnalyticsPage';
@@ -108,6 +110,8 @@ export default function App() {
           <Route path="workers" element={<FarmWorkersPage />} />
           <Route path="attendance" element={<FarmAttendancePage />} />
           <Route path="production" element={<FarmProductionPage />} />
+          <Route path="factories" element={<FactoriesPage />} />
+          <Route path="worker-payments" element={<WorkerPaymentsPage />} />
           <Route path="fields" element={<FarmFieldsPage />} />
           <Route path="activities" element={<FarmActivitiesPage />} />
           <Route path="managers" element={<FarmerManagersPage />} />
@@ -129,6 +133,8 @@ export default function App() {
           <Route path="workers" element={<ManagerWorkersPage />} />
           <Route path="attendance" element={<ManagerAttendancePage />} />
           <Route path="production" element={<ManagerProductionPage />} />
+          <Route path="factories" element={<FactoriesPage />} />
+          <Route path="worker-payments" element={<WorkerPaymentsPage />} />
           <Route path="invitations" element={<ManagerInvitationsPage />} />
           <Route path="analytics" element={<ManagerAnalyticsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />

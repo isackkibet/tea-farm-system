@@ -30,6 +30,8 @@ import weatherRoutes from './modules/weather/weather.routes.js';
 import farmReportsRoutes from './modules/reports/farm-reports.routes.js';
 import eventsRoutes from './modules/events/events.routes.js';
 import transportRoutes from './modules/transport/transport.routes.js';
+import factoriesRoutes from './modules/factories/factories.routes.js';
+import workerPaymentsRoutes from './modules/worker-payments/worker-payments.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 
 export function createApp() {
@@ -78,6 +80,8 @@ export function createApp() {
   app.use('/api/farm-reports', farmReportsRoutes);
   app.use('/api/events', eventsRoutes);
   app.use('/api/transport', transportRoutes);
+  app.use('/api/factories', factoriesRoutes);
+  app.use('/api/worker-payments', workerPaymentsRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -253,10 +253,18 @@ export interface ProductionRecord {
   worker?: { id: string; name: string; role: string };
   fieldId?: string | null;
   field?: { id: string; name: string } | null;
+  factoryId?: string | null;
+  factory?: { id: string; name: string } | null;
+  lorryId?: string | null;
+  lorry?: { id: string; registration: string } | null;
   date: string;
   weightKg: string;
   payPerKg: string;
+  factoryPricePerKg?: string | null;
+  bonusPerKg?: string | null;
   totalPay: string;
+  totalBonus?: string | null;
+  destination?: string | null;
   notes: string | null;
 }
 
@@ -450,4 +458,47 @@ export interface TransportStats {
   todayPickups: number;
   completedToday: number;
   activePickupList: TransportPickup[];
+}
+
+export interface Factory {
+  id: string;
+  farmId: string;
+  name: string;
+  location: string | null;
+  pluckingPricePerKg: string;
+  factoryPricePerKg: string;
+  notes: string | null;
+  active: boolean;
+  createdAt: string;
+  _count?: { productions: number };
+  farm?: { id: string; name: string };
+}
+
+export interface WorkerPayment {
+  id: string;
+  workerId: string;
+  worker?: { id: string; name: string; phone: string | null };
+  farmId: string;
+  farm?: { id: string; name: string };
+  amount: string;
+  bonus: string;
+  period: string | null;
+  description: string | null;
+  paidAt: string;
+  createdAt: string;
+}
+
+export interface WorkerPaymentSummary {
+  id: string;
+  name: string;
+  phone: string | null;
+  totalPlucked: number;
+  totalEarned: number;
+  totalBonusEarned: number;
+  totalPaid: number;
+  totalBonusPaid: number;
+  balance: number;
+  bonusBalance: number;
+  daysWorked: number;
+  lastWorked: string | null;
 }

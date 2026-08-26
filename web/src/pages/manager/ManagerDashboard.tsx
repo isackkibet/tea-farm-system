@@ -4,8 +4,8 @@ import { Card, CardHeader } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { useAuth } from '../../context/auth-context';
-import { farmManagerService } from '../../services/tealink';
-import type { Farm } from '../../types';
+import { farmManagerService, factoryService, workerPaymentService } from '../../services/tealink';
+import type { Farm, Factory, WorkerPaymentSummary } from '../../types';
 
 interface ManagedFarm extends Farm {
   _count: { workers: number };
@@ -33,11 +33,20 @@ export function ManagerDashboard() {
   const { user } = useAuth();
   const [farms, setFarms] = useState<ManagedFarmEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [factories, setFactories] = useState<Factory[]>([]);
+  const [workerSummaries, setWorkerSummaries] = useState<WorkerPaymentSummary[]>([]);
 
   useEffect(() => {
     farmManagerService
       .myManagedFarms()
-      .then((res) => setFarms(res.farms))
+      .then((res) => {
+        setFarms(res.farms);
+        if (res.farms.length > 0) {
+          const farmId = res.farms[0].farmId;
+          factoryService.list(farmId).then((r) => setFactories(r.factories)).catch(() => {});
+          workerPaymentService.summary(farmId).then((r) => setWorkerSummaries(r.workers)).catch(() => {});
+        }
+      })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
@@ -109,14 +118,72 @@ export function ManagerDashboard() {
         )}
       </div>
 
+      {/* Factory Prices & Worker Balances */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader
+            title="Factory Prices"
+            subtitle={factories.length > 0 ? `${factories.length} factories` : undefined}
+            action={<Link to="/manager/factories" className="text-xs font-medium text-emerald-600 hover:text-emerald-700">Manage</Link>}
+          />
+          {factories.length === 0 ? (
+            <EmptyState icon="🏭" title="No factories" description="Add factory destinations" />
+          ) : (
+            <ul className="divide-y">
+              {factories.map((f) => {
+                const bonus = (Number(f.factoryPricePerKg) - Number(f.pluckingPricePerKg)).toFixed(2);
+                return (
+                  <li key={f.id} className="px-4 py-2.5">
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-medium">{f.name}</p>
+                      <span className="text-xs text-green-600 font-medium">Bonus Sh {bonus}/KG</span>
+                    </div>
+                    <p className="text-[10px] text-gray-400">Pluck Sh {Number(f.pluckingPricePerKg).toFixed(0)} - Factory Sh {Number(f.factoryPricePerKg).toFixed(0)}/KG</p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+
+        <Card>
+          <CardHeader
+            title="Worker Balances"
+            subtitle={workerSummaries.length > 0 ? `${workerSummaries.length} workers` : undefined}
+            action={<Link to="/manager/worker-payments" className="text-xs font-medium text-emerald-600 hover:text-emerald-700">Pay</Link>}
+          />
+          {workerSummaries.length === 0 ? (
+            <EmptyState icon="👷" title="No workers" description="Workers will appear here" />
+          ) : (
+            <ul className="divide-y">
+              {workerSummaries.slice(0, 5).map((w) => (
+                <li key={w.id} className="flex items-center justify-between px-4 py-2.5">
+                  <div>
+                    <p className="text-sm font-medium">{w.name}</p>
+                    <p className="text-[10px] text-gray-400">{w.totalPlucked.toLocaleString()} KG</p>
+                  </div>
+                  <div className="text-right">
+                    <p className={`text-sm font-bold ${w.balance > 0 ? 'text-amber-600' : 'text-green-600'}`}>
+                      Sh {w.balance.toLocaleString()}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+
       {/* Quick actions */}
       <Card>
         <CardHeader title="Quick Actions" />
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
           {[
             { to: '/manager/workers', icon: '👷', label: 'Workers' },
             { to: '/manager/attendance', icon: '📋', label: 'Attendance' },
             { to: '/manager/production', icon: '📊', label: 'Production' },
+            { to: '/manager/factories', icon: '🏭', label: 'Factories' },
+            { to: '/manager/worker-payments', icon: '💰', label: 'Worker Payments' },
             { to: '/manager/invitations', icon: '✉️', label: 'Invitations' },
           ].map((a) => (
             <Link

@@ -12,7 +12,7 @@ router.use(authenticate);
 // Record daily production
 router.post('/', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, res, next) => {
   try {
-    const { workerId, date, weightKg, payPerKg, notes, fieldId } = req.body;
+    const { workerId, date, weightKg, payPerKg, notes, fieldId, factoryId, lorryId, destination } = req.body;
     if (!workerId || weightKg === undefined) {
       throw ApiError.badRequest('workerId and weightKg are required');
     }
@@ -27,10 +27,18 @@ router.post('/', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, res, nex
     if (!access || !access.permissions.canManageProduction) throw ApiError.forbidden('Not your farm');
 
     if (fieldId) {
-      const field = await prisma.farmField.findFirst({
-        where: { id: fieldId, farmId: worker.farmId },
-      });
+      const field = await prisma.farmField.findFirst({ where: { id: fieldId, farmId: worker.farmId } });
       if (!field) throw ApiError.notFound('Field not found on this farm');
+    }
+
+    if (factoryId) {
+      const factory = await prisma.factory.findFirst({ where: { id: factoryId, farmId: worker.farmId } });
+      if (!factory) throw ApiError.notFound('Factory not found on this farm');
+    }
+
+    if (lorryId) {
+      const lorry = await prisma.transportVehicle.findFirst({ where: { id: lorryId } });
+      if (!lorry) throw ApiError.notFound('Vehicle not found');
     }
 
     const recordDate = date ? new Date(date) : new Date();
@@ -39,24 +47,41 @@ router.post('/', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, res, nex
     const rate = payPerKg ?? Number(worker.payPerKg);
     const totalPay = Math.round(weightKg * rate * 100) / 100;
 
-    const record = await prisma.productionRecord.upsert({
-      where: { workerId_date: { workerId, date: recordDate } },
-      update: {
-        weightKg,
-        payPerKg: rate,
-        totalPay,
-        notes,
-        ...(fieldId ? { fieldId } : {}),
-      },
-      create: {
+    let factoryPricePerKg: number | null = null;
+    let bonusPerKg: number | null = null;
+    let totalBonus: number | null = null;
+
+    if (factoryId) {
+      const factory = await prisma.factory.findUnique({ where: { id: factoryId } });
+      if (factory) {
+        factoryPricePerKg = Number(factory.factoryPricePerKg);
+        bonusPerKg = Math.round((factoryPricePerKg - rate) * 100) / 100;
+        totalBonus = Math.round(bonusPerKg * weightKg * 100) / 100;
+      }
+    }
+
+    const record = await prisma.productionRecord.create({
+      data: {
         workerId,
         fieldId: fieldId ?? null,
+        factoryId: factoryId ?? null,
+        lorryId: lorryId ?? null,
         date: recordDate,
         weightKg,
         payPerKg: rate,
+        factoryPricePerKg,
+        bonusPerKg,
         totalPay,
+        totalBonus,
         notes,
+        destination,
         recordedBy: req.user!.id,
+      },
+      include: {
+        worker: { select: { id: true, name: true, role: true } },
+        factory: { select: { id: true, name: true } },
+        lorry: { select: { id: true, registration: true } },
+        field: { select: { id: true, name: true } },
       },
     });
 
@@ -75,11 +100,22 @@ router.post('/', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, res, nex
 // Bulk record production
 router.post('/bulk', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, res, next) => {
   try {
-    const { records, date } = req.body;
+    const { records, date, factoryId, lorryId, destination } = req.body;
     if (!records?.length) throw ApiError.badRequest('records array is required');
 
     const recordDate = date ? new Date(date) : new Date();
     recordDate.setHours(0, 0, 0, 0);
+
+    let factoryData: { factoryPricePerKg: number; bonusPerKg: number } | null = null;
+    if (factoryId) {
+      const factory = await prisma.factory.findUnique({ where: { id: factoryId } });
+      if (factory) {
+        factoryData = {
+          factoryPricePerKg: Number(factory.factoryPricePerKg),
+          bonusPerKg: 0,
+        };
+      }
+    }
 
     const results = await Promise.all(
       records.map(async (r: { workerId: string; weightKg: number; payPerKg?: number; notes?: string; fieldId?: string }) => {
@@ -89,17 +125,31 @@ router.post('/bulk', requireRole('FARMER', 'ADMIN', 'MANAGER'), async (req, res,
         const rate = r.payPerKg ?? Number(worker.payPerKg);
         const totalPay = Math.round(r.weightKg * rate * 100) / 100;
 
-        return prisma.productionRecord.upsert({
-          where: { workerId_date: { workerId: r.workerId, date: recordDate } },
-          update: { weightKg: r.weightKg, payPerKg: rate, totalPay, notes: r.notes, ...(r.fieldId ? { fieldId: r.fieldId } : {}) },
-          create: {
+        let bonusPerKg: number | null = null;
+        let totalBonus: number | null = null;
+        let factoryPricePerKg: number | null = null;
+
+        if (factoryData) {
+          factoryPricePerKg = factoryData.factoryPricePerKg;
+          bonusPerKg = Math.round((factoryPricePerKg - rate) * 100) / 100;
+          totalBonus = Math.round(bonusPerKg * r.weightKg * 100) / 100;
+        }
+
+        return prisma.productionRecord.create({
+          data: {
             workerId: r.workerId,
             fieldId: r.fieldId ?? null,
+            factoryId: factoryId ?? null,
+            lorryId: lorryId ?? null,
             date: recordDate,
             weightKg: r.weightKg,
             payPerKg: rate,
+            factoryPricePerKg,
+            bonusPerKg,
             totalPay,
+            totalBonus,
             notes: r.notes,
+            destination,
             recordedBy: req.user!.id,
           },
         });
@@ -143,6 +193,8 @@ router.get('/', async (req, res, next) => {
       include: {
         worker: { select: { id: true, name: true, role: true } },
         field: { select: { id: true, name: true } },
+        factory: { select: { id: true, name: true } },
+        lorry: { select: { id: true, registration: true } },
       },
       orderBy: [{ date: 'desc' }, { worker: { name: 'asc' } }],
       take: 200,
@@ -177,6 +229,7 @@ router.get('/summary', async (req, res, next) => {
       include: {
         worker: { select: { id: true, name: true } },
         field: { select: { id: true, name: true } },
+        factory: { select: { id: true, name: true } },
       },
     });
 
@@ -285,6 +338,77 @@ router.patch('/approvals/:id', requireRole('FARMER', 'ADMIN'), async (req, res, 
     });
 
     res.json({ approval });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Farm dashboard: recent production, activities, stats
+router.get('/dashboard', async (req, res, next) => {
+  try {
+    const farmId = req.query.farmId as string;
+    if (!farmId) throw ApiError.badRequest('farmId required');
+
+    const now = new Date();
+    const today = new Date(now); today.setHours(0, 0, 0, 0);
+    const weekAgo = new Date(today); weekAgo.setDate(weekAgo.getDate() - 7);
+    const monthAgo = new Date(today); monthAgo.setDate(monthAgo.getDate() - 30);
+
+    const [todayRecords, weekRecords, recentActivities, pendingApprovals, factoryStats] = await Promise.all([
+      prisma.productionRecord.findMany({
+        where: { worker: { farmId }, date: { gte: today } },
+        include: { worker: { select: { name: true } }, factory: { select: { name: true } } },
+        orderBy: { createdAt: 'desc' },
+      }),
+      prisma.productionRecord.findMany({
+        where: { worker: { farmId }, date: { gte: weekAgo } },
+        include: { worker: { select: { name: true } }, factory: { select: { name: true } } },
+      }),
+      prisma.farmActivity.findMany({
+        where: { farmId },
+        include: { field: { select: { name: true } } },
+        orderBy: { createdAt: 'desc' },
+        take: 5,
+      }),
+      prisma.paymentApproval.findMany({
+        where: { worker: { farmId }, status: 'PENDING' },
+        include: { worker: { select: { name: true, phone: true } } },
+        orderBy: { createdAt: 'desc' },
+      }),
+      prisma.productionRecord.groupBy({
+        by: ['factoryId'],
+        where: { worker: { farmId }, date: { gte: monthAgo } },
+        _sum: { weightKg: true, totalPay: true, totalBonus: true },
+        _count: true,
+      }),
+    ]);
+
+    const todayKg = todayRecords.reduce((s, r) => s + Number(r.weightKg), 0);
+    const todayPay = todayRecords.reduce((s, r) => s + Number(r.totalPay), 0);
+    const todayBonus = todayRecords.reduce((s, r) => s + Number(r.totalBonus ?? 0), 0);
+    const weekKg = weekRecords.reduce((s, r) => s + Number(r.weightKg), 0);
+    const weekPay = weekRecords.reduce((s, r) => s + Number(r.totalPay), 0);
+
+    const factoryNames = await prisma.factory.findMany({
+      where: { farmId },
+      select: { id: true, name: true },
+    });
+    const factoryNameMap = Object.fromEntries(factoryNames.map((f) => [f.id, f.name]));
+
+    res.json({
+      today: { kg: todayKg, pay: todayPay, bonus: todayBonus, records: todayRecords.length },
+      thisWeek: { kg: weekKg, pay: weekPay },
+      recentActivities,
+      pendingApprovals,
+      byFactory: factoryStats.map((fs) => ({
+        factoryId: fs.factoryId,
+        factoryName: fs.factoryId ? factoryNameMap[fs.factoryId] ?? 'Unknown' : 'Unassigned',
+        totalKg: Number(fs._sum.weightKg ?? 0),
+        totalPay: Number(fs._sum.totalPay ?? 0),
+        totalBonus: Number(fs._sum.totalBonus ?? 0),
+        count: fs._count,
+      })),
+    });
   } catch (err) {
     next(err);
   }

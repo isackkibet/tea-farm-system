@@ -7,9 +7,9 @@ import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { WeatherWidget } from '../../components/WeatherWidget';
 import { useAuth } from '../../context/auth-context';
-import { farmerService, teaService, collectionService, pluckerService, farmService } from '../../services/tealink';
+import { farmerService, teaService, collectionService, pluckerService, farmService, factoryService, workerPaymentService, productionDashboardService } from '../../services/tealink';
 import { api } from '../../api/client';
-import type { TeaAvailability, Farm } from '../../types';
+import type { TeaAvailability, Farm, Factory, WorkerPaymentSummary } from '../../types';
 
 interface CollectionRequest {
   id: string;
@@ -44,6 +44,9 @@ export function FarmerDashboard() {
   const [rating] = useState<number | null>(null);
   const [availablePluckers, setAvailablePluckers] = useState(0);
   const [farm, setFarm] = useState<Farm | null>(null);
+  const [factories, setFactories] = useState<Factory[]>([]);
+  const [workerSummaries, setWorkerSummaries] = useState<WorkerPaymentSummary[]>([]);
+  const [todayStats, setTodayStats] = useState<{ kg: number; pay: number; bonus: number }>({ kg: 0, pay: 0, bonus: 0 });
 
   useEffect(() => {
     Promise.all([
@@ -68,6 +71,16 @@ export function FarmerDashboard() {
       pluckerService.list({ available: true })
         .then((r) => setAvailablePluckers(r.items.length))
         .catch(() => {}),
+      farmService.list().then((r) => {
+        if (r.farms.length > 0) {
+          setFarm(r.farms[0]);
+          factoryService.list(r.farms[0].id).then((fr) => setFactories(fr.factories)).catch(() => {});
+          workerPaymentService.summary(r.farms[0].id).then((wr) => setWorkerSummaries(wr.workers)).catch(() => {});
+          productionDashboardService.get(r.farms[0].id).then((dr) => {
+            setTodayStats({ kg: dr.today?.totalKg ?? 0, pay: dr.today?.totalPay ?? 0, bonus: dr.today?.totalBonus ?? 0 });
+          }).catch(() => {});
+        }
+      }).catch(() => {}),
     ])
       .then(([availabilityRes, profileRes]) => {
         setPosts(availabilityRes.availability);
@@ -287,15 +300,84 @@ export function FarmerDashboard() {
         </Card>
       </div>
 
+      {/* ── Today's Production & Worker Payments ── */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader
+            title="🏭 Today's Production"
+            subtitle={todayStats.kg > 0 ? `${todayStats.kg} KG today` : undefined}
+            action={<Link to="/farmer/production" className="text-xs font-medium text-tea-600 hover:text-tea-700">Record →</Link>}
+          />
+          <div className="mt-4 grid grid-cols-3 gap-3 px-4">
+            <div className="text-center">
+              <p className="text-2xl font-bold text-tea-700">{todayStats.kg}</p>
+              <p className="text-xs text-gray-500">KG Plucked</p>
+            </div>
+            <div className="text-center">
+              <p className="text-2xl font-bold text-blue-700">Sh {todayStats.pay.toLocaleString()}</p>
+              <p className="text-xs text-gray-500">Total Pay</p>
+            </div>
+            <div className="text-center">
+              <p className="text-2xl font-bold text-green-700">Sh {todayStats.bonus.toLocaleString()}</p>
+              <p className="text-xs text-gray-500">Bonus</p>
+            </div>
+          </div>
+          <div className="mt-4 border-t border-gray-100 pt-3">
+            <Link to="/farmer/production" className="text-sm font-medium text-tea-600 hover:text-tea-700">
+              View all production records →
+            </Link>
+          </div>
+        </Card>
+
+        <Card>
+          <CardHeader
+            title="👷 Worker Balances"
+            subtitle={workerSummaries.length > 0 ? `${workerSummaries.length} workers` : undefined}
+            action={<Link to="/farmer/worker-payments" className="text-xs font-medium text-tea-600 hover:text-tea-700">Pay →</Link>}
+          />
+          {workerSummaries.length === 0 ? (
+            <EmptyState icon="👷" title="No workers" description="Add workers to track payments" />
+          ) : (
+            <ul className="divide-y">
+              {workerSummaries.slice(0, 4).map((w) => (
+                <li key={w.id} className="flex items-center justify-between px-4 py-2.5">
+                  <div>
+                    <p className="text-sm font-medium">{w.name}</p>
+                    <p className="text-[10px] text-gray-400">{w.totalPlucked.toLocaleString()} KG plucked</p>
+                  </div>
+                  <div className="text-right">
+                    <p className={`text-sm font-bold ${w.balance > 0 ? 'text-amber-600' : 'text-green-600'}`}>
+                      Sh {w.balance.toLocaleString()}
+                    </p>
+                    <p className="text-[10px] text-gray-400">owed</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {workerSummaries.length > 0 && (
+            <div className="mt-3 border-t border-gray-100 pt-3">
+              <Link to="/farmer/worker-payments" className="text-sm font-medium text-tea-600 hover:text-tea-700">
+                View all workers →
+              </Link>
+            </div>
+          )}
+        </Card>
+      </div>
+
       {/* Quick actions */}
       <Card>
         <CardHeader title="Quick Actions" />
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
+            { to: '/farmer/production', icon: '📊', label: 'Production' },
+            { to: '/farmer/factories', icon: '🏭', label: `Factories (${factories.length})` },
+            { to: '/farmer/worker-payments', icon: '💰', label: 'Worker Payments' },
             { to: '/farmer/farms', icon: '🌿', label: 'My Farms' },
             { to: '/farmer/collections', icon: '📦', label: `Collections (${collections.count})` },
-            { to: '/farmer/payments', icon: '💰', label: 'Payments' },
+            { to: '/farmer/payments', icon: '💸', label: 'My Payments' },
             { to: '/farmer/pluckers', icon: '🔍', label: 'Find Pluckers' },
+            { to: '/farmer/jobs', icon: '🔧', label: 'Plucking Jobs' },
           ].map((a) => (
             <Link
               key={a.to}
