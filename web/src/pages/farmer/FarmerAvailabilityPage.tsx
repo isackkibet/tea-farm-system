@@ -61,7 +61,7 @@ export function FarmerAvailabilityPage() {
 
       <form
         onSubmit={handleDeclare}
-        className="mt-6 flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:flex-row sm:items-end"
+        className="mt-6 flex flex-col gap-4 rounded-xl bg-white p-5 shadow-sm sm:flex-row sm:items-end"
       >
         <div className="flex-1">
           <label htmlFor="kg" className="block text-sm font-medium text-gray-700">
@@ -97,7 +97,7 @@ export function FarmerAvailabilityPage() {
           disabled={submitting}
           className="rounded-lg bg-tea-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-tea-700 disabled:opacity-60"
         >
-          {submitting ? 'Declaring...' : '🌱 Declare'}
+          {submitting ? 'Declaring...' : ' Declare'}
         </button>
       </form>
 
@@ -107,7 +107,7 @@ export function FarmerAvailabilityPage() {
         {posts.map((post) => (
           <li
             key={post.id}
-            className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+            className="flex items-center justify-between rounded-xl bg-white p-5 shadow-sm"
           >
             <div>
               <p className="font-semibold">{Number(post.estimatedKg)} KG available</p>

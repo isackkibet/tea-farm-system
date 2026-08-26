@@ -95,7 +95,7 @@ export function BuyerStkPushPage() {
           disabled={submitting}
           className="w-full rounded-lg bg-tea-600 py-3 text-sm font-semibold text-white hover:bg-tea-700 disabled:opacity-60"
         >
-          {submitting ? 'Sending STK Push...' : '📱 Request Payment (STK Push)'}
+          {submitting ? 'Sending STK Push...' : ' Request Payment (STK Push)'}
         </button>
       </form>
 

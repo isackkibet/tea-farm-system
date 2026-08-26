@@ -56,7 +56,7 @@ export function FarmerPluckersPage() {
     distance: p.distanceKm,
     latitude: p.latitude,
     longitude: p.longitude,
-    icon: '👷',
+    icon: '',
     color: p.id === selected?.id ? '#f59e0b' : '#fbbf24',
     verified: p.verified,
     selected: p.id === selected?.id,
@@ -67,7 +67,7 @@ export function FarmerPluckersPage() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">🔍 Find Pluckers</h1>
+          <h1 className="text-2xl font-bold"> Find Pluckers</h1>
           <p className="mt-1 text-sm text-gray-500">Browse available tea pluckers near your farm</p>
         </div>
         <div className="flex gap-2">
@@ -75,13 +75,13 @@ export function FarmerPluckersPage() {
             onClick={() => setView('map')}
             className={`rounded-lg px-3 py-1.5 text-sm font-medium ${view === 'map' ? 'bg-tea-600 text-white' : 'bg-gray-100 text-gray-600'}`}
           >
-            🗺️ Map
+             Map
           </button>
           <button
             onClick={() => setView('list')}
             className={`rounded-lg px-3 py-1.5 text-sm font-medium ${view === 'list' ? 'bg-tea-600 text-white' : 'bg-gray-100 text-gray-600'}`}
           >
-            📋 List
+             List
           </button>
         </div>
       </div>
@@ -114,7 +114,7 @@ export function FarmerPluckersPage() {
                 <div className="space-y-4">
                   <div className="text-center">
                     <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-2xl">
-                      👷
+                      
                     </div>
                     <h3 className="mt-3 text-lg font-bold text-gray-900">{selected.name}</h3>
                     <p className="text-sm text-gray-500">{selected.phone}</p>
@@ -133,10 +133,10 @@ export function FarmerPluckersPage() {
                     <Badge variant={selected.available ? 'green' : 'gray'}>
                       {selected.available ? 'Available' : 'Busy'}
                     </Badge>
-                    {selected.verified && <Badge variant="green">✓ Verified</Badge>}
-                    <Badge variant="amber">⭐ {selected.rating.toFixed(1)}</Badge>
+                    {selected.verified && <Badge variant="green"> Verified</Badge>}
+                    <Badge variant="amber"> {selected.rating.toFixed(1)}</Badge>
                     {selected.distanceKm != null && (
-                      <Badge variant="blue">📍 {selected.distanceKm} km</Badge>
+                      <Badge variant="blue"> {selected.distanceKm} km</Badge>
                     )}
                   </div>
                   <div className="space-y-2">
@@ -144,7 +144,7 @@ export function FarmerPluckersPage() {
                       href={`tel:${selected.phone}`}
                       className="block w-full rounded-lg bg-tea-600 py-2.5 text-center text-sm font-semibold text-white hover:bg-tea-700"
                     >
-                      📞 Contact
+                       Contact
                     </a>
                     {selected.latitude && selected.longitude && (
                       <a
@@ -153,7 +153,7 @@ export function FarmerPluckersPage() {
                         rel="noopener noreferrer"
                         className="block w-full rounded-lg border border-gray-300 bg-white py-2.5 text-center text-sm font-semibold text-gray-700 hover:bg-gray-50"
                       >
-                        🗺️ Get Directions
+                         Get Directions
                       </a>
                     )}
                   </div>
@@ -161,7 +161,7 @@ export function FarmerPluckersPage() {
               </Card>
             ) : (
               <Card>
-                <EmptyState icon="👷" title="Select a plucker" description="Click a marker on the map" />
+                <EmptyState icon="" title="Select a plucker" description="Click a marker on the map" />
               </Card>
             )}
 
@@ -180,7 +180,7 @@ export function FarmerPluckersPage() {
                       <div>
                         <p className="text-sm font-medium">{p.name}</p>
                         <p className="text-xs text-gray-400">
-                          ⭐ {p.rating.toFixed(1)} · {p.experienceYears}yr
+                           {p.rating.toFixed(1)} · {p.experienceYears}yr
                           {p.distanceKm != null ? ` · ${p.distanceKm} km` : ''}
                         </p>
                       </div>
@@ -200,7 +200,7 @@ export function FarmerPluckersPage() {
         /* List view */
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {pluckers.map((p) => (
-            <div key={p.id} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div key={p.id} className="rounded-xl bg-white p-5 shadow-sm">
               <div className="flex items-start justify-between">
                 <div>
                   <h3 className="font-bold text-gray-900">{p.name}</h3>
@@ -215,8 +215,8 @@ export function FarmerPluckersPage() {
               <div className="mt-3 space-y-1 text-sm text-gray-600">
                 <p>Experience: {p.experienceYears} years</p>
                 <p>Capacity: {p.dailyCapacityKg} KG/day</p>
-                <p>Rating: {'⭐'.repeat(Math.round(p.rating))} {p.rating.toFixed(1)}</p>
-                {p.location && <p className="text-xs text-gray-400">📍 {p.location}</p>}
+                <p>Rating: {''.repeat(Math.round(p.rating))} {p.rating.toFixed(1)}</p>
+                {p.location && <p className="text-xs text-gray-400"> {p.location}</p>}
                 {p.distanceKm != null && p.distanceKm !== undefined && (
                   <p className="text-xs text-tea-600">{p.distanceKm} km away</p>
                 )}
@@ -233,7 +233,7 @@ export function FarmerPluckersPage() {
       )}
 
       {pluckers.length === 0 && !loading && (
-        <EmptyState icon="👷" title="No pluckers found" description="Try adjusting your search or check back later." />
+        <EmptyState icon="" title="No pluckers found" description="Try adjusting your search or check back later." />
       )}
     </div>
   );

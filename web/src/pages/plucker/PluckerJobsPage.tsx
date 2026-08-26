@@ -45,7 +45,7 @@ export function PluckerJobsPage() {
       ) : (
         <div className="mt-6 space-y-4">
           {jobs.map((j) => (
-            <div key={j.id} className="rounded-xl border border-gray-200 bg-white p-5">
+            <div key={j.id} className="rounded-xl bg-white p-5">
               <div className="flex items-start justify-between">
                 <div>
                   <h3 className="font-bold text-gray-900">{j.title}</h3>

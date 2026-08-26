@@ -15,20 +15,20 @@ interface Notification {
 }
 
 const NOTIF_CONFIG: Record<string, { icon: string; color: string }> = {
-  COLLECTION_REQUEST: { icon: '📥', color: 'blue' },
-  REQUEST_ACCEPTED: { icon: '✅', color: 'green' },
-  REQUEST_REJECTED: { icon: '❌', color: 'red' },
-  BUYER_ON_THE_WAY: { icon: '🚚', color: 'amber' },
-  TEA_COLLECTED: { icon: '📦', color: 'green' },
-  PAYMENT_SUCCESSFUL: { icon: '💰', color: 'green' },
-  PAYMENT_FAILED: { icon: '⚠️', color: 'red' },
-  NEW_JOB: { icon: '👷', color: 'blue' },
-  JOB_APPLICATION: { icon: '📝', color: 'amber' },
-  APPLICATION_ACCEPTED: { icon: '🎉', color: 'green' },
-  APPLICATION_REJECTED: { icon: '❌', color: 'red' },
-  JOB_COMPLETED: { icon: '✅', color: 'green' },
-  RATING_RECEIVED: { icon: '⭐', color: 'amber' },
-  SYSTEM: { icon: '🔔', color: 'gray' },
+  COLLECTION_REQUEST: { icon: '', color: 'blue' },
+  REQUEST_ACCEPTED: { icon: '', color: 'green' },
+  REQUEST_REJECTED: { icon: '', color: 'red' },
+  BUYER_ON_THE_WAY: { icon: '', color: 'amber' },
+  TEA_COLLECTED: { icon: '', color: 'green' },
+  PAYMENT_SUCCESSFUL: { icon: '', color: 'green' },
+  PAYMENT_FAILED: { icon: '', color: 'red' },
+  NEW_JOB: { icon: '', color: 'blue' },
+  JOB_APPLICATION: { icon: '', color: 'amber' },
+  APPLICATION_ACCEPTED: { icon: '', color: 'green' },
+  APPLICATION_REJECTED: { icon: '', color: 'red' },
+  JOB_COMPLETED: { icon: '', color: 'green' },
+  RATING_RECEIVED: { icon: '', color: 'amber' },
+  SYSTEM: { icon: '', color: 'gray' },
 };
 
 const ALL_TYPES = [
@@ -99,7 +99,7 @@ export function NotificationsPage() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">🔔 Notifications</h1>
+          <h1 className="text-2xl font-bold tracking-tight"> Notifications</h1>
           <p className="mt-1 text-sm text-gray-500">
             {unreadCount > 0
               ? `You have ${unreadCount} unread notification${unreadCount === 1 ? '' : 's'}`
@@ -139,7 +139,7 @@ export function NotificationsPage() {
         </div>
       ) : filtered.length === 0 ? (
         <EmptyState
-          icon="🔔"
+          icon=""
           title="No notifications"
           description={
             filter === 'ALL'

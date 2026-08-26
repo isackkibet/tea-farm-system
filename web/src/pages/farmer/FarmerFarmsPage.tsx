@@ -85,7 +85,7 @@ export function FarmerFarmsPage() {
       {showForm && (
         <form
           onSubmit={handleCreate}
-          className="mt-4 grid grid-cols-1 gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:grid-cols-2"
+          className="mt-4 grid grid-cols-1 gap-4 rounded-xl bg-white p-5 shadow-sm sm:grid-cols-2"
         >
           <input
             required
@@ -117,18 +117,18 @@ export function FarmerFarmsPage() {
           />
           <div className="sm:col-span-2">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-gray-700">📍 Location Coordinates</span>
+              <span className="text-sm font-medium text-gray-700"> Location Coordinates</span>
               <button
                 type="button"
                 onClick={useMyLocation}
                 disabled={locating}
                 className="rounded-lg border border-tea-300 bg-tea-50 px-3 py-1 text-xs font-semibold text-tea-700 hover:bg-tea-100 disabled:opacity-50"
               >
-                {locating ? '⏳ Locating...' : latitude ? '✅ Location captured' : '📍 Use my location'}
+                {locating ? ' Locating...' : latitude ? ' Location captured' : ' Use my location'}
               </button>
             </div>
             <p className="mt-1 text-xs text-amber-600">
-              ⚠️ Use the farm's GPS coordinates in Kenya, not your current location. You can enter them manually.
+               Use the farm's GPS coordinates in Kenya, not your current location. You can enter them manually.
             </p>
             <div className="mt-2 grid grid-cols-2 gap-3">
               <input
@@ -150,7 +150,7 @@ export function FarmerFarmsPage() {
             </div>
             {latitude && longitude && (
               <p className="mt-1 text-xs text-green-600">
-                ✅ Farm will appear on the buyer map at {latitude}, {longitude}
+                 Farm will appear on the buyer map at {latitude}, {longitude}
               </p>
             )}
           </div>
@@ -174,19 +174,19 @@ export function FarmerFarmsPage() {
           {farms.map((farm) => (
             <li
               key={farm.id}
-              className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+              className="flex items-center justify-between rounded-xl bg-white p-5 shadow-sm"
             >
               <div>
                 <p className="font-semibold">{farm.name}</p>
                 <p className="text-sm text-gray-500">
-                  📍 {farm.location}
+                   {farm.location}
                   {farm.sizeAcres && ` · ${farm.sizeAcres} acres`}
                   {farm.teaVariety && ` · ${farm.teaVariety}`}
                 </p>
                 {farm.latitude && farm.longitude ? (
-                  <p className="mt-1 text-xs text-green-600">✅ On map · {farm.latitude.toFixed(4)}, {farm.longitude.toFixed(4)}</p>
+                  <p className="mt-1 text-xs text-green-600"> On map · {farm.latitude.toFixed(4)}, {farm.longitude.toFixed(4)}</p>
                 ) : (
-                  <p className="mt-1 text-xs text-amber-500">⚠️ No GPS — buyers can't see this on map</p>
+                  <p className="mt-1 text-xs text-amber-500"> No GPS - buyers can't see this on map</p>
                 )}
               </div>
               <button

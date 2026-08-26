@@ -93,7 +93,7 @@ export function TransportLiveMapPage() {
                         <span className="font-bold text-sm">{Number(p.expectedKg).toLocaleString()} KG</span>
                       </div>
                       <p className="text-xs text-gray-500 mt-1">
-                        {p.driver?.name ?? 'No driver'} • {p.farm?.name ?? ''} → {p.destination}
+                        {p.driver?.name ?? 'No driver'} • {p.farm?.name ?? ''}  {p.destination}
                       </p>
                       {p.locations && p.locations.length > 0 && (
                         <p className="text-[10px] text-gray-400 mt-0.5">

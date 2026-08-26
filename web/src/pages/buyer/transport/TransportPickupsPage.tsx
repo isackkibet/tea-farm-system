@@ -126,7 +126,7 @@ export function TransportPickupsPage() {
         {loading ? (
           <div className="p-8 text-center text-sm text-gray-400">Loading...</div>
         ) : filteredPickups.length === 0 ? (
-          <EmptyState icon="📦" title="No pickups" description="Create your first transport pickup" action={<Button onClick={() => setShowForm(true)}>New Pickup</Button>} />
+          <EmptyState icon="" title="No pickups" description="Create your first transport pickup" action={<Button onClick={() => setShowForm(true)}>New Pickup</Button>} />
         ) : (
           <div className="divide-y">
             {filteredPickups.map((p) => {
@@ -139,7 +139,7 @@ export function TransportPickupsPage() {
                       <Badge variant={badge.variant}>{badge.label}</Badge>
                     </div>
                     <p className="text-xs text-gray-500 mt-0.5">
-                      {p.farm?.name} → {p.destination}
+                      {p.farm?.name}  {p.destination}
                       {p.driver ? ` • Driver: ${p.driver.name}` : ''}
                     </p>
                   </div>

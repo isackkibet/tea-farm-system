@@ -152,7 +152,7 @@ export function FarmerProfilePage() {
           onClick={useMyLocation}
           className="rounded-lg border border-tea-600 px-3 py-1.5 text-sm font-medium text-tea-700 hover:bg-tea-50"
         >
-          📍 Use my current location
+           Use my current location
         </button>
 
         <button

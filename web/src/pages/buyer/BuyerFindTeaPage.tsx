@@ -42,12 +42,12 @@ export function BuyerFindTeaPage() {
         Fresh availability declared by farmers, closest first when location is set.
       </p>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-white p-4 shadow-sm">
         <button
           onClick={useMyLocation}
           className="rounded-lg border border-tea-600 px-3 py-1.5 text-sm font-medium text-tea-700 hover:bg-tea-50"
         >
-          {locating ? 'Locating...' : coords ? '📍 Location set' : '📍 Use my location'}
+          {locating ? 'Locating...' : coords ? ' Location set' : ' Use my location'}
         </button>
         {coords && (
           <span className="text-xs text-gray-400">
@@ -83,14 +83,14 @@ export function BuyerFindTeaPage() {
           {items.map((item) => (
             <li
               key={item.id}
-              className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+              className="flex items-center justify-between rounded-xl bg-white p-5 shadow-sm"
             >
               <div>
                 <p className="font-semibold">
                   {item.farmerName}
                   {item.verified && (
                     <span className="ml-2 rounded-full bg-tea-100 px-2 py-0.5 text-xs font-semibold text-tea-800">
-                      ✓ verified
+                       verified
                     </span>
                   )}
                 </p>
@@ -104,7 +104,7 @@ export function BuyerFindTeaPage() {
               <div className="text-right">
                 <p className="text-lg font-bold">{Number(item.estimatedKg)} KG</p>
                 {item.distanceKm !== null && item.distanceKm !== undefined && (
-                  <p className="text-xs text-gray-400">📍 {item.distanceKm} km away</p>
+                  <p className="text-xs text-gray-400"> {item.distanceKm} km away</p>
                 )}
               </div>
             </li>

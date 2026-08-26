@@ -128,12 +128,12 @@ export function TransportTrackingPage() {
         <div>
           <Link to="/buyer/transport" className="text-sm text-tea-600 hover:underline">&larr; Back to Transport</Link>
           <h1 className="mt-1 text-2xl font-bold tracking-tight">
-            {pickup.vehicle?.registration ?? 'Pickup'} — {Number(pickup.expectedKg).toLocaleString()} KG
+            {pickup.vehicle?.registration ?? 'Pickup'} - {Number(pickup.expectedKg).toLocaleString()} KG
           </h1>
           <div className="flex items-center gap-2 mt-1">
             <Badge variant={badge.variant}>{badge.label}</Badge>
             <span className="text-sm text-gray-500">
-              {pickup.farm?.name} → {pickup.destination}
+              {pickup.farm?.name}  {pickup.destination}
             </span>
           </div>
         </div>
@@ -206,20 +206,20 @@ export function TransportTrackingPage() {
             <div className="p-4 space-y-3 text-sm">
               <div className="flex justify-between">
                 <span className="text-gray-500">Driver</span>
-                <span className="font-medium">{pickup.driver?.name ?? '—'}</span>
+                <span className="font-medium">{pickup.driver?.name ?? '-'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Phone</span>
-                <span className="font-medium">{pickup.driver?.phone ?? '—'}</span>
+                <span className="font-medium">{pickup.driver?.phone ?? '-'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Vehicle</span>
-                <span className="font-medium">{pickup.vehicle?.registration ?? '—'}</span>
+                <span className="font-medium">{pickup.vehicle?.registration ?? '-'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Capacity</span>
                 <span className="font-medium">
-                  {pickup.vehicle ? `${Number(pickup.vehicle.capacityKg).toLocaleString()} KG` : '—'}
+                  {pickup.vehicle ? `${Number(pickup.vehicle.capacityKg).toLocaleString()} KG` : '-'}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -309,7 +309,7 @@ export function TransportTrackingPage() {
                   <div key={log.id} className="flex items-start gap-2 text-xs">
                     <span className="text-gray-400 shrink-0">{new Date(log.timestamp).toLocaleTimeString()}</span>
                     <span className="font-medium">{STATUS_BADGE[log.status]?.label ?? log.status}</span>
-                    {log.note && <span className="text-gray-500">— {log.note}</span>}
+                    {log.note && <span className="text-gray-500">- {log.note}</span>}
                   </div>
                 ))
               ) : (

@@ -20,13 +20,13 @@ interface WeatherAlert {
 }
 
 const WMO_ICONS: Record<number, string> = {
-  0: '☀️', 1: '🌤️', 2: '⛅', 3: '☁️',
-  45: '🌫️', 48: '🌫️',
-  51: '🌦️', 53: '🌦️', 55: '🌧️',
-  61: '🌦️', 63: '🌧️', 65: '🌧️',
-  71: '🌨️', 73: '🌨️', 75: '❄️',
-  80: '🌦️', 81: '🌧️', 82: '⛈️',
-  95: '⛈️', 96: '⛈️', 99: '⛈️',
+  0: '', 1: '', 2: '', 3: '',
+  45: '', 48: '',
+  51: '', 53: '', 55: '',
+  61: '', 63: '', 65: '',
+  71: '', 73: '', 75: '',
+  80: '', 81: '', 82: '',
+  95: '', 96: '', 99: '',
 };
 
 function dayName(dateStr: string) {
@@ -48,7 +48,7 @@ const ALERT_STYLES: Record<string, { bg: string; border: string; text: string }>
 };
 
 const ALERT_ICONS: Record<string, string> = {
-  rain: '🌧️', frost: '🥶', heat: '🔥', wind: '💨',
+  rain: '', frost: '', heat: '', wind: '',
 };
 
 export function WeatherForecast({ lat, lon }: { lat: number; lon: number }) {
@@ -92,10 +92,10 @@ export function WeatherForecast({ lat, lon }: { lat: number; lon: number }) {
             const style = ALERT_STYLES[alert.severity] ?? ALERT_STYLES.low;
             return (
               <div key={i} className={`flex items-start gap-2 rounded-lg border px-4 py-3 ${style.bg} ${style.border}`}>
-                <span className="text-lg shrink-0">{ALERT_ICONS[alert.type] ?? '⚠️'}</span>
+                <span className="text-lg shrink-0">{ALERT_ICONS[alert.type] ?? ''}</span>
                 <div>
                   <p className={`text-sm font-semibold ${style.text}`}>
-                    {alert.type.charAt(0).toUpperCase() + alert.type.slice(1)} Alert — {alert.severity}
+                    {alert.type.charAt(0).toUpperCase() + alert.type.slice(1)} Alert - {alert.severity}
                   </p>
                   <p className="text-sm text-gray-700">{alert.message}</p>
                 </div>
@@ -112,12 +112,12 @@ export function WeatherForecast({ lat, lon }: { lat: number; lon: number }) {
           {forecast.map((day) => (
             <div key={day.date} className="text-center rounded-lg bg-gray-50 border border-gray-100 p-2.5 sm:p-3 hover:bg-gray-100 transition">
               <p className="text-[10px] font-semibold text-gray-500 uppercase">{dayName(day.date)}</p>
-              <p className="text-2xl my-1">{WMO_ICONS[day.weatherCode] ?? '🌡️'}</p>
+              <p className="text-2xl my-1">{WMO_ICONS[day.weatherCode] ?? ''}</p>
               <p className="text-sm font-bold text-gray-900">{day.tempMax}°</p>
               <p className="text-xs text-gray-500">{day.tempMin}°</p>
               <div className="mt-2 space-y-0.5">
-                <p className="text-[10px] text-blue-600">💧 {day.precipitationProbability}%</p>
-                <p className="text-[10px] text-gray-400">💨 {day.windSpeed}</p>
+                <p className="text-[10px] text-blue-600"> {day.precipitationProbability}%</p>
+                <p className="text-[10px] text-gray-400"> {day.windSpeed}</p>
               </div>
             </div>
           ))}
@@ -127,7 +127,7 @@ export function WeatherForecast({ lat, lon }: { lat: number; lon: number }) {
       {/* Farm Advice */}
       {advice.length > 0 && (
         <div className="rounded-xl bg-green-50 border border-green-200 p-4">
-          <h4 className="text-sm font-bold text-green-800 mb-2">🌾 Farm Advice</h4>
+          <h4 className="text-sm font-bold text-green-800 mb-2"> Farm Advice</h4>
           <ul className="space-y-1">
             {advice.map((a, i) => (
               <li key={i} className="text-sm text-green-700">• {a}</li>

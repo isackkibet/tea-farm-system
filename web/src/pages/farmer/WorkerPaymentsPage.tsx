@@ -81,7 +81,7 @@ export function WorkerPaymentsPage() {
               <select className="rounded-lg border px-3 py-2 text-sm" value={form.workerId} onChange={(e) => setForm({ ...form, workerId: e.target.value })}>
                 <option value="">Select worker</option>
                 {workers.map((w) => (
-                  <option key={w.id} value={w.id}>{w.name} — Balance: Sh {w.balance.toLocaleString()}</option>
+                  <option key={w.id} value={w.id}>{w.name} - Balance: Sh {w.balance.toLocaleString()}</option>
                 ))}
               </select>
               <input className="rounded-lg border px-3 py-2 text-sm" placeholder="Amount (Sh)" type="number" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
@@ -113,7 +113,7 @@ export function WorkerPaymentsPage() {
           {loading ? (
             <div className="p-8 text-center text-sm text-gray-400">Loading...</div>
           ) : workers.length === 0 ? (
-            <EmptyState icon="👷" title="No workers" description="Add workers to start tracking" />
+            <EmptyState icon="" title="No workers" description="Add workers to start tracking" />
           ) : (
             <div className="divide-y">
               {workers.map((w) => (
@@ -156,7 +156,7 @@ export function WorkerPaymentsPage() {
           {loading ? (
             <div className="p-8 text-center text-sm text-gray-400">Loading...</div>
           ) : payments.length === 0 ? (
-            <EmptyState icon="💰" title="No payments recorded" description="Record your first worker payment" />
+            <EmptyState icon="" title="No payments recorded" description="Record your first worker payment" />
           ) : (
             <div className="divide-y">
               {payments.map((p) => (

@@ -26,7 +26,7 @@ function PickupCard({ pickup }: { pickup: TransportPickup }) {
   return (
     <Link
       to={`/buyer/transport/tracking/${pickup.id}`}
-      className="block rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition hover:shadow-md"
+      className="block rounded-lg bg-white p-4 shadow-sm transition hover:shadow-md"
     >
       <div className="flex items-start justify-between">
         <div className="min-w-0 flex-1">
@@ -40,7 +40,7 @@ function PickupCard({ pickup }: { pickup: TransportPickup }) {
             {pickup.driver ? `Driver: ${pickup.driver.name}` : 'No driver assigned'}
           </p>
           <p className="text-xs text-gray-400">
-            {pickup.farm?.name} → {pickup.destination}
+            {pickup.farm?.name}  {pickup.destination}
           </p>
         </div>
         <div className="text-right">
@@ -86,10 +86,10 @@ export function TransportDashboard() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Vehicles" value={stats?.totalVehicles?.toString() ?? '—'} icon="🚚" accent="blue" />
-        <StatCard label="Drivers" value={stats?.totalDrivers?.toString() ?? '—'} icon="👨‍✈️" accent="green" />
-        <StatCard label="Active Pickups" value={stats?.activePickups?.toString() ?? '—'} icon="📦" accent="amber" />
-        <StatCard label="Completed Today" value={stats?.completedToday?.toString() ?? '—'} icon="✅" accent="green" />
+        <StatCard label="Vehicles" value={stats?.totalVehicles?.toString() ?? '-'} icon="" accent="blue" />
+        <StatCard label="Drivers" value={stats?.totalDrivers?.toString() ?? '-'} icon="" accent="green" />
+        <StatCard label="Active Pickups" value={stats?.activePickups?.toString() ?? '-'} icon="" accent="amber" />
+        <StatCard label="Completed Today" value={stats?.completedToday?.toString() ?? '-'} icon="" accent="green" />
       </div>
 
       <Card>
@@ -111,7 +111,7 @@ export function TransportDashboard() {
           </div>
         ) : (
           <EmptyState
-            icon="🚛"
+            icon=""
             title="No active pickups"
             description="Create a pickup to start tracking tea transport"
             action={

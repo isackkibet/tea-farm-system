@@ -49,7 +49,7 @@ export function ManagerFarmsPage() {
               <div>
                 <h3 className="text-lg font-semibold">{entry.farm.name}</h3>
                 {entry.farm.location && (
-                  <p className="mt-1 text-sm text-gray-500">📍 {entry.farm.location}</p>
+                  <p className="mt-1 text-sm text-gray-500"> {entry.farm.location}</p>
                 )}
               </div>
               <Badge variant="green">Active</Badge>
@@ -80,19 +80,19 @@ export function ManagerFarmsPage() {
                 to={`/manager/workers?farmId=${entry.farmId}`}
                 className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-center text-xs font-medium text-gray-700 transition-colors hover:border-emerald-200 hover:bg-emerald-50"
               >
-                👷 Workers
+                 Workers
               </Link>
               <Link
                 to={`/manager/attendance?farmId=${entry.farmId}`}
                 className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-center text-xs font-medium text-gray-700 transition-colors hover:border-emerald-200 hover:bg-emerald-50"
               >
-                📋 Attendance
+                 Attendance
               </Link>
               <Link
                 to={`/manager/production?farmId=${entry.farmId}`}
                 className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-center text-xs font-medium text-gray-700 transition-colors hover:border-emerald-200 hover:bg-emerald-50"
               >
-                📊 Production
+                 Production
               </Link>
             </div>
           </Card>
@@ -101,7 +101,7 @@ export function ManagerFarmsPage() {
 
       {farms.length === 0 && !loading && (
         <EmptyState
-          icon="🔑"
+          icon=""
           title="No farms assigned"
           description="Ask a farm owner to invite you as a manager."
         />

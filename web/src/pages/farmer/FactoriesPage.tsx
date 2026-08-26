@@ -133,7 +133,7 @@ export function FactoriesPage() {
         {loading ? (
           <div className="p-8 text-center text-sm text-gray-400">Loading...</div>
         ) : factories.length === 0 ? (
-          <EmptyState icon="🏭" title="No factories yet" description="Add factory destinations with their prices" action={<Button onClick={() => setShowForm(true)}>Add Factory</Button>} />
+          <EmptyState icon="" title="No factories yet" description="Add factory destinations with their prices" action={<Button onClick={() => setShowForm(true)}>Add Factory</Button>} />
         ) : (
           <div className="divide-y">
             {factories.map((f) => {
@@ -146,7 +146,7 @@ export function FactoriesPage() {
                       {f.active ? <Badge variant="green">Active</Badge> : <Badge variant="gray">Inactive</Badge>}
                     </div>
                     <p className="text-xs text-gray-500 mt-0.5">
-                      Pluck: Sh {Number(f.pluckingPricePerKg).toFixed(2)}/KG → Factory: Sh {Number(f.factoryPricePerKg).toFixed(2)}/KG
+                      Pluck: Sh {Number(f.pluckingPricePerKg).toFixed(2)}/KG  Factory: Sh {Number(f.factoryPricePerKg).toFixed(2)}/KG
                       {f.location ? ` • ${f.location}` : ''}
                     </p>
                     <p className="text-xs text-green-600 font-medium mt-0.5">

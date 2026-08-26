@@ -18,11 +18,11 @@ export function ExportButtons({ farmId, from, to }: { farmId: string; from?: str
   }
 
   const buttons: Array<{ key: string; label: string; fn: () => Promise<void> }> = [
-    { key: 'production', label: '🍵 Production', fn: () => farmReportService.production(farmId, from, to) },
-    { key: 'attendance', label: '📋 Attendance', fn: () => farmReportService.attendance(farmId, from, to) },
-    { key: 'workers', label: '👷 Workers', fn: () => farmReportService.workers(farmId, from, to) },
-    { key: 'expenses', label: '🧾 Expenses', fn: () => farmReportService.expenses(farmId, from, to) },
-    { key: 'full', label: '📄 Full Report', fn: () => farmReportService.full(farmId, from, to) },
+    { key: 'production', label: ' Production', fn: () => farmReportService.production(farmId, from, to) },
+    { key: 'attendance', label: ' Attendance', fn: () => farmReportService.attendance(farmId, from, to) },
+    { key: 'workers', label: ' Workers', fn: () => farmReportService.workers(farmId, from, to) },
+    { key: 'expenses', label: ' Expenses', fn: () => farmReportService.expenses(farmId, from, to) },
+    { key: 'full', label: ' Full Report', fn: () => farmReportService.full(farmId, from, to) },
   ];
 
   return (

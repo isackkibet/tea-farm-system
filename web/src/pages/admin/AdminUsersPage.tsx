@@ -17,10 +17,10 @@ interface UsersResponse {
 }
 
 const ROLE_STYLE: Record<string, string> = {
-  FARMER: 'bg-green-100 text-green-700',
-  BUYER: 'bg-blue-100 text-blue-700',
-  PLUCKER: 'bg-amber-100 text-amber-700',
-  ADMIN: 'bg-purple-100 text-purple-700',
+  FARMER: 'text-green-600',
+  BUYER: 'text-blue-600',
+  PLUCKER: 'text-amber-600',
+  ADMIN: 'text-purple-600',
 };
 
 export function AdminUsersPage() {
@@ -94,13 +94,13 @@ export function AdminUsersPage() {
                     <td className="px-4 py-3 text-gray-500">{u.email}</td>
                     <td className="px-4 py-3 text-gray-500">{u.phone}</td>
                     <td className="px-4 py-3">
-                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${ROLE_STYLE[u.role] ?? 'bg-gray-100 text-gray-600'}`}>
+                      <span className={`text-xs font-medium ${ROLE_STYLE[u.role] ?? 'text-gray-500'}`}>
                         {u.role}
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        u.status === 'ACTIVE' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'
+                      <span className={`text-xs font-medium ${
+                        u.status === 'ACTIVE' ? 'text-green-600' : 'text-red-600'
                       }`}>
                         {u.status}
                       </span>

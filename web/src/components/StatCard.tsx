@@ -17,17 +17,17 @@ const accents = {
 
 export function StatCard({ label, value, sub, icon, accent = 'green' }: StatCardProps) {
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+    <div className="rounded-xl bg-white p-5">
       <div className="flex items-start justify-between">
-        <p className="text-sm font-medium text-gray-500">{label}</p>
+        <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">{label}</p>
         {icon && (
-          <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${accents[accent]}`}>
+          <span className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm ${accents[accent]}`}>
             {icon}
           </span>
         )}
       </div>
       <p className="mt-2 text-2xl font-bold tracking-tight">{value}</p>
-      {sub && <p className="mt-1 text-xs text-gray-400">{sub}</p>}
+      {sub && <p className="mt-0.5 text-xs text-gray-400">{sub}</p>}
     </div>
   );
 }

@@ -65,7 +65,7 @@ import { TransportTrackingPage } from './pages/buyer/transport/TransportTracking
 import { TransportLiveMapPage } from './pages/buyer/transport/TransportLiveMapPage';
 
 /**
- * "/" — show landing page to guests; redirect logged-in users to their dashboard.
+ * "/" - show landing page to guests; redirect logged-in users to their dashboard.
  * No auth required to view the landing page.
  */
 function HomeRoute() {
@@ -79,12 +79,12 @@ export default function App() {
   return (
     <AuthProvider>
       <Routes>
-        {/* ── Public ── */}
+        {/*  Public  */}
         <Route path="/" element={<HomeRoute />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
-        {/* ── Farmer ── */}
+        {/*  Farmer  */}
         <Route
           path="/farmer"
           element={
@@ -119,7 +119,7 @@ export default function App() {
           <Route path="*" element={<PlaceholderPage title="Farmer section" phase={3} />} />
         </Route>
 
-        {/* ── Manager ── */}
+        {/*  Manager  */}
         <Route
           path="/manager"
           element={
@@ -142,7 +142,7 @@ export default function App() {
           <Route path="*" element={<PlaceholderPage title="Manager section" phase={6} />} />
         </Route>
 
-        {/* ── Buyer ── */}
+        {/*  Buyer  */}
         <Route
           path="/buyer"
           element={
@@ -173,7 +173,7 @@ export default function App() {
           <Route path="*" element={<PlaceholderPage title="Buyer section" phase={4} />} />
         </Route>
 
-        {/* ── Plucker ── */}
+        {/*  Plucker  */}
         <Route
           path="/plucker"
           element={
@@ -194,7 +194,7 @@ export default function App() {
           <Route path="*" element={<PlaceholderPage title="Plucker section" phase={5} />} />
         </Route>
 
-        {/* ── Admin ── */}
+        {/*  Admin  */}
         <Route
           path="/admin"
           element={
@@ -213,7 +213,7 @@ export default function App() {
           <Route path="*" element={<PlaceholderPage title="Admin section" phase={5} />} />
         </Route>
 
-        {/* ── Fallback ── */}
+        {/*  Fallback  */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AuthProvider>

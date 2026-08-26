@@ -46,8 +46,8 @@ export function WeatherWidget({ lat, lon, compact = false }: { lat: number; lon:
           <p className="text-xs text-gray-500">{weather.description}</p>
         </div>
         <div className="ml-auto text-right text-xs text-gray-500">
-          <p>💧 {weather.precipitationProbability}%</p>
-          <p>💨 {weather.windSpeed} km/h</p>
+          <p> {weather.precipitationProbability}%</p>
+          <p> {weather.windSpeed} km/h</p>
         </div>
       </div>
     );

@@ -70,7 +70,7 @@ export function BuyerNearbyMapPage() {
     distance: item.distanceKm,
     latitude: item.latitude ?? null,
     longitude: item.longitude ?? null,
-    icon: '🌱',
+    icon: '',
     color: item.id === selected?.id ? '#16a34a' : '#22c55e',
     verified: item.verified,
     selected: item.id === selected?.id,
@@ -80,16 +80,16 @@ export function BuyerNearbyMapPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">🗺️ Tea Near Me</h1>
+        <h1 className="text-2xl font-bold tracking-tight"> Tea Near Me</h1>
         <p className="mt-1 text-sm text-gray-500">
           Discover fresh tea from nearby farmers on the map
         </p>
       </div>
 
       {/* Controls */}
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl bg-white p-4 shadow-sm">
         <Button onClick={useMyLocation} variant="secondary" size="sm">
-          {locating ? '⏳ Locating...' : coords ? '📍 Location set' : '📍 Use my location'}
+          {locating ? ' Locating...' : coords ? ' Location set' : ' Use my location'}
         </Button>
         {coords && (
           <span className="text-xs text-gray-400">
@@ -135,7 +135,7 @@ export function BuyerNearbyMapPage() {
                 {/* Farmer info */}
                 <div className="text-center">
                   <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-tea-100 text-2xl">
-                    🌱
+                    
                   </div>
                   <h3 className="mt-3 text-lg font-bold text-gray-900">
                     {selected.farmerName ?? 'Farmer'}
@@ -144,7 +144,7 @@ export function BuyerNearbyMapPage() {
                     <p className="text-sm text-gray-500">{selected.farmName}</p>
                   )}
                   {selected.location && (
-                    <p className="mt-1 text-xs text-gray-400">📍 {selected.location}</p>
+                    <p className="mt-1 text-xs text-gray-400"> {selected.location}</p>
                   )}
                 </div>
 
@@ -156,7 +156,7 @@ export function BuyerNearbyMapPage() {
                   </div>
                   <div className="rounded-xl bg-blue-50 p-3 text-center">
                     <p className="text-xl font-bold text-blue-700">
-                      {selected.distanceKm != null ? `${selected.distanceKm}` : '—'}
+                      {selected.distanceKm != null ? `${selected.distanceKm}` : '-'}
                     </p>
                     <p className="text-xs text-blue-600">KM Away</p>
                   </div>
@@ -167,9 +167,9 @@ export function BuyerNearbyMapPage() {
                   <Badge variant={selected.status === 'AVAILABLE' ? 'green' : 'amber'}>
                     {selected.status}
                   </Badge>
-                  {selected.verified && <Badge variant="green">✓ Verified</Badge>}
+                  {selected.verified && <Badge variant="green"> Verified</Badge>}
                   <Badge variant="gray">
-                    📅 {new Date(selected.availableDate).toLocaleDateString()}
+                     {new Date(selected.availableDate).toLocaleDateString()}
                   </Badge>
                 </div>
 
@@ -181,10 +181,10 @@ export function BuyerNearbyMapPage() {
                     disabled={requestingId === selected.id || requestSuccess === selected.id}
                   >
                     {requestSuccess === selected.id
-                      ? '✅ Request Sent!'
+                      ? ' Request Sent!'
                       : requestingId === selected.id
-                        ? '⏳ Sending...'
-                        : '📥 Request Collection'}
+                        ? ' Sending...'
+                        : ' Request Collection'}
                   </Button>
                   {selected.latitude && selected.longitude && (
                     <a
@@ -193,7 +193,7 @@ export function BuyerNearbyMapPage() {
                       rel="noopener noreferrer"
                       className="block w-full rounded-lg border border-gray-300 bg-white py-2.5 text-center text-sm font-semibold text-gray-700 hover:bg-gray-50"
                     >
-                      🗺️ Get Directions
+                       Get Directions
                     </a>
                   )}
                 </div>
@@ -202,7 +202,7 @@ export function BuyerNearbyMapPage() {
           ) : (
             <Card>
               <EmptyState
-                icon="🌱"
+                icon=""
                 title="Select a farmer"
                 description="Click a marker on the map to see farmer details"
               />
@@ -232,7 +232,7 @@ export function BuyerNearbyMapPage() {
                         {Number(item.estimatedKg)} KG · {item.distanceKm != null ? `${item.distanceKm} km` : ''}
                       </p>
                     </div>
-                    {item.verified && <span className="text-xs text-green-600">✓</span>}
+                    {item.verified && <span className="text-xs text-green-600"></span>}
                   </button>
                 </li>
               ))}

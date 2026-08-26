@@ -118,7 +118,7 @@ export function FarmAttendancePage() {
     <div className="max-w-4xl space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">📋 Daily Attendance</h1>
+          <h1 className="text-2xl font-bold"> Daily Attendance</h1>
           <p className="mt-1 text-sm text-gray-500">Track worker check-ins and attendance</p>
         </div>
         <div className="flex items-center gap-3">
@@ -135,7 +135,7 @@ export function FarmAttendancePage() {
       <div className={`flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 ${
         gpsEnabled && gpsPos ? 'border-green-200 bg-green-50' : gpsEnabled ? 'border-amber-200 bg-amber-50' : 'border-gray-200 bg-gray-50'
       }`}>
-        <span className="text-lg">📍</span>
+        <span className="text-lg"></span>
         <div className="min-w-0 flex-1">
           {gpsEnabled && gpsPos && (
             <>
@@ -150,10 +150,10 @@ export function FarmAttendancePage() {
           )}
           {gpsEnabled && gpsError && <p className="text-sm text-amber-700">{gpsError}</p>}
           {!gpsEnabled && (
-            <p className="text-sm text-gray-500">GPS verification off — check-ins won't be location-checked.</p>
+            <p className="text-sm text-gray-500">GPS verification off - check-ins won't be location-checked.</p>
           )}
         </div>
-        {fenceError && <p className="w-full text-xs font-semibold text-red-600">⚠️ {fenceError}</p>}
+        {fenceError && <p className="w-full text-xs font-semibold text-red-600"> {fenceError}</p>}
         <button
           onClick={() => {
             setGpsEnabled(!gpsEnabled);
@@ -203,10 +203,10 @@ export function FarmAttendancePage() {
       {/* Quick actions */}
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => bulkCheckIn('PRESENT')} variant="secondary" size="sm">
-          ✅ Mark all present
+           Mark all present
         </Button>
         <Button onClick={() => bulkCheckIn('ABSENT')} variant="secondary" size="sm">
-          ❌ Mark all absent
+           Mark all absent
         </Button>
       </div>
 
@@ -216,7 +216,7 @@ export function FarmAttendancePage() {
           {[1, 2, 3].map((i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-gray-100" />)}
         </div>
       ) : workers.length === 0 ? (
-        <EmptyState icon="👷" title="No workers" description="Add workers first to track attendance." />
+        <EmptyState icon="" title="No workers" description="Add workers first to track attendance." />
       ) : (
         <Card>
           <CardHeader title="Workers" subtitle={`${workers.filter((w) => w.status === 'ACTIVE').length} active`} />
@@ -246,7 +246,7 @@ export function FarmAttendancePage() {
                         )}
                         {att.distanceM != null && (
                           <span className="text-[10px] font-medium text-green-600" title="GPS-verified check-in">
-                            📍 {att.distanceM}m
+                             {att.distanceM}m
                           </span>
                         )}
                         {att.checkInTime && !att.checkOutTime && (
@@ -266,21 +266,21 @@ export function FarmAttendancePage() {
                           disabled={checkingIn === w.id}
                           className="rounded bg-green-100 px-2 py-1 text-[10px] font-semibold text-green-700 hover:bg-green-200"
                         >
-                          ✅ Present
+                           Present
                         </button>
                         <button
                           onClick={() => checkIn(w.id, 'HALF_DAY')}
                           disabled={checkingIn === w.id}
                           className="rounded bg-amber-100 px-2 py-1 text-[10px] font-semibold text-amber-700 hover:bg-amber-200"
                         >
-                          ⏰ Half
+                           Half
                         </button>
                         <button
                           onClick={() => checkIn(w.id, 'ABSENT')}
                           disabled={checkingIn === w.id}
                           className="rounded bg-red-100 px-2 py-1 text-[10px] font-semibold text-red-700 hover:bg-red-200"
                         >
-                          ❌ Absent
+                           Absent
                         </button>
                       </div>
                     )}

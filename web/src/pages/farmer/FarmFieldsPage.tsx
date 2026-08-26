@@ -119,7 +119,7 @@ export function FarmFieldsPage() {
     <div className="max-w-5xl space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">🗺️ Farm Fields</h1>
+          <h1 className="text-2xl font-bold"> Farm Fields</h1>
           <p className="mt-1 text-sm text-gray-500">Manage individual fields within your farm</p>
         </div>
         {selectedFarm && (
@@ -158,7 +158,7 @@ export function FarmFieldsPage() {
                 <p className="text-xs text-blue-600">Total Acres</p>
               </div>
               <div className="rounded-xl bg-amber-50 p-4 text-center">
-                <p className="text-2xl font-bold text-amber-700">{selectedFarm.sizeAcres ?? '—'}</p>
+                <p className="text-2xl font-bold text-amber-700">{selectedFarm.sizeAcres ?? '-'}</p>
                 <p className="text-xs text-amber-600">Farm Size</p>
               </div>
             </div>
@@ -168,7 +168,7 @@ export function FarmFieldsPage() {
 
           {showForm && (
             <Card>
-              <CardHeader title={editingField ? '✏️ Edit Field' : '➕ New Field'} />
+              <CardHeader title={editingField ? ' Edit Field' : ' New Field'} />
               <form onSubmit={handleSubmit} className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <input
                   required
@@ -193,14 +193,14 @@ export function FarmFieldsPage() {
                 />
                 <div className="sm:col-span-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-gray-700">📍 Field Location</span>
+                    <span className="text-sm font-medium text-gray-700"> Field Location</span>
                     <button
                       type="button"
                       onClick={useMyLocation}
                       disabled={locating}
                       className="rounded-lg border border-tea-300 bg-tea-50 px-3 py-1 text-xs font-semibold text-tea-700 hover:bg-tea-100 disabled:opacity-50"
                     >
-                      {locating ? 'Locating...' : '📍 Use my location'}
+                      {locating ? 'Locating...' : ' Use my location'}
                     </button>
                   </div>
                   <p className="mt-1 text-xs text-amber-600">Enter the GPS coordinates for this specific field.</p>
@@ -251,10 +251,10 @@ export function FarmFieldsPage() {
           )}
 
           <Card>
-            <CardHeader title="📋 Fields" subtitle={`${fields.length} field${fields.length !== 1 ? 's' : ''}`} />
+            <CardHeader title=" Fields" subtitle={`${fields.length} field${fields.length !== 1 ? 's' : ''}`} />
             {fields.length === 0 ? (
               <EmptyState
-                icon="🗺️"
+                icon=""
                 title="No fields yet"
                 description="Add individual fields to track production by area."
               />
@@ -266,18 +266,18 @@ export function FarmFieldsPage() {
                       <div>
                         <p className="font-semibold text-gray-900">{field.name}</p>
                         <div className="mt-1 flex flex-wrap gap-2 text-xs text-gray-500">
-                          {field.areaAcres && <span>📐 {field.areaAcres} acres</span>}
-                          {field.teaVariety && <span>🍵 {field.teaVariety}</span>}
+                          {field.areaAcres && <span> {field.areaAcres} acres</span>}
+                          {field.teaVariety && <span> {field.teaVariety}</span>}
                           {field.latitude && field.longitude && (
-                            <span className="text-green-600">📍 On map</span>
+                            <span className="text-green-600"> On map</span>
                           )}
                         </div>
                         <div className="mt-2 flex gap-3 text-xs text-gray-400">
                           {field._count && (
                             <>
-                              <span>📊 {field._count.productions} records</span>
-                              <span>🧪 {field._count.activities} activities</span>
-                              <span>👷 {field._count.attendance} check-ins</span>
+                              <span> {field._count.productions} records</span>
+                              <span> {field._count.activities} activities</span>
+                              <span> {field._count.attendance} check-ins</span>
                             </>
                           )}
                         </div>
@@ -287,13 +287,13 @@ export function FarmFieldsPage() {
                           onClick={() => startEdit(field)}
                           className="rounded p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
                         >
-                          ✏️
+                          
                         </button>
                         <button
                           onClick={() => handleDelete(field.id)}
                           className="rounded p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
                         >
-                          🗑️
+                          
                         </button>
                       </div>
                     </div>

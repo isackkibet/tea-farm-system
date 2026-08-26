@@ -44,14 +44,14 @@ export function AdminVerificationsPage() {
         <p className="mt-8 text-center text-sm text-gray-400">Loading...</p>
       ) : farmers.length === 0 ? (
         <div className="mt-8 rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center">
-          <p className="text-sm text-gray-500">No pending verifications. All caught up. ✓</p>
+          <p className="text-sm text-gray-500">No pending verifications. All caught up. </p>
         </div>
       ) : (
         <ul className="mt-6 space-y-3">
           {farmers.map((f) => (
             <li
               key={f.id}
-              className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+              className="flex items-center justify-between rounded-xl bg-white p-5 shadow-sm"
             >
               <div>
                 <p className="font-semibold">{f.name}</p>

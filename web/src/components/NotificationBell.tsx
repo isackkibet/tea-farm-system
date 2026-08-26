@@ -14,20 +14,20 @@ interface Notification {
 }
 
 const NOTIF_ICONS: Record<string, string> = {
-  COLLECTION_REQUEST: '📥',
-  REQUEST_ACCEPTED: '✅',
-  REQUEST_REJECTED: '❌',
-  BUYER_ON_THE_WAY: '🚚',
-  TEA_COLLECTED: '📦',
-  PAYMENT_SUCCESSFUL: '💰',
-  PAYMENT_FAILED: '⚠️',
-  NEW_JOB: '👷',
-  JOB_APPLICATION: '📝',
-  APPLICATION_ACCEPTED: '🎉',
-  APPLICATION_REJECTED: '❌',
-  JOB_COMPLETED: '✅',
-  RATING_RECEIVED: '⭐',
-  SYSTEM: '🔔',
+  COLLECTION_REQUEST: '',
+  REQUEST_ACCEPTED: '',
+  REQUEST_REJECTED: '',
+  BUYER_ON_THE_WAY: '',
+  TEA_COLLECTED: '',
+  PAYMENT_SUCCESSFUL: '',
+  PAYMENT_FAILED: '',
+  NEW_JOB: '',
+  JOB_APPLICATION: '',
+  APPLICATION_ACCEPTED: '',
+  APPLICATION_REJECTED: '',
+  JOB_COMPLETED: '',
+  RATING_RECEIVED: '',
+  SYSTEM: '',
 };
 
 export function NotificationBell() {
@@ -136,7 +136,7 @@ export function NotificationBell() {
           <div className="max-h-80 overflow-y-auto">
             {notifications.length === 0 ? (
               <div className="p-8 text-center">
-                <span className="text-3xl">🔔</span>
+                <span className="text-3xl"></span>
                 <p className="mt-2 text-sm text-gray-500">No notifications yet</p>
               </div>
             ) : (
@@ -153,7 +153,7 @@ export function NotificationBell() {
                   }`}
                 >
                   <span className="mt-0.5 text-lg">
-                    {NOTIF_ICONS[n.type ?? 'SYSTEM'] ?? '🔔'}
+                    {NOTIF_ICONS[n.type ?? 'SYSTEM'] ?? ''}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
@@ -181,7 +181,7 @@ export function NotificationBell() {
                 }}
                 className="text-xs font-semibold text-tea-600 hover:text-tea-700"
               >
-                View all notifications →
+                View all notifications 
               </button>
             </div>
           )}
@@ -193,7 +193,7 @@ export function NotificationBell() {
               }}
               className="text-xs font-medium text-gray-500 hover:text-gray-700"
             >
-              ⚙️ Notification settings
+               Notification settings
             </button>
           </div>
         </div>
@@ -203,13 +203,13 @@ export function NotificationBell() {
       {toast && !open && (
         <div className="fixed right-6 top-6 z-[100] w-80 max-w-[calc(100vw-3rem)] animate-[fadeIn_0.2s_ease-out] rounded-xl border border-tea-200 bg-white p-4 shadow-2xl">
           <div className="flex items-start gap-3">
-            <span className="text-xl">{NOTIF_ICONS[toast.type ?? 'SYSTEM'] ?? '🔔'}</span>
+            <span className="text-xl">{NOTIF_ICONS[toast.type ?? 'SYSTEM'] ?? ''}</span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold text-gray-900">{toast.title}</p>
               <p className="mt-0.5 line-clamp-2 text-xs text-gray-500">{toast.body}</p>
             </div>
             <button onClick={() => setToast(null)} className="shrink-0 text-xs text-gray-400 hover:text-gray-600">
-              ✕
+              
             </button>
           </div>
         </div>

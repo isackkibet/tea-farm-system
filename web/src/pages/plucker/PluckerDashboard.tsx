@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { StatCard } from '../../components/StatCard';
 import { Card, CardHeader } from '../../components/ui/Card';
-import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { useAuth } from '../../context/auth-context';
@@ -16,19 +15,19 @@ function greeting(): string {
   return 'Good evening';
 }
 
-const APP_STATUS: Record<string, { label: string; variant: 'green' | 'amber' | 'red' | 'gray' | 'blue' }> = {
-  PENDING: { label: 'Pending', variant: 'amber' },
-  ACCEPTED: { label: 'Accepted', variant: 'green' },
-  REJECTED: { label: 'Rejected', variant: 'red' },
-  COMPLETED: { label: 'Completed', variant: 'blue' },
-  CANCELLED: { label: 'Cancelled', variant: 'gray' },
+const APP_STATUS: Record<string, { label: string; color: string }> = {
+  PENDING: { label: 'Pending', color: 'text-amber-600' },
+  ACCEPTED: { label: 'Accepted', color: 'text-green-600' },
+  REJECTED: { label: 'Rejected', color: 'text-red-600' },
+  COMPLETED: { label: 'Completed', color: 'text-blue-600' },
+  CANCELLED: { label: 'Cancelled', color: 'text-gray-500' },
 };
 
-const JOB_STATUS: Record<string, { label: string; variant: 'green' | 'amber' | 'red' | 'gray' | 'blue' }> = {
-  OPEN: { label: 'Open', variant: 'green' },
-  IN_PROGRESS: { label: 'In Progress', variant: 'amber' },
-  COMPLETED: { label: 'Completed', variant: 'blue' },
-  CANCELLED: { label: 'Cancelled', variant: 'gray' },
+const JOB_STATUS: Record<string, { label: string; color: string }> = {
+  OPEN: { label: 'Open', color: 'text-green-600' },
+  IN_PROGRESS: { label: 'In Progress', color: 'text-amber-600' },
+  COMPLETED: { label: 'Completed', color: 'text-blue-600' },
+  CANCELLED: { label: 'Cancelled', color: 'text-gray-500' },
 };
 
 export function PluckerDashboard() {
@@ -65,20 +64,18 @@ export function PluckerDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            {greeting()}, {firstName} 👋
+            {greeting()}, {firstName}
           </h1>
           <p className="mt-1 text-sm text-gray-500">Find work near you and track your progress.</p>
         </div>
         <Button href="/plucker/find-jobs" size="md">
-          🔍 Find Jobs
+          Find Jobs
         </Button>
       </div>
 
-      {/* Profile incomplete banner */}
       {!loading && profile && !profile.verified && (
         <div className="flex flex-col gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -88,85 +85,77 @@ export function PluckerDashboard() {
             </p>
           </div>
           <Button href="/plucker/profile" variant="secondary" size="sm" className="shrink-0">
-            Complete profile →
+            Complete profile
           </Button>
         </div>
       )}
 
-      {/* ── MY WORK Stats ── */}
-      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="rounded-xl bg-white p-4 shadow-sm">
         <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400">My Work</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           <StatCard
-            label="Jobs Completed"
+            label="Jobs Done"
             value={String(completedJobs)}
-            sub="Finished successfully"
-            icon={<span>✅</span>}
+            sub="Completed successfully"
           />
           <StatCard
             label="KG Plucked"
             value={`${totalKgPlucked.toLocaleString()} KG`}
             sub="Total tea plucked"
             accent="blue"
-            icon={<span>🍃</span>}
           />
           <StatCard
             label="Earnings"
             value={`KSh ${totalEarnings.toLocaleString()}`}
             sub="Total earned"
             accent="green"
-            icon={<span>💰</span>}
           />
           <StatCard
             label="Rating"
-            value={profile ? `${Number(profile.rating).toFixed(1)} ⭐` : '—'}
-            sub={profile?.verified ? '✓ Verified' : 'Not verified'}
+            value={profile ? `${Number(profile.rating).toFixed(1)}` : '--'}
+            sub={profile?.verified ? 'Verified' : 'Not verified'}
             accent="amber"
-            icon={<span>⭐</span>}
           />
           <StatCard
             label="Open Jobs"
             value={String(openJobs)}
             sub="Available nearby"
             accent="blue"
-            icon={<span>🌱</span>}
           />
         </div>
       </div>
 
-      {/* ── Two-column: Jobs + Applications ── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Open jobs nearby */}
         <Card>
           <CardHeader
-            title="🌱 Jobs Near You"
+            title="Jobs Near You"
             subtitle={openJobs > 0 ? `${openJobs} open positions` : undefined}
             action={
               <Link to="/plucker/find-jobs" className="text-xs font-medium text-tea-600 hover:text-tea-700">
-                Browse all →
+                Browse all
               </Link>
             }
           />
           <ul className="mt-4 divide-y divide-gray-100">
             {recentJobs.map((j) => {
-              const s = JOB_STATUS[j.status] ?? { label: j.status, variant: 'gray' as const };
+              const s = JOB_STATUS[j.status] ?? { label: j.status, color: 'text-gray-500' };
               return (
                 <li key={j.id} className="py-3">
                   <Link to={`/plucker/jobs/${j.id}`} className="group flex items-start justify-between gap-2">
                     <div>
                       <p className="text-sm font-semibold group-hover:text-tea-600">{j.title}</p>
                       <p className="mt-0.5 text-xs text-gray-400">
-                        {j.farmName} · KSh {Number(j.payPerKg).toLocaleString()}/kg
+                        {j.farmName} -- KSh {Number(j.payPerKg).toLocaleString()}/kg
                       </p>
                       <p className="mt-0.5 text-xs text-gray-400">
-                        📅 {new Date(j.expectedDate).toLocaleDateString()}
+                        {new Date(j.expectedDate).toLocaleDateString()}
                       </p>
                     </div>
                     <div className="flex flex-col items-end gap-1">
                       {j.distanceKm != null && (
-                        <span className="shrink-0 text-xs text-gray-400">📍 {j.distanceKm} km</span>
+                        <span className="shrink-0 text-xs text-gray-400">{j.distanceKm} km</span>
                       )}
-                      <Badge variant={s.variant}>{s.label}</Badge>
+                      <span className={`text-xs font-medium ${s.color}`}>{s.label}</span>
                     </div>
                   </Link>
                 </li>
@@ -174,37 +163,36 @@ export function PluckerDashboard() {
             })}
           </ul>
           {recentJobs.length === 0 && !loading && (
-            <EmptyState icon="🌱" title="No open jobs" description="New plucking jobs will appear here as farmers post them." />
+            <EmptyState icon="" title="No open jobs" description="New plucking jobs will appear here as farmers post them." />
           )}
         </Card>
 
-        {/* My applications */}
         <Card>
           <CardHeader
-            title="📝 My Applications"
+            title="My Applications"
             action={
-              pendingApps > 0 ? <Badge variant="amber">{pendingApps} pending</Badge> : undefined
+              pendingApps > 0 ? <span className="text-xs font-medium text-amber-600">{pendingApps} pending</span> : undefined
             }
           />
           <ul className="mt-4 divide-y divide-gray-100">
             {applications.slice(0, 5).map((a) => {
-              const s = APP_STATUS[a.status] ?? { label: a.status, variant: 'gray' as const };
+              const s = APP_STATUS[a.status] ?? { label: a.status, color: 'text-gray-500' };
               return (
                 <li key={a.id} className="flex items-center justify-between py-3">
                   <div>
                     <p className="text-sm font-medium">{a.job?.title ?? 'Plucking job'}</p>
                     <p className="mt-0.5 text-xs text-gray-400">
-                      {a.job?.farmName ?? ''}{a.appliedAt ? ` · ${new Date(a.appliedAt).toLocaleDateString()}` : ''}
+                      {a.job?.farmName ?? ''}{a.appliedAt ? ` on ${new Date(a.appliedAt).toLocaleDateString()}` : ''}
                     </p>
                   </div>
-                  <Badge variant={s.variant}>{s.label}</Badge>
+                  <span className={`text-xs font-medium ${s.color}`}>{s.label}</span>
                 </li>
               );
             })}
           </ul>
           {applications.length === 0 && !loading && (
             <EmptyState
-              icon="📝"
+              icon=""
               title="No applications yet"
               description="Apply to jobs and track them here."
               action={<Button href="/plucker/find-jobs" size="sm">Find jobs</Button>}
@@ -213,29 +201,27 @@ export function PluckerDashboard() {
           {applications.length > 0 && (
             <div className="mt-4 border-t border-gray-100 pt-4">
               <Link to="/plucker/applications" className="text-sm font-medium text-tea-600 hover:text-tea-700">
-                View all applications →
+                View all applications
               </Link>
             </div>
           )}
         </Card>
       </div>
 
-      {/* Quick actions */}
       <Card>
         <CardHeader title="Quick Actions" />
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
-            { to: '/plucker/schedule', icon: '📅', label: 'My Schedule' },
-            { to: '/plucker/earnings', icon: '💰', label: 'Earnings' },
-            { to: '/plucker/profile', icon: '👤', label: 'My Profile' },
-            { to: '/plucker/applications', icon: '📝', label: `Applications (${applications.length})` },
+            { to: '/plucker/schedule', label: 'My Schedule' },
+            { to: '/plucker/earnings', label: 'Earnings' },
+            { to: '/plucker/profile', label: 'My Profile' },
+            { to: '/plucker/applications', label: `Applications (${applications.length})` },
           ].map((a) => (
             <Link
               key={a.to}
               to={a.to}
-              className="flex flex-col items-center gap-1.5 rounded-xl border border-gray-100 bg-gray-50 px-3 py-4 text-center text-xs font-medium text-gray-700 transition-colors hover:border-tea-200 hover:bg-tea-50 hover:text-tea-700"
+              className="flex flex-col items-center gap-1.5 rounded-xl bg-gray-50 px-3 py-4 text-center text-xs font-medium text-gray-700 transition-colors hover:bg-tea-50 hover:text-tea-700"
             >
-              <span className="text-xl">{a.icon}</span>
               {a.label}
             </Link>
           ))}

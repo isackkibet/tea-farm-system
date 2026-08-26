@@ -359,7 +359,7 @@ export interface NotificationPreferences {
   quietEndHour: number | null;
 }
 
-// ── Phase 6J: Transport & Lorry Tracking ──────────────────────────────────
+//  Phase 6J: Transport & Lorry Tracking 
 
 export type VehicleStatus = 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE';
 export type PickupStatusType =

@@ -96,15 +96,15 @@ export function BuyerCollectionsPage() {
       </p>
 
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl bg-white p-4 shadow-sm">
           <p className="text-sm text-gray-500">Total Tea</p>
           <p className="text-2xl font-bold">{totals.weightKg} KG</p>
         </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl bg-white p-4 shadow-sm">
           <p className="text-sm text-gray-500">Total Spent</p>
           <p className="text-2xl font-bold">KSh {totals.grossAmount.toLocaleString()}</p>
         </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl bg-white p-4 shadow-sm">
           <p className="text-sm text-gray-500">Pending Payouts</p>
           <p className="text-2xl font-bold text-amber-600">
             {collections.filter((c) => c.paymentStatus === 'PENDING' && c.collectionStatus !== 'CANCELLED').length}
@@ -114,7 +114,7 @@ export function BuyerCollectionsPage() {
 
       <form
         onSubmit={handleCreate}
-        className="mt-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+        className="mt-6 rounded-xl bg-white p-5 shadow-sm"
       >
         <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">Record a collection</h2>
         {error && <div className="mt-2 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}

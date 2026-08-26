@@ -65,7 +65,7 @@ export function BuyerDashboard() {
     distance: item.distanceKm,
     latitude: item.latitude ?? null,
     longitude: item.longitude ?? null,
-    icon: '🌱',
+    icon: '',
     color: item.id === selected?.id ? '#16a34a' : '#22c55e',
     verified: item.verified,
     selected: item.id === selected?.id,
@@ -73,68 +73,59 @@ export function BuyerDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            {greeting()}, {firstName} 👋
+            {greeting()}, {firstName}
           </h1>
-          <p className="mt-1 text-sm text-gray-500">Here's your buying overview for today.</p>
+          <p className="mt-1 text-sm text-gray-500">Your buying overview for today.</p>
         </div>
         <Button href="/buyer/nearby-map" size="md">
-          🗺️ Tea Near Me
+          Tea Near Me
         </Button>
       </div>
 
-      {/* ── TODAY Stats ── */}
-      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="rounded-xl bg-white p-4 shadow-sm">
         <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400">Today</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           <StatCard
-            label="Tea Collected"
-            value={summary ? `${summary.kg.toLocaleString()} KG` : '—'}
+            label="Collected"
+            value={summary ? `${summary.kg.toLocaleString()} KG` : '--'}
             sub="Purchased today"
-            icon={<span>🌱</span>}
           />
           <StatCard
             label="Farmers"
-            value={summary ? String(summary.farmers) : '—'}
-            sub="Bought from today"
+            value={summary ? String(summary.farmers) : '--'}
+            sub="Bought from"
             accent="amber"
-            icon={<span>👨‍🌾</span>}
           />
           <StatCard
             label="Spent"
-            value={summary ? `KSh ${summary.amountKes.toLocaleString()}` : '—'}
-            sub="Money spent today"
+            value={summary ? `KSh ${summary.amountKes.toLocaleString()}` : '--'}
+            sub="Total spent"
             accent="blue"
-            icon={<span>💰</span>}
           />
           <StatCard
             label="Collections"
-            value={summary ? String(summary.collections) : '—'}
+            value={summary ? String(summary.collections) : '--'}
             sub="Deliveries today"
             accent="green"
-            icon={<span>🚚</span>}
           />
           <StatCard
             label="Avg Distance"
-            value={avgDistance ? `${avgDistance} KM` : '—'}
-            sub="Average farmer distance"
+            value={avgDistance ? `${avgDistance} KM` : '--'}
+            sub="From your location"
             accent="blue"
-            icon={<span>📍</span>}
           />
         </div>
       </div>
 
-      {/* ── Map + Tea Available ── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Map */}
         <div className="lg:col-span-2">
           <Card>
-            <CardHeader title="🗺️ Nearby Tea" subtitle="Map view of available farmers" action={
+            <CardHeader title="Nearby Tea" subtitle="Farms with tea available" action={
               <Link to="/buyer/nearby-map" className="text-xs font-medium text-tea-600 hover:text-tea-700">
-                Full map →
+                Full map
               </Link>
             } />
             <div className="mt-4">
@@ -151,15 +142,14 @@ export function BuyerDashboard() {
           </Card>
         </div>
 
-        {/* Tea list sidebar */}
         <div className="space-y-4">
           <Card>
             <CardHeader
-              title="🌱 Available Now"
-              subtitle={items.length > 0 ? `${items.length} farmers` : undefined}
+              title="Available Now"
+              subtitle={items.length > 0 ? `${items.length} farms nearby` : undefined}
               action={
                 <Link to="/buyer/find-tea" className="text-xs font-medium text-tea-600 hover:text-tea-700">
-                  See all →
+                  See all
                 </Link>
               }
             />
@@ -175,14 +165,14 @@ export function BuyerDashboard() {
                     <div>
                       <div className="flex items-center gap-1.5">
                         <p className="text-sm font-semibold">{t.farmerName ?? 'Farmer'}</p>
-                        {t.verified && <span className="text-[10px] text-green-600">✓</span>}
+                        {t.verified && <span className="text-[10px] text-green-600"></span>}
                       </div>
                       {t.farmName && <p className="text-xs text-gray-400">{t.farmName}</p>}
                     </div>
                     <div className="text-right">
                       <span className="text-sm font-bold">{Number(t.estimatedKg)} KG</span>
                       {t.distanceKm != null && (
-                        <p className="text-[10px] text-gray-400">📍 {t.distanceKm} km</p>
+                        <p className="text-[10px] text-gray-400">{t.distanceKm} km</p>
                       )}
                     </div>
                   </button>
@@ -190,28 +180,26 @@ export function BuyerDashboard() {
               ))}
             </ul>
             {items.length === 0 && !loading && (
-              <EmptyState icon="🌿" title="No tea available" description="Check back soon." />
+              <EmptyState icon="" title="No tea available right now" description="Check back soon." />
             )}
           </Card>
 
-          {/* Quick actions */}
           <Card>
             <CardHeader title="Quick Actions" />
             <div className="mt-3 grid grid-cols-2 gap-2">
               {[
-                { to: '/buyer/nearby-map', icon: '🗺️', label: 'Nearby Map' },
-                { to: '/buyer/requests', icon: '📥', label: 'Requests' },
-                { to: '/buyer/stk', icon: '📲', label: 'STK Push' },
-                { to: '/buyer/reports', icon: '📊', label: 'Reports' },
-                { to: '/buyer/expenses', icon: '🧾', label: 'Expenses' },
-                { to: '/buyer/payments', icon: '💰', label: 'Payments' },
+                { to: '/buyer/nearby-map', label: 'Nearby Map' },
+                { to: '/buyer/requests', label: 'Requests' },
+                { to: '/buyer/stk', label: 'STK Push' },
+                { to: '/buyer/reports', label: 'Reports' },
+                { to: '/buyer/expenses', label: 'Expenses' },
+                { to: '/buyer/payments', label: 'Payments' },
               ].map((a) => (
                 <Link
                   key={a.to}
                   to={a.to}
-                  className="flex flex-col items-center gap-1.5 rounded-xl border border-gray-100 bg-gray-50 px-3 py-4 text-center text-xs font-medium text-gray-700 transition-colors hover:border-tea-200 hover:bg-tea-50 hover:text-tea-700"
+                  className="flex flex-col items-center gap-1.5 rounded-xl bg-gray-50 px-3 py-4 text-center text-xs font-medium text-gray-700 transition-colors hover:bg-tea-50 hover:text-tea-700"
                 >
-                  <span className="text-xl">{a.icon}</span>
                   {a.label}
                 </Link>
               ))}
@@ -220,19 +208,20 @@ export function BuyerDashboard() {
         </div>
       </div>
 
-      {/* Pending payments bar */}
       {pending > 0 && (
         <Card>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 text-xl">⏳</span>
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 text-sm font-bold text-red-600">
+                {pending}
+              </div>
               <div>
                 <p className="text-sm font-bold text-gray-900">{pending} pending payment{pending === 1 ? '' : 's'}</p>
                 <p className="text-xs text-gray-500">Farmers are waiting for payment</p>
               </div>
             </div>
             <Button href="/buyer/payments" variant="secondary" size="sm">
-              View payments →
+              View payments
             </Button>
           </div>
         </Card>

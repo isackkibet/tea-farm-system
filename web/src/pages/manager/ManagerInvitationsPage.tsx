@@ -61,12 +61,12 @@ export function ManagerInvitationsPage() {
       {/* Pending invitations */}
       <Card>
         <CardHeader
-          title="✉️ Pending Invitations"
+          title=" Pending Invitations"
           subtitle={pending.length > 0 ? `${pending.length} invitation(s)` : undefined}
         />
         {pending.length === 0 && !loading && (
           <EmptyState
-            icon="✉️"
+            icon=""
             title="No pending invitations"
             description="When a farm owner invites you, it will appear here."
           />
@@ -78,7 +78,7 @@ export function ManagerInvitationsPage() {
                 <div>
                   <p className="text-sm font-semibold">{inv.farm?.name ?? 'Farm'}</p>
                   {inv.farm?.location && (
-                    <p className="mt-0.5 text-xs text-gray-400">📍 {inv.farm.location}</p>
+                    <p className="mt-0.5 text-xs text-gray-400"> {inv.farm.location}</p>
                   )}
                   <p className="mt-0.5 text-xs text-gray-400">
                     Invited by {inv.sender?.name ?? 'Unknown'} · {new Date(inv.createdAt).toLocaleDateString()}
@@ -113,7 +113,7 @@ export function ManagerInvitationsPage() {
       {/* Responded invitations */}
       {responded.length > 0 && (
         <Card>
-          <CardHeader title="📋 Past Invitations" />
+          <CardHeader title=" Past Invitations" />
           <ul className="mt-4 divide-y divide-gray-100">
             {responded.map((inv) => (
               <li key={inv.id} className="flex items-center justify-between py-3">

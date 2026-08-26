@@ -63,13 +63,13 @@ export function FarmOperationsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            {greeting()}, {firstName} 👋
+            {greeting()}, {firstName} 
           </h1>
           <p className="mt-1 text-sm text-gray-500">Remote farm operations dashboard</p>
         </div>
         {selectedFarm && (
           <Button href="/farmer/farms" size="md">
-            🌿 Manage Farms
+             Manage Farms
           </Button>
         )}
       </div>
@@ -87,7 +87,7 @@ export function FarmOperationsPage() {
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
-              🌿 {f.name}
+               {f.name}
             </button>
           ))}
         </div>
@@ -95,7 +95,7 @@ export function FarmOperationsPage() {
 
       {!selectedFarm && !loading && (
         <EmptyState
-          icon="🌿"
+          icon=""
           title="No farms yet"
           description="Create a farm first to start managing operations."
           action={<Button href="/farmer/farms" size="sm">Create farm</Button>}
@@ -120,31 +120,31 @@ export function FarmOperationsPage() {
                   to="/farmer/workers"
                   className="rounded-lg bg-tea-600 px-4 py-2 text-sm font-semibold text-white hover:bg-tea-700"
                 >
-                  👷 Workers ({activeWorkers.length})
+                   Workers ({activeWorkers.length})
                 </Link>
                 <Link
                   to="/farmer/fields"
                   className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
                 >
-                  🗺️ Fields ({fields.length})
+                   Fields ({fields.length})
                 </Link>
                 <Link
                   to="/farmer/attendance"
                   className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
                 >
-                  📋 Attendance
+                   Attendance
                 </Link>
                 <Link
                   to="/farmer/production"
                   className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
                 >
-                  📊 Production
+                   Production
                 </Link>
                 <Link
                   to="/farmer/activities"
                   className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
                 >
-                  🧪 Activities
+                   Activities
                 </Link>
               </div>
             </div>
@@ -159,42 +159,42 @@ export function FarmOperationsPage() {
           )}
 
           {/* TODAY Stats */}
-          <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+          <div className="rounded-xl bg-white p-4 shadow-sm">
             <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400">Today</h2>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
               <StatCard
                 label="Tea Collected"
-                value={summary?.totalKg ? `${summary.totalKg.toLocaleString()} KG` : '—'}
+                value={summary?.totalKg ? `${summary.totalKg.toLocaleString()} KG` : '-'}
                 sub="Recorded today"
-                icon={<span>🌱</span>}
+                icon={<span></span>}
               />
               <StatCard
                 label="Workers"
                 value={String(activeWorkers.length)}
                 sub={`${presentToday} present`}
                 accent="amber"
-                icon={<span>👷</span>}
+                icon={<span></span>}
               />
               <StatCard
                 label="Farmer Purchases"
-                value={summary?.totalPay ? `KSh ${summary.totalPay.toLocaleString()}` : '—'}
+                value={summary?.totalPay ? `KSh ${summary.totalPay.toLocaleString()}` : '-'}
                 sub="Worker earnings today"
                 accent="blue"
-                icon={<span>💰</span>}
+                icon={<span></span>}
               />
               <StatCard
                 label="Present"
                 value={String(presentToday)}
                 sub={`of ${activeWorkers.length} workers`}
                 accent="green"
-                icon={<span>✅</span>}
+                icon={<span></span>}
               />
               <StatCard
                 label="Absent"
                 value={String(absentToday)}
                 sub="Workers absent"
                 accent="red"
-                icon={<span>⚠️</span>}
+                icon={<span></span>}
               />
             </div>
           </div>
@@ -204,11 +204,11 @@ export function FarmOperationsPage() {
             {/* Workers */}
             <Card>
               <CardHeader
-                title="👷 Workers"
+                title=" Workers"
                 subtitle={`${activeWorkers.length} active`}
                 action={
                   <Link to="/farmer/workers" className="text-xs font-medium text-tea-600 hover:text-tea-700">
-                    Manage →
+                    Manage 
                   </Link>
                 }
               />
@@ -229,7 +229,7 @@ export function FarmOperationsPage() {
               </ul>
               {workers.length === 0 && (
                 <EmptyState
-                  icon="👷"
+                  icon=""
                   title="No workers"
                   description="Add workers to start tracking."
                   action={<Link to="/farmer/workers" className="text-sm font-semibold text-tea-600">+ Add worker</Link>}
@@ -240,11 +240,11 @@ export function FarmOperationsPage() {
             {/* Today's Attendance */}
             <Card>
               <CardHeader
-                title="📋 Today's Attendance"
+                title=" Today's Attendance"
                 subtitle={`${presentToday} present, ${absentToday} absent`}
                 action={
                   <Link to="/farmer/attendance" className="text-xs font-medium text-tea-600 hover:text-tea-700">
-                    View all →
+                    View all 
                   </Link>
                 }
               />
@@ -269,7 +269,7 @@ export function FarmOperationsPage() {
               </ul>
               {todayAttendance.length === 0 && (
                 <EmptyState
-                  icon="📋"
+                  icon=""
                   title="No attendance recorded"
                   description="Check in workers to start tracking."
                 />
@@ -281,10 +281,10 @@ export function FarmOperationsPage() {
           {summary && summary.workerBreakdown?.length > 0 && (
             <Card>
               <CardHeader
-                title="📊 Worker Production Today"
+                title=" Worker Production Today"
                 action={
                   <Link to="/farmer/production" className="text-xs font-medium text-tea-600 hover:text-tea-700">
-                    View full report →
+                    View full report 
                   </Link>
                 }
               />

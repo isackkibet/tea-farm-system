@@ -13,8 +13,8 @@ import {
 } from 'recharts';
 
 const ACTIVITY_ICONS: Record<string, string> = {
-  FERTILIZER: '🧪', SPRAYING: '💧', WEEDING: '🌿', PRUNING: '✂️',
-  PLANTING: '🌱', HARVESTING: '🍵', SOIL_TREATMENT: '🪴', MAINTENANCE: '🔧', OTHER: '📋',
+  FERTILIZER: '', SPRAYING: '', WEEDING: '', PRUNING: '',
+  PLANTING: '', HARVESTING: '', SOIL_TREATMENT: '', MAINTENANCE: '', OTHER: '',
 };
 
 const PIE_COLORS = ['#059669', '#2563eb', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b', '#14b8a6'];
@@ -95,7 +95,7 @@ export function FarmerAnalyticsPage() {
     <div className="max-w-6xl space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">📊 Farm Analytics</h1>
+          <h1 className="text-2xl font-bold"> Farm Analytics</h1>
           <p className="mt-1 text-sm text-gray-500">Intelligence dashboard for your farm</p>
         </div>
       </div>
@@ -107,7 +107,7 @@ export function FarmerAnalyticsPage() {
               className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
                 selectedFarm?.id === f.id ? 'bg-tea-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}>
-              🌿 {f.name}
+               {f.name}
             </button>
           ))}
         </div>
@@ -149,21 +149,21 @@ export function FarmerAnalyticsPage() {
               label="Tea Harvested"
               value={`${dash.current.totalKg.toLocaleString()} KG`}
               change={dash.change.kg}
-              icon="🌱"
+              icon=""
               color="tea"
             />
             <KPICard
               label="Worker Payments"
               value={`KSh ${dash.current.totalPay.toLocaleString()}`}
               change={dash.change.pay}
-              icon="💰"
+              icon=""
               color="blue"
             />
             <KPICard
               label="Attendance Rate"
               value={`${dash.current.attendanceRate}%`}
               change={dash.change.attendanceRate}
-              icon="📋"
+              icon=""
               color="amber"
               isPercent
             />
@@ -171,7 +171,7 @@ export function FarmerAnalyticsPage() {
               label="Farm Expenses"
               value={`KSh ${dash.current.totalExpenses.toLocaleString()}`}
               change={dash.change.expenses}
-              icon="🧾"
+              icon=""
               color="red"
               invertChange
             />
@@ -194,7 +194,7 @@ export function FarmerAnalyticsPage() {
                 className={`rounded-md px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
                   tab === t ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
                 }`}>
-                {t === 'overview' ? '📈 Overview' : t === 'fields' ? '🗺️ Fields' : t === 'workers' ? '👷 Workers' : t === 'activities' ? '🧪 Activities' : '🧾 Expenses'}
+                {t === 'overview' ? ' Overview' : t === 'fields' ? ' Fields' : t === 'workers' ? ' Workers' : t === 'activities' ? ' Activities' : ' Expenses'}
               </button>
             ))}
           </div>
@@ -208,7 +208,7 @@ export function FarmerAnalyticsPage() {
               {/* Production Chart */}
               {dash.dailyProduction.length > 0 && (
                 <Card>
-                  <CardHeader title="📈 Production Trend" subtitle="Daily KG harvested" />
+                  <CardHeader title=" Production Trend" subtitle="Daily KG harvested" />
                   <div className="mt-4" style={{ height: 300 }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={dash.dailyProduction}>
@@ -226,9 +226,9 @@ export function FarmerAnalyticsPage() {
               {/* Workers + Attendance side by side */}
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <Card>
-                  <CardHeader title="👷 Top Workers" subtitle={`By production (${datePreset})`} />
+                  <CardHeader title=" Top Workers" subtitle={`By production (${datePreset})`} />
                   {dash.topWorkers.length === 0 ? (
-                    <EmptyState icon="👷" title="No production data" description="Record production to see worker rankings." />
+                    <EmptyState icon="" title="No production data" description="Record production to see worker rankings." />
                   ) : (
                     <div className="mt-4 space-y-2">
                       {dash.topWorkers.slice(0, 6).map((w: any, i: number) => (
@@ -251,10 +251,10 @@ export function FarmerAnalyticsPage() {
                 </Card>
 
                 <Card>
-                  <CardHeader title="📋 Attendance Overview" subtitle={`${dash.current.attendanceRate}% average rate`} />
+                  <CardHeader title=" Attendance Overview" subtitle={`${dash.current.attendanceRate}% average rate`} />
                   <div className="mt-4 space-y-3">
                     {dash.workers.length === 0 ? (
-                      <EmptyState icon="📋" title="No attendance data" />
+                      <EmptyState icon="" title="No attendance data" />
                     ) : (
                       dash.workers.slice(0, 8).map((w: any) => (
                         <div key={w.workerId} className="flex items-center gap-3">
@@ -281,9 +281,9 @@ export function FarmerAnalyticsPage() {
           {tab === 'fields' && fieldData && (
             <div className="space-y-6">
               <Card>
-                <CardHeader title="🗺️ Field Performance" subtitle="Production comparison by field" />
+                <CardHeader title=" Field Performance" subtitle="Production comparison by field" />
                 {fieldData.fields.length === 0 ? (
-                  <EmptyState icon="🗺️" title="No fields" description="Add fields to your farm to track per-field production." />
+                  <EmptyState icon="" title="No fields" description="Add fields to your farm to track per-field production." />
                 ) : (
                   <>
                     <div className="mt-4" style={{ height: 300 }}>
@@ -316,7 +316,7 @@ export function FarmerAnalyticsPage() {
                           {fieldData.fields.map((f: any) => (
                             <tr key={f.fieldId ?? 'none'} className="border-b border-gray-50">
                               <td className="py-2.5 font-medium">{f.name}</td>
-                              <td className="py-2.5 text-gray-500">{f.areaAcres ? `${f.areaAcres} ac` : '—'}</td>
+                              <td className="py-2.5 text-gray-500">{f.areaAcres ? `${f.areaAcres} ac` : '-'}</td>
                               <td className="py-2.5 font-semibold">{f.currentKg.toLocaleString()} KG</td>
                               <td className="py-2.5 text-gray-500">{f.previousKg.toLocaleString()} KG</td>
                               <td className="py-2.5">
@@ -347,9 +347,9 @@ export function FarmerAnalyticsPage() {
                 <MiniStat label="Avg KG/Worker" value={String(workerData.summary.avgKgPerWorker)} />
               </div>
               <Card>
-                <CardHeader title="👷 Worker Productivity" subtitle="Ranked by total production" />
+                <CardHeader title=" Worker Productivity" subtitle="Ranked by total production" />
                 {workerData.rankings.length === 0 ? (
-                  <EmptyState icon="👷" title="No worker data" />
+                  <EmptyState icon="" title="No worker data" />
                 ) : (
                   <div className="mt-4 space-y-3">
                     {workerData.rankings.map((w: any, i: number) => (
@@ -381,7 +381,7 @@ export function FarmerAnalyticsPage() {
                                 <p className="text-[10px] text-gray-400">Attendance</p>
                               </div>
                               <div>
-                                <p className="text-lg font-bold text-gray-700">{w.daysWorked}/{w.totalDays || '—'}</p>
+                                <p className="text-lg font-bold text-gray-700">{w.daysWorked}/{w.totalDays || '-'}</p>
                                 <p className="text-[10px] text-gray-400">Days Worked</p>
                               </div>
                             </div>
@@ -398,12 +398,12 @@ export function FarmerAnalyticsPage() {
           {tab === 'activities' && (
             <div className="space-y-6">
               {activityData.length === 0 ? (
-                <EmptyState icon="🧪" title="No activities" description="Record farm activities to see analytics." />
+                <EmptyState icon="" title="No activities" description="Record farm activities to see analytics." />
               ) : (
                 <>
                   <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <Card>
-                      <CardHeader title="🧪 Activities by Type" subtitle={`${dash.current.totalActivities} total`} />
+                      <CardHeader title=" Activities by Type" subtitle={`${dash.current.totalActivities} total`} />
                       <div className="mt-4" style={{ height: 300 }}>
                         <ResponsiveContainer width="100%" height="100%">
                           <PieChart>
@@ -419,12 +419,12 @@ export function FarmerAnalyticsPage() {
                       </div>
                     </Card>
                     <Card>
-                      <CardHeader title="💰 Activity Costs" subtitle="By type" />
+                      <CardHeader title=" Activity Costs" subtitle="By type" />
                       <div className="mt-4 space-y-3">
                         {activityData.map((a) => (
                           <div key={a.type} className="flex items-center justify-between rounded-lg border border-gray-100 px-4 py-3">
                             <div className="flex items-center gap-2">
-                              <span className="text-lg">{ACTIVITY_ICONS[a.type] ?? '📋'}</span>
+                              <span className="text-lg">{ACTIVITY_ICONS[a.type] ?? ''}</span>
                               <div>
                                 <p className="text-sm font-medium capitalize">{a.name}</p>
                                 <p className="text-xs text-gray-400">{a.count} activities</p>
@@ -437,11 +437,11 @@ export function FarmerAnalyticsPage() {
                     </Card>
                   </div>
                   <Card>
-                    <CardHeader title="📋 Recent Activities" />
+                    <CardHeader title=" Recent Activities" />
                     <div className="mt-4 space-y-2">
                       {dash.recentActivities.slice(0, 10).map((a: any) => (
                         <div key={a.id} className="flex items-center gap-3 rounded-lg border border-gray-100 px-4 py-2.5">
-                          <span className="text-lg">{ACTIVITY_ICONS[a.activityType] ?? '📋'}</span>
+                          <span className="text-lg">{ACTIVITY_ICONS[a.activityType] ?? ''}</span>
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-medium capitalize">{a.activityType.replace(/_/g, ' ').toLowerCase()}</p>
                             {a.description && <p className="text-xs text-gray-400 truncate">{a.description}</p>}
@@ -462,9 +462,9 @@ export function FarmerAnalyticsPage() {
           {tab === 'expenses' && (
             <div className="space-y-6">
               <Card>
-                <CardHeader title="🧾 Expense Breakdown" subtitle={`KSh ${dash.current.totalExpenses.toLocaleString()} total`} />
+                <CardHeader title=" Expense Breakdown" subtitle={`KSh ${dash.current.totalExpenses.toLocaleString()} total`} />
                 {dash.expenseBreakdown.length === 0 ? (
-                  <EmptyState icon="🧾" title="No expenses" description="Expenses will appear here as you record them." />
+                  <EmptyState icon="" title="No expenses" description="Expenses will appear here as you record them." />
                 ) : (
                   <>
                     <div className="mt-4" style={{ height: 300 }}>
@@ -498,7 +498,7 @@ export function FarmerAnalyticsPage() {
       )}
 
       {!dash && !loading && (
-        <EmptyState icon="📊" title="No data yet" description="Start recording production, attendance, and activities to see analytics." />
+        <EmptyState icon="" title="No data yet" description="Start recording production, attendance, and activities to see analytics." />
       )}
 
       {selectedFarm && <FarmAiChat farmId={selectedFarm.id} farmName={selectedFarm.name} />}

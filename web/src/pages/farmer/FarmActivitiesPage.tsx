@@ -6,15 +6,15 @@ import { farmService, farmFieldService, farmWorkerService, farmActivityService }
 import type { Farm, FarmField, FarmWorker, FarmActivity, FarmActivityType } from '../../types';
 
 const ACTIVITY_TYPES: { value: FarmActivityType; label: string; icon: string }[] = [
-  { value: 'FERTILIZER', label: 'Fertilizer', icon: '🧪' },
-  { value: 'SPRAYING', label: 'Spraying', icon: '💧' },
-  { value: 'WEEDING', label: 'Weeding', icon: '🌿' },
-  { value: 'PRUNING', label: 'Pruning', icon: '✂️' },
-  { value: 'PLANTING', label: 'Planting', icon: '🌱' },
-  { value: 'HARVESTING', label: 'Harvesting', icon: '🍵' },
-  { value: 'SOIL_TREATMENT', label: 'Soil Treatment', icon: '🪴' },
-  { value: 'MAINTENANCE', label: 'Maintenance', icon: '🔧' },
-  { value: 'OTHER', label: 'Other', icon: '📋' },
+  { value: 'FERTILIZER', label: 'Fertilizer', icon: '' },
+  { value: 'SPRAYING', label: 'Spraying', icon: '' },
+  { value: 'WEEDING', label: 'Weeding', icon: '' },
+  { value: 'PRUNING', label: 'Pruning', icon: '' },
+  { value: 'PLANTING', label: 'Planting', icon: '' },
+  { value: 'HARVESTING', label: 'Harvesting', icon: '' },
+  { value: 'SOIL_TREATMENT', label: 'Soil Treatment', icon: '' },
+  { value: 'MAINTENANCE', label: 'Maintenance', icon: '' },
+  { value: 'OTHER', label: 'Other', icon: '' },
 ];
 
 const ACTIVITY_ICONS: Record<string, string> = Object.fromEntries(
@@ -126,7 +126,7 @@ export function FarmActivitiesPage() {
     <div className="max-w-5xl space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">🧪 Farm Activities</h1>
+          <h1 className="text-2xl font-bold"> Farm Activities</h1>
           <p className="mt-1 text-sm text-gray-500">Record fertilizers, spraying, weeding, and more</p>
         </div>
         {selectedFarm && (
@@ -171,11 +171,11 @@ export function FarmActivitiesPage() {
 
       {summary && Object.keys(summary.byType).length > 0 && (
         <Card>
-          <CardHeader title="📊 Activity Breakdown" />
+          <CardHeader title=" Activity Breakdown" />
           <div className="mt-3 flex flex-wrap gap-2">
             {Object.entries(summary.byType).map(([type, data]) => (
               <div key={type} className={`rounded-lg px-3 py-2 text-sm font-semibold ${ACTIVITY_COLORS[type] ?? 'bg-gray-100 text-gray-700'}`}>
-                {ACTIVITY_ICONS[type] ?? '📋'} {type.replace(/_/g, ' ').toLowerCase()} — {data.count}
+                {ACTIVITY_ICONS[type] ?? ''} {type.replace(/_/g, ' ').toLowerCase()} - {data.count}
                 {data.totalCost > 0 && ` · KSh ${data.totalCost.toLocaleString()}`}
               </div>
             ))}
@@ -185,7 +185,7 @@ export function FarmActivitiesPage() {
 
       {showForm && (
         <Card>
-          <CardHeader title="📝 Record Activity" />
+          <CardHeader title=" Record Activity" />
           <form onSubmit={handleSubmit} className="mt-4 space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
@@ -276,10 +276,10 @@ export function FarmActivitiesPage() {
       )}
 
       <Card>
-        <CardHeader title="📋 Activity History" subtitle={`${activities.length} recorded`} />
+        <CardHeader title=" Activity History" subtitle={`${activities.length} recorded`} />
         {activities.length === 0 ? (
           <EmptyState
-            icon="🧪"
+            icon=""
             title="No activities recorded"
             description="Record your first farm activity above."
           />
@@ -290,19 +290,19 @@ export function FarmActivitiesPage() {
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-3">
                     <span className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-sm ${ACTIVITY_COLORS[a.activityType] ?? 'bg-gray-100 text-gray-700'}`}>
-                      {ACTIVITY_ICONS[a.activityType] ?? '📋'}
+                      {ACTIVITY_ICONS[a.activityType] ?? ''}
                     </span>
                     <div>
                       <p className="font-semibold text-gray-900">{a.activityType.replace(/_/g, ' ').toLowerCase()}</p>
                       {a.description && <p className="mt-0.5 text-sm text-gray-600">{a.description}</p>}
                       <div className="mt-1 flex flex-wrap gap-3 text-xs text-gray-400">
-                        <span>📅 {new Date(a.date).toLocaleDateString()}</span>
-                        {a.field && <span>🗺️ {a.field.name}</span>}
-                        {a.cost && Number(a.cost) > 0 && <span>💰 KSh {Number(a.cost).toLocaleString()}</span>}
+                        <span> {new Date(a.date).toLocaleDateString()}</span>
+                        {a.field && <span> {a.field.name}</span>}
+                        {a.cost && Number(a.cost) > 0 && <span> KSh {Number(a.cost).toLocaleString()}</span>}
                         {a.workers && a.workers.length > 0 && (
-                          <span>👷 {a.workers.map((w) => w.worker.name).join(', ')}</span>
+                          <span> {a.workers.map((w) => w.worker.name).join(', ')}</span>
                         )}
-                        {a.recordedBy && <span>👤 Recorded by {a.recordedBy.name}</span>}
+                        {a.recordedBy && <span> Recorded by {a.recordedBy.name}</span>}
                       </div>
                     </div>
                   </div>
@@ -310,7 +310,7 @@ export function FarmActivitiesPage() {
                     onClick={() => handleDelete(a.id)}
                     className="rounded p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
                   >
-                    🗑️
+                    
                   </button>
                 </div>
               </div>

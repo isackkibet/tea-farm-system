@@ -33,10 +33,10 @@ export function AdminAuditLogsPage() {
   useEffect(load, [page]);
 
   const ACTION_STYLE: Record<string, string> = {
-    FARMER_VERIFICATION_VERIFIED: 'bg-green-100 text-green-700',
-    FARMER_VERIFICATION_REJECTED: 'bg-red-100 text-red-600',
-    USER_SUSPENDED: 'bg-red-100 text-red-600',
-    USER_ACTIVE: 'bg-green-100 text-green-700',
+    FARMER_VERIFICATION_VERIFIED: 'text-green-600',
+    FARMER_VERIFICATION_REJECTED: 'text-red-600',
+    USER_SUSPENDED: 'text-red-600',
+    USER_ACTIVE: 'text-green-600',
   };
 
   return (
@@ -70,7 +70,7 @@ export function AdminAuditLogsPage() {
                       {new Date(log.createdAt).toLocaleString()}
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${ACTION_STYLE[log.action] ?? 'bg-gray-100 text-gray-600'}`}>
+                      <span className={`text-xs font-medium ${ACTION_STYLE[log.action] ?? 'text-gray-500'}`}>
                         {log.action}
                       </span>
                     </td>

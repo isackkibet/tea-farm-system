@@ -86,7 +86,7 @@ export function ManagerProductionPage() {
     <div className="max-w-5xl space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">📊 Production</h1>
+          <h1 className="text-2xl font-bold"> Production</h1>
           <p className="mt-1 text-sm text-gray-500">Record daily KG and track worker output</p>
         </div>
         <input
@@ -130,7 +130,7 @@ export function ManagerProductionPage() {
 
       <Card>
         <CardHeader
-          title="📝 Record Today's Production"
+          title=" Record Today's Production"
           action={
             <button
               onClick={() => setShowRecordForm(!showRecordForm)}
@@ -183,9 +183,9 @@ export function ManagerProductionPage() {
       </Card>
 
       <Card>
-        <CardHeader title="📋 Today's Records" subtitle={`${records.length} workers`} />
+        <CardHeader title=" Today's Records" subtitle={`${records.length} workers`} />
         {records.length === 0 ? (
-          <EmptyState icon="📊" title="No records today" description="Record KG for each worker above." />
+          <EmptyState icon="" title="No records today" description="Record KG for each worker above." />
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-sm">
@@ -222,7 +222,7 @@ export function ManagerProductionPage() {
 
       {pendingApprovals.length > 0 && (
         <Card>
-          <CardHeader title="💳 Pending Payment Approvals" subtitle={`${pendingApprovals.length} pending`} />
+          <CardHeader title=" Pending Payment Approvals" subtitle={`${pendingApprovals.length} pending`} />
           <div className="mt-4 space-y-2">
             {pendingApprovals.map((a) => (
               <div key={a.id} className="flex items-center justify-between rounded-lg border border-gray-100 px-4 py-3">

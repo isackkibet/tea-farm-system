@@ -44,7 +44,7 @@ export function ManagerAnalyticsPage() {
     <div className="max-w-6xl space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">📊 Farm Analytics</h1>
+          <h1 className="text-2xl font-bold"> Farm Analytics</h1>
           <p className="mt-1 text-sm text-gray-500">Analytics for farms you manage</p>
         </div>
       </div>
@@ -56,7 +56,7 @@ export function ManagerAnalyticsPage() {
               className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
                 selectedFarm?.id === f.farm.id ? 'bg-tea-600 text-white' : 'bg-gray-100 text-gray-600'
               }`}>
-              🌿 {f.farm.name}
+               {f.farm.name}
             </button>
           ))}
         </div>
@@ -92,14 +92,14 @@ export function ManagerAnalyticsPage() {
                 className={`rounded-md px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
                   tab === t ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
                 }`}>
-                {t === 'overview' ? '📈 Overview' : t === 'fields' ? '🗺️ Fields' : '👷 Workers'}
+                {t === 'overview' ? ' Overview' : t === 'fields' ? ' Fields' : ' Workers'}
               </button>
             ))}
           </div>
 
           {tab === 'overview' && dash.dailyProduction.length > 0 && (
             <Card>
-              <CardHeader title="📈 Production Trend" />
+              <CardHeader title=" Production Trend" />
               <div className="mt-4" style={{ height: 300 }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={dash.dailyProduction}>
@@ -116,9 +116,9 @@ export function ManagerAnalyticsPage() {
 
           {tab === 'fields' && fieldData && (
             <Card>
-              <CardHeader title="🗺️ Field Performance" />
+              <CardHeader title=" Field Performance" />
               {fieldData.fields.length === 0 ? (
-                <EmptyState icon="🗺️" title="No field data" />
+                <EmptyState icon="" title="No field data" />
               ) : (
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full text-sm">
@@ -136,7 +136,7 @@ export function ManagerAnalyticsPage() {
                       {fieldData.fields.map((f: any) => (
                         <tr key={f.fieldId ?? 'none'} className="border-b border-gray-50">
                           <td className="py-2.5 font-medium">{f.name}</td>
-                          <td className="py-2.5 text-gray-500">{f.areaAcres ? `${f.areaAcres} ac` : '—'}</td>
+                          <td className="py-2.5 text-gray-500">{f.areaAcres ? `${f.areaAcres} ac` : '-'}</td>
                           <td className="py-2.5 font-semibold">{f.currentKg.toLocaleString()} KG</td>
                           <td className="py-2.5 text-gray-500">{f.previousKg.toLocaleString()} KG</td>
                           <td className="py-2.5">
@@ -156,7 +156,7 @@ export function ManagerAnalyticsPage() {
 
           {tab === 'workers' && workerData && (
             <Card>
-              <CardHeader title="👷 Worker Rankings" />
+              <CardHeader title=" Worker Rankings" />
               <div className="mt-4 space-y-3">
                 {workerData.rankings.map((w: any, i: number) => (
                   <div key={w.workerId} className="flex items-center gap-3 rounded-lg border border-gray-100 px-4 py-3">
@@ -180,7 +180,7 @@ export function ManagerAnalyticsPage() {
       )}
 
       {!dash && !loading && (
-        <EmptyState icon="📊" title="No data" description="Your managed farms don't have analytics data yet." />
+        <EmptyState icon="" title="No data" description="Your managed farms don't have analytics data yet." />
       )}
 
       {selectedFarm && <FarmAiChat farmId={selectedFarm.id} farmName={selectedFarm.name} />}

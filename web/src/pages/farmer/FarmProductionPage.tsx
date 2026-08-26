@@ -108,7 +108,7 @@ export function FarmProductionPage() {
                 <option value="">Select factory</option>
                 {factories.map((f) => (
                   <option key={f.id} value={f.id}>
-                    {f.name} — Pluck Sh {Number(f.pluckingPricePerKg).toFixed(0)} / Factory Sh {Number(f.factoryPricePerKg).toFixed(0)}
+                    {f.name} - Pluck Sh {Number(f.pluckingPricePerKg).toFixed(0)} / Factory Sh {Number(f.factoryPricePerKg).toFixed(0)}
                   </option>
                 ))}
               </select>
@@ -118,7 +118,7 @@ export function FarmProductionPage() {
               <select className="w-full rounded-lg border px-3 py-2 text-sm" value={selectedLorry} onChange={(e) => setSelectedLorry(e.target.value)}>
                 <option value="">Select lorry</option>
                 {lorries.map((v) => (
-                  <option key={v.id} value={v.id}>{v.registration} — {Number(v.capacityKg).toLocaleString()} KG</option>
+                  <option key={v.id} value={v.id}>{v.registration} - {Number(v.capacityKg).toLocaleString()} KG</option>
                 ))}
               </select>
             </div>
@@ -212,7 +212,7 @@ export function FarmProductionPage() {
       <Card>
         <CardHeader title="Today's Records" subtitle={`${records.length} records`} />
         {records.length === 0 ? (
-          <EmptyState icon="📊" title="No records today" description="Record KG for each worker above" />
+          <EmptyState icon="" title="No records today" description="Record KG for each worker above" />
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-sm">
@@ -233,8 +233,8 @@ export function FarmProductionPage() {
                     <td className="py-2.5">{Number(r.weightKg)} KG</td>
                     <td className="py-2.5">Sh {Number(r.payPerKg).toFixed(0)}</td>
                     <td className="py-2.5 font-bold text-tea-700">Sh {Number(r.totalPay).toLocaleString()}</td>
-                    <td className="py-2.5 text-green-600">{r.totalBonus ? `Sh ${Number(r.totalBonus).toLocaleString()}` : '—'}</td>
-                    <td className="py-2.5 text-xs text-gray-500">{r.factory?.name ?? '—'}</td>
+                    <td className="py-2.5 text-green-600">{r.totalBonus ? `Sh ${Number(r.totalBonus).toLocaleString()}` : '-'}</td>
+                    <td className="py-2.5 text-xs text-gray-500">{r.factory?.name ?? '-'}</td>
                   </tr>
                 ))}
               </tbody>

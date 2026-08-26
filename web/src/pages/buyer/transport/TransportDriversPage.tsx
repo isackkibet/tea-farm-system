@@ -106,7 +106,7 @@ export function TransportDriversPage() {
         {loading ? (
           <div className="p-8 text-center text-sm text-gray-400">Loading...</div>
         ) : drivers.length === 0 ? (
-          <EmptyState icon="👨‍✈️" title="No drivers yet" description="Add your first transport driver" action={<Button onClick={() => setShowForm(true)}>Add Driver</Button>} />
+          <EmptyState icon="" title="No drivers yet" description="Add your first transport driver" action={<Button onClick={() => setShowForm(true)}>Add Driver</Button>} />
         ) : (
           <div className="divide-y">
             {drivers.map((d) => (

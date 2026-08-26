@@ -70,7 +70,7 @@ export function BuyerExpensesPage() {
       </div>
 
       {showForm && (
-        <form onSubmit={handleCreate} className="mt-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm space-y-4">
+        <form onSubmit={handleCreate} className="mt-6 rounded-xl bg-white p-5 shadow-sm space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-sm font-medium text-gray-700">Category</label>
@@ -120,7 +120,7 @@ export function BuyerExpensesPage() {
           {data.byCategory.length > 0 && (
             <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {data.byCategory.map((c) => (
-                <div key={c.category} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                <div key={c.category} className="rounded-xl bg-white p-4 shadow-sm">
                   <p className="text-sm font-semibold text-gray-700">{c.category}</p>
                   <p className="text-lg font-bold">KSh {c.totalAmount.toLocaleString()}</p>
                   <p className="text-xs text-gray-400">{c.count} entries</p>
@@ -129,7 +129,7 @@ export function BuyerExpensesPage() {
             </div>
           )}
 
-          <div className="mt-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+          <div className="mt-6 rounded-xl bg-white p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-gray-700">Total Expenses</span>
               <span className="text-xl font-bold text-red-600">KSh {data.totals.amount.toLocaleString()}</span>
@@ -153,7 +153,7 @@ export function BuyerExpensesPage() {
                     <td className="px-4 py-3">
                       <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-700">{e.category}</span>
                     </td>
-                    <td className="px-4 py-3 text-gray-500">{e.description || '—'}</td>
+                    <td className="px-4 py-3 text-gray-500">{e.description || '-'}</td>
                     <td className="whitespace-nowrap px-4 py-3 text-right font-semibold text-red-600">KSh {Number(e.amount).toLocaleString()}</td>
                   </tr>
                 ))}

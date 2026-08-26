@@ -34,15 +34,15 @@ export function FarmerCollectionsPage() {
       </p>
 
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl bg-white p-4 shadow-sm">
           <p className="text-sm text-gray-500">Total Sold</p>
           <p className="text-2xl font-bold">{totals.weightKg} KG</p>
         </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl bg-white p-4 shadow-sm">
           <p className="text-sm text-gray-500">Total Value</p>
           <p className="text-2xl font-bold">KSh {totals.grossAmount.toLocaleString()}</p>
         </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl bg-white p-4 shadow-sm">
           <p className="text-sm text-gray-500">Pending Payment</p>
           <p className="text-2xl font-bold text-amber-600">
             {collections.filter((c) => c.paymentStatus === 'PENDING' && c.collectionStatus !== 'CANCELLED').length}

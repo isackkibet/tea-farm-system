@@ -51,7 +51,7 @@ export async function getOne(id: string, ownerId: string) {
 }
 
 export async function update(id: string, ownerId: string, input: UpdateFactoryInput) {
-  const existing = await getOne(id, ownerId);
+  await getOne(id, ownerId);
   return prisma.factory.update({ where: { id }, data: input });
 }
 

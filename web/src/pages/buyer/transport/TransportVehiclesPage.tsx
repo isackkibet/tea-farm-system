@@ -126,7 +126,7 @@ export function TransportVehiclesPage() {
         {loading ? (
           <div className="p-8 text-center text-sm text-gray-400">Loading...</div>
         ) : vehicles.length === 0 ? (
-          <EmptyState icon="🚚" title="No vehicles yet" description="Add your first lorry or transport vehicle" action={<Button onClick={() => setShowForm(true)}>Add Vehicle</Button>} />
+          <EmptyState icon="" title="No vehicles yet" description="Add your first lorry or transport vehicle" action={<Button onClick={() => setShowForm(true)}>Add Vehicle</Button>} />
         ) : (
           <div className="divide-y">
             {vehicles.map((v) => (

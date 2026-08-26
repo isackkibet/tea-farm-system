@@ -10,10 +10,10 @@ const CHANNELS: Array<{
   name: string;
   description: string;
 }> = [
-  { key: 'inAppEnabled', icon: '🔔', name: 'In-App', description: 'Notifications inside TeaLink (always recommended)' },
-  { key: 'emailEnabled', icon: '📧', name: 'Email', description: 'Sent to your account email address' },
-  { key: 'smsEnabled', icon: '📱', name: 'SMS', description: 'Text messages to your phone (uses quiet hours)' },
-  { key: 'pushEnabled', icon: '📲', name: 'Push', description: 'Browser/device push notifications' },
+  { key: 'inAppEnabled', icon: '', name: 'In-App', description: 'Notifications inside TeaLink (always recommended)' },
+  { key: 'emailEnabled', icon: '', name: 'Email', description: 'Sent to your account email address' },
+  { key: 'smsEnabled', icon: '', name: 'SMS', description: 'Text messages to your phone (uses quiet hours)' },
+  { key: 'pushEnabled', icon: '', name: 'Push', description: 'Browser/device push notifications' },
 ];
 
 const STATUS_STYLES: Record<string, string> = {
@@ -79,18 +79,18 @@ export function NotificationSettingsPage() {
   }
 
   if (!prefs) {
-    return <EmptyState icon="⚠️" title="Could not load settings" description="Please try refreshing the page." />;
+    return <EmptyState icon="" title="Could not load settings" description="Please try refreshing the page." />;
   }
 
   return (
     <div className="max-w-3xl space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">🔔 Notification Settings</h1>
+          <h1 className="text-2xl font-bold"> Notification Settings</h1>
           <p className="mt-1 text-sm text-gray-500">Choose how TeaLink reaches you</p>
         </div>
         {saving && <span className="text-xs text-gray-400">Saving...</span>}
-        {savedFlash && <span className="text-xs font-semibold text-green-600">✓ Saved</span>}
+        {savedFlash && <span className="text-xs font-semibold text-green-600"> Saved</span>}
       </div>
 
       <Card>
@@ -133,7 +133,7 @@ export function NotificationSettingsPage() {
             onChange={(e) => setQuietHour('quietStartHour', e.target.value)}
             className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
           >
-            <option value="">—</option>
+            <option value="">-</option>
             {Array.from({ length: 24 }).map((_, h) => (
               <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>
             ))}
@@ -144,7 +144,7 @@ export function NotificationSettingsPage() {
             onChange={(e) => setQuietHour('quietEndHour', e.target.value)}
             className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
           >
-            <option value="">—</option>
+            <option value="">-</option>
             {Array.from({ length: 24 }).map((_, h) => (
               <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>
             ))}
@@ -166,7 +166,7 @@ export function NotificationSettingsPage() {
           subtitle={deliveries.length > 0 ? `Last ${deliveries.length} multi-channel deliveries` : undefined}
         />
         {deliveries.length === 0 ? (
-          <EmptyState icon="📮" title="No deliveries yet" description="Multi-channel deliveries will appear here." />
+          <EmptyState icon="" title="No deliveries yet" description="Multi-channel deliveries will appear here." />
         ) : (
           <div className="mt-3 space-y-2">
             {deliveries.map((d) => (

@@ -599,7 +599,7 @@ export const farmReportService = {
   },
 };
 
-// ── Phase 6J: Transport & Lorry Tracking ──────────────────────────────────
+//  Phase 6J: Transport & Lorry Tracking 
 
 export const vehicleService = {
   list: () => api<{ vehicles: TransportVehicle[] }>('/transport/vehicles'),
@@ -712,7 +712,7 @@ export const transportService = {
   stats: () => api<TransportStats>('/transport/stats'),
 };
 
-// ── Factory Prices ────────────────────────────────────────────────────────
+//  Factory Prices 
 
 export const factoryService = {
   list: (farmId?: string) => {
@@ -737,7 +737,7 @@ export const factoryService = {
   remove: (id: string) => api<{ deleted: boolean }>(`/factories/${id}`, { method: 'DELETE' }),
 };
 
-// ── Worker Payments ───────────────────────────────────────────────────────
+//  Worker Payments 
 
 export const workerPaymentService = {
   list: (params?: { farmId?: string; workerId?: string; from?: string; to?: string }) => {
@@ -762,7 +762,7 @@ export const workerPaymentService = {
   remove: (id: string) => api<{ deleted: boolean }>(`/worker-payments/${id}`, { method: 'DELETE' }),
 };
 
-// ── Enhanced Production ───────────────────────────────────────────────────
+//  Enhanced Production 
 
 export const productionDashboardService = {
   get: (farmId: string) =>

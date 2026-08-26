@@ -64,7 +64,7 @@ export function NearbyMap({ markers, onSelect, center, loading }: NearbyMapProps
     return (
       <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-gray-300 bg-gray-50">
         <div className="text-center">
-          <span className="text-3xl">🗺️</span>
+          <span className="text-3xl"></span>
           <p className="mt-2 text-sm text-gray-500">No locations to display</p>
         </div>
       </div>
@@ -93,7 +93,7 @@ export function NearbyMap({ markers, onSelect, center, loading }: NearbyMapProps
         >
           <div className="flex flex-col items-center">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-lg text-white shadow-lg ring-4 ring-blue-200">
-              📍
+              
             </div>
             <span className="mt-1 rounded-md bg-blue-600 px-2 py-0.5 text-[10px] font-bold text-white shadow">
               YOU
@@ -138,11 +138,11 @@ export function NearbyMap({ markers, onSelect, center, loading }: NearbyMapProps
             <div className="absolute left-1/2 top-full z-40 mt-1 w-48 -translate-x-1/2 rounded-lg border border-gray-200 bg-white p-3 shadow-xl">
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-bold">{m.name}</span>
-                {m.verified && <span className="text-[10px] text-green-600">✓</span>}
+                {m.verified && <span className="text-[10px] text-green-600"></span>}
               </div>
               <p className="mt-0.5 text-xs text-gray-500">{m.subtitle}</p>
               {m.distance != null && (
-                <p className="mt-1 text-xs font-semibold text-tea-600">📍 {m.distance.toFixed(1)} km away</p>
+                <p className="mt-1 text-xs font-semibold text-tea-600"> {m.distance.toFixed(1)} km away</p>
               )}
             </div>
           )}
@@ -151,12 +151,12 @@ export function NearbyMap({ markers, onSelect, center, loading }: NearbyMapProps
 
       {/* Map label */}
       <div className="absolute right-3 top-3 rounded-lg bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-600 shadow-sm backdrop-blur">
-        🗺️ Nearby View
+         Nearby View
       </div>
 
       {/* Legend */}
       <div className="absolute bottom-3 left-3 rounded-lg bg-white/90 px-3 py-2 text-[10px] font-medium text-gray-600 shadow-sm backdrop-blur">
-        {center ? '📍 Your location' : '🗺️ Set location for nearby view'}
+        {center ? ' Your location' : ' Set location for nearby view'}
       </div>
     </div>
   );

@@ -32,7 +32,7 @@ export function FarmMap({ farm, fields = [], onFieldClick, height = '400px' }: F
       }).addTo(map);
 
       const farmIcon = L.divIcon({
-        html: '<div style="background:#059669;color:white;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:18px;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);">🌿</div>',
+        html: '<div style="background:#059669;color:white;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:18px;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>',
         className: '',
         iconSize: [32, 32],
         iconAnchor: [16, 16],
@@ -91,7 +91,7 @@ export function FarmMap({ farm, fields = [], onFieldClick, height = '400px' }: F
         style={{ height }}
       >
         <div className="text-center">
-          <p className="text-sm text-gray-500">📍 No GPS coordinates set</p>
+          <p className="text-sm text-gray-500"> No GPS coordinates set</p>
           <p className="mt-1 text-xs text-gray-400">Add coordinates to farm to see it on the map</p>
         </div>
       </div>

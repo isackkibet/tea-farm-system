@@ -35,7 +35,7 @@ export function FarmAiChat({ farmId, farmName }: { farmId: string; farmName: str
       if (messages.length === 0) {
         setMessages([{
           role: 'assistant',
-          content: `👋 Hello! I'm your **Farm AI Assistant** for **${farmName}**.\n\nAsk me anything about your farm — production, workers, fields, activities, expenses, or attendance.\n\nI understand natural language! Try:\n• "How much tea did we harvest this week?"\n• "Who are my most productive workers?"\n• "When did we last spray?"\n\nType **help** for all available questions.`,
+          content: ` Hello! I'm your **Farm AI Assistant** for **${farmName}**.\n\nAsk me anything about your farm - production, workers, fields, activities, expenses, or attendance.\n\nI understand natural language! Try:\n• "How much tea did we harvest this week?"\n• "Who are my most productive workers?"\n• "When did we last spray?"\n\nType **help** for all available questions.`,
           timestamp: new Date(),
         }]);
       }
@@ -62,7 +62,7 @@ export function FarmAiChat({ farmId, farmName }: { farmId: string; farmName: str
     } catch {
       setMessages((prev) => [...prev, {
         role: 'assistant',
-        content: '⚠️ Sorry, I encountered an error. Please try again.',
+        content: ' Sorry, I encountered an error. Please try again.',
         timestamp: new Date(),
       }]);
     } finally {

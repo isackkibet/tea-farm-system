@@ -63,7 +63,7 @@ export function FarmerManagersPage() {
 
   const permissionLabel = (key: string, val: boolean) => (
     <span className={`text-xs ${val ? 'text-tea-600 font-medium' : 'text-gray-400'}`}>
-      {val ? '✓' : '✗'} {key}
+      {val ? '' : ''} {key}
     </span>
   );
 
@@ -94,7 +94,7 @@ export function FarmerManagersPage() {
 
       {/* Invite form */}
       <Card>
-        <CardHeader title="✉️ Invite a Manager" subtitle="Managers must already have a TeaLink account" />
+        <CardHeader title=" Invite a Manager" subtitle="Managers must already have a TeaLink account" />
         <form onSubmit={handleInvite} className="mt-4 flex flex-col gap-3 sm:flex-row">
           <input
             type="email"
@@ -114,24 +114,24 @@ export function FarmerManagersPage() {
 
       {/* Manager permissions info */}
       <Card>
-        <CardHeader title="🔑 Permission Levels" />
+        <CardHeader title=" Permission Levels" />
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="rounded-lg border border-tea-100 bg-tea-50 p-4">
             <h3 className="text-sm font-semibold text-tea-800">Owner (You)</h3>
             <ul className="mt-2 space-y-1 text-xs text-tea-700">
-              <li>✓ Everything</li>
-              <li>✓ Payments & financial settings</li>
-              <li>✓ Invite/revoke managers</li>
-              <li>✓ Farm settings</li>
+              <li> Everything</li>
+              <li> Payments & financial settings</li>
+              <li> Invite/revoke managers</li>
+              <li> Farm settings</li>
             </ul>
           </div>
           <div className="rounded-lg border border-emerald-100 bg-emerald-50 p-4">
             <h3 className="text-sm font-semibold text-emerald-800">Manager</h3>
             <ul className="mt-2 space-y-1 text-xs text-emerald-700">
-              <li>✓ Workers & attendance</li>
-              <li>✓ Production recording</li>
-              <li>✓ View reports</li>
-              <li>✗ Payments & farm settings</li>
+              <li> Workers & attendance</li>
+              <li> Production recording</li>
+              <li> View reports</li>
+              <li> Payments & farm settings</li>
             </ul>
           </div>
         </div>
@@ -140,12 +140,12 @@ export function FarmerManagersPage() {
       {/* Active managers */}
       <Card>
         <CardHeader
-          title="👥 Active Managers"
+          title=" Active Managers"
           subtitle={filteredManagers.length > 0 ? `${filteredManagers.length} manager(s)` : undefined}
         />
         {filteredManagers.length === 0 && !loading && (
           <EmptyState
-            icon="🔑"
+            icon=""
             title="No managers yet"
             description="Invite a manager to help run your farm remotely."
           />

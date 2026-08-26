@@ -7,7 +7,7 @@ interface EmptyStateProps {
   action?: ReactNode;
 }
 
-export function EmptyState({ icon = '🌿', title, description, action }: EmptyStateProps) {
+export function EmptyState({ icon = '', title, description, action }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center">
       <span className="text-4xl" role="img" aria-hidden="true">{icon}</span>

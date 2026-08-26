@@ -53,9 +53,7 @@ export function RegisterPage() {
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-tea-600 text-2xl font-bold text-white">
-            T
-          </span>
+          <img src="/logo.jpg" alt="TeaLink" className="mx-auto h-12 w-12 rounded-xl object-cover" />
           <h1 className="mt-4 text-2xl font-bold">Join TeaLink</h1>
           <p className="mt-1 text-sm text-gray-500">Create your account</p>
         </div>

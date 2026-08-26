@@ -58,14 +58,14 @@ export function BuyerFarmersPage() {
           {farmers.map((f) => (
             <li
               key={f.id}
-              className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+              className="flex items-center justify-between rounded-xl bg-white p-5 shadow-sm"
             >
               <div>
                 <p className="font-semibold">
                   {f.name}
                   {f.verificationStatus === 'VERIFIED' && (
                     <span className="ml-2 rounded-full bg-tea-100 px-2 py-0.5 text-xs font-semibold text-tea-800">
-                      ✓ verified
+                       verified
                     </span>
                   )}
                 </p>

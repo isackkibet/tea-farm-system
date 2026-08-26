@@ -94,7 +94,7 @@ export function FarmerCollectionRequestsPage() {
       </div>
 
       {showForm && (
-        <form onSubmit={handleCreate} className="mt-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm space-y-4">
+        <form onSubmit={handleCreate} className="mt-6 rounded-xl bg-white p-5 shadow-sm space-y-4">
           {error && <div className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -162,7 +162,7 @@ export function FarmerCollectionRequestsPage() {
       ) : (
         <div className="mt-6 space-y-4">
           {requests.map((r) => (
-            <div key={r.id} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div key={r.id} className="rounded-xl bg-white p-5 shadow-sm">
               <div className="flex items-start justify-between">
                 <div>
                   <h3 className="font-bold text-gray-900">Buyer: {r.buyer.name}</h3>
@@ -173,7 +173,7 @@ export function FarmerCollectionRequestsPage() {
               <div className="mt-3 flex flex-wrap gap-4 text-sm text-gray-600">
                 <span>{Number(r.estimatedKg)} KG</span>
                 <span>{new Date(r.requestedDate).toLocaleDateString()}</span>
-                {r.location && <span>📍 {r.location}</span>}
+                {r.location && <span> {r.location}</span>}
               </div>
               {r.status === 'PENDING' && (
                 <button

@@ -69,7 +69,7 @@ export function BuyerCollectionRequestsPage() {
       ) : (
         <div className="mt-6 space-y-4">
           {requests.map((r) => (
-            <div key={r.id} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div key={r.id} className="rounded-xl bg-white p-5 shadow-sm">
               <div className="flex items-start justify-between">
                 <div>
                   <h3 className="font-bold text-gray-900">{r.farmer.name}</h3>
@@ -84,7 +84,7 @@ export function BuyerCollectionRequestsPage() {
               <div className="mt-3 flex flex-wrap gap-4 text-sm text-gray-600">
                 <span className="font-semibold text-tea-700">{Number(r.estimatedKg)} KG</span>
                 <span>Requested: {new Date(r.requestedDate).toLocaleDateString()}</span>
-                {r.location && <span>📍 {r.location}</span>}
+                {r.location && <span> {r.location}</span>}
               </div>
 
               {r.status === 'PENDING' && (
@@ -132,7 +132,7 @@ export function BuyerCollectionRequestsPage() {
                     to="/buyer/collections"
                     className="text-xs font-semibold text-tea-600 hover:underline"
                   >
-                    View collection records →
+                    View collection records 
                   </Link>
                 </div>
               )}

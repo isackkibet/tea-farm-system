@@ -101,25 +101,22 @@ export function FarmerDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            {greeting()}, {firstName} 👋
+            {greeting()}, {firstName}
           </h1>
-          <p className="mt-1 text-sm text-gray-500">Here's what's happening on your farm today.</p>
+          <p className="mt-1 text-sm text-gray-500">Here is what is happening on your farm.</p>
         </div>
         <Button href="/farmer/availability" size="md">
-          🍃 Declare Availability
+          Declare Availability
         </Button>
       </div>
 
-      {/* Weather widget */}
       {farm?.latitude && farm?.longitude && (
         <WeatherWidget lat={farm.latitude} lon={farm.longitude} compact />
       )}
 
-      {/* Profile incomplete banner */}
       {!loading && !profileComplete && (
         <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -129,62 +126,54 @@ export function FarmerDashboard() {
             </p>
           </div>
           <Button href="/farmer/profile" variant="secondary" size="sm" className="shrink-0">
-            Set up profile →
+            Set up profile
           </Button>
         </div>
       )}
 
-      {/* ── MY FARM Stats ── */}
-      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-        <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400">My Farm</h2>
+      <div className="rounded-xl bg-white p-4 shadow-sm">
+        <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400">Farm overview</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           <StatCard
             label="Tea Sold"
             value={`${collections.weightKg.toLocaleString()} KG`}
-            sub="Total tea sold"
-            icon={<span>🌱</span>}
+            sub="Total sold to date"
           />
           <StatCard
             label="Earnings"
             value={`KSh ${collections.grossAmount.toLocaleString()}`}
             sub="Total earned"
             accent="green"
-            icon={<span>💰</span>}
           />
           <StatCard
             label="Collections"
             value={String(collections.count)}
             sub="Total deliveries"
             accent="blue"
-            icon={<span>📦</span>}
           />
           <StatCard
             label="Rating"
-            value={rating != null ? `${rating.toFixed(1)} ⭐` : '—'}
+            value={rating != null ? `${rating.toFixed(1)}` : '--'}
             sub="Buyer ratings"
             accent="amber"
-            icon={<span>⭐</span>}
           />
           <StatCard
-            label="Tea Available"
+            label="Available"
             value={`${activeKg} KG`}
             sub="Visible to buyers"
             accent="green"
-            icon={<span>🍃</span>}
           />
         </div>
       </div>
 
-      {/* ── Two-column layout ── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Pending collection requests */}
         <Card>
           <CardHeader
-            title="📥 Collection Requests"
-            subtitle={pendingRequests.length > 0 ? `${pendingRequests.length} pending` : 'No new requests'}
+            title="Collection Requests"
+            subtitle={pendingRequests.length > 0 ? `${pendingRequests.length} waiting for response` : 'No new requests'}
             action={
               pendingRequests.length > 0 ? (
-                <Badge variant="amber">{pendingRequests.length}</Badge>
+                <Badge variant="amber">{pendingRequests.length} pending</Badge>
               ) : undefined
             }
           />
@@ -194,27 +183,26 @@ export function FarmerDashboard() {
                 <div>
                   <p className="text-sm font-medium">{req.buyer?.name ?? 'Unknown buyer'}</p>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    {Number(req.estimatedKg)} KG · {new Date(req.createdAt).toLocaleDateString()}
+                    {Number(req.estimatedKg)} KG on {new Date(req.createdAt).toLocaleDateString()}
                   </p>
                 </div>
-                <Badge variant="amber">Pending</Badge>
+                <span className="text-xs text-amber-600 font-medium">Awaiting response</span>
               </li>
             ))}
           </ul>
           {pendingRequests.length === 0 && !loading && (
-            <EmptyState icon="📥" title="No pending requests" description="When buyers request your tea, they'll appear here." />
+            <EmptyState icon="" title="No pending requests" description="When buyers request your tea, they will appear here." />
           )}
           <div className="mt-4 border-t border-gray-100 pt-4">
             <Link to="/farmer/requests" className="text-sm font-medium text-tea-600 hover:text-tea-700">
-              View all requests →
+              View all requests
             </Link>
           </div>
         </Card>
 
-        {/* Tea availability */}
         <Card>
           <CardHeader
-            title="🍃 Tea Availability"
+            title="Tea Availability"
             action={
               <Link to="/farmer/availability" className="text-xs font-medium text-tea-600 hover:text-tea-700">
                 + Declare
@@ -232,14 +220,18 @@ export function FarmerDashboard() {
                       Available {new Date(p.availableDate).toLocaleDateString()}
                     </p>
                   </div>
-                  <Badge variant={s.variant}>{s.label}</Badge>
+                  <span className={`text-xs font-medium ${
+                    s.variant === 'green' ? 'text-green-600' :
+                    s.variant === 'amber' ? 'text-amber-600' :
+                    s.variant === 'red' ? 'text-red-600' : 'text-gray-500'
+                  }`}>{s.label}</span>
                 </li>
               );
             })}
           </ul>
           {activePosts.length === 0 && !loading && (
             <EmptyState
-              icon="🌿"
+              icon=""
               title="No availability posted"
               description="Let nearby buyers know you have tea ready."
               action={<Button href="/farmer/availability" size="sm">Post availability</Button>}
@@ -248,22 +240,21 @@ export function FarmerDashboard() {
           {activePosts.length > 0 && (
             <div className="mt-4 border-t border-gray-100 pt-4">
               <Link to="/farmer/availability" className="text-sm font-medium text-tea-600 hover:text-tea-700">
-                Manage availability →
+                Manage availability
               </Link>
             </div>
           )}
         </Card>
       </div>
 
-      {/* ── Plucking Jobs + Pluckers ── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader
-            title="👷 Plucking Jobs"
+            title="Plucking Jobs"
             subtitle={jobs > 0 ? `${jobs} open` : undefined}
             action={
               <Link to="/farmer/jobs" className="text-xs font-medium text-tea-600 hover:text-tea-700">
-                Manage →
+                Manage
               </Link>
             }
           />
@@ -273,40 +264,39 @@ export function FarmerDashboard() {
           </div>
           <div className="mt-3 border-t border-gray-100 pt-3">
             <Link to="/farmer/jobs" className="text-sm font-medium text-tea-600 hover:text-tea-700">
-              Post or manage jobs →
+              Post or manage jobs
             </Link>
           </div>
         </Card>
 
         <Card>
           <CardHeader
-            title="🔍 Available Pluckers"
-            subtitle={availablePluckers > 0 ? `${availablePluckers} available` : undefined}
+            title="Available Pluckers"
+            subtitle={availablePluckers > 0 ? `${availablePluckers} near you` : undefined}
             action={
               <Link to="/farmer/pluckers" className="text-xs font-medium text-tea-600 hover:text-tea-700">
-                Browse →
+                Browse
               </Link>
             }
           />
           <div className="mt-4 text-center py-4">
             <p className="text-3xl font-bold text-blue-600">{availablePluckers}</p>
-            <p className="mt-1 text-sm text-gray-500">Pluckers near you</p>
+            <p className="mt-1 text-sm text-gray-500">Available for hire</p>
           </div>
           <div className="mt-3 border-t border-gray-100 pt-3">
             <Link to="/farmer/pluckers" className="text-sm font-medium text-tea-600 hover:text-tea-700">
-              Find pluckers for your farm →
+              Find pluckers for your farm
             </Link>
           </div>
         </Card>
       </div>
 
-      {/* ── Today's Production & Worker Payments ── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader
-            title="🏭 Today's Production"
-            subtitle={todayStats.kg > 0 ? `${todayStats.kg} KG today` : undefined}
-            action={<Link to="/farmer/production" className="text-xs font-medium text-tea-600 hover:text-tea-700">Record →</Link>}
+            title="Today's Production"
+            subtitle={todayStats.kg > 0 ? `${todayStats.kg} KG recorded` : undefined}
+            action={<Link to="/farmer/production" className="text-xs font-medium text-tea-600 hover:text-tea-700">Record</Link>}
           />
           <div className="mt-4 grid grid-cols-3 gap-3 px-4">
             <div className="text-center">
@@ -324,19 +314,19 @@ export function FarmerDashboard() {
           </div>
           <div className="mt-4 border-t border-gray-100 pt-3">
             <Link to="/farmer/production" className="text-sm font-medium text-tea-600 hover:text-tea-700">
-              View all production records →
+              View all production records
             </Link>
           </div>
         </Card>
 
         <Card>
           <CardHeader
-            title="👷 Worker Balances"
+            title="Worker Balances"
             subtitle={workerSummaries.length > 0 ? `${workerSummaries.length} workers` : undefined}
-            action={<Link to="/farmer/worker-payments" className="text-xs font-medium text-tea-600 hover:text-tea-700">Pay →</Link>}
+            action={<Link to="/farmer/worker-payments" className="text-xs font-medium text-tea-600 hover:text-tea-700">Pay</Link>}
           />
           {workerSummaries.length === 0 ? (
-            <EmptyState icon="👷" title="No workers" description="Add workers to track payments" />
+            <EmptyState icon="" title="No workers yet" description="Add workers to start tracking payments." />
           ) : (
             <ul className="divide-y">
               {workerSummaries.slice(0, 4).map((w) => (
@@ -358,33 +348,31 @@ export function FarmerDashboard() {
           {workerSummaries.length > 0 && (
             <div className="mt-3 border-t border-gray-100 pt-3">
               <Link to="/farmer/worker-payments" className="text-sm font-medium text-tea-600 hover:text-tea-700">
-                View all workers →
+                View all workers
               </Link>
             </div>
           )}
         </Card>
       </div>
 
-      {/* Quick actions */}
       <Card>
         <CardHeader title="Quick Actions" />
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
-            { to: '/farmer/production', icon: '📊', label: 'Production' },
-            { to: '/farmer/factories', icon: '🏭', label: `Factories (${factories.length})` },
-            { to: '/farmer/worker-payments', icon: '💰', label: 'Worker Payments' },
-            { to: '/farmer/farms', icon: '🌿', label: 'My Farms' },
-            { to: '/farmer/collections', icon: '📦', label: `Collections (${collections.count})` },
-            { to: '/farmer/payments', icon: '💸', label: 'My Payments' },
-            { to: '/farmer/pluckers', icon: '🔍', label: 'Find Pluckers' },
-            { to: '/farmer/jobs', icon: '🔧', label: 'Plucking Jobs' },
+            { to: '/farmer/production', label: 'Production' },
+            { to: '/farmer/factories', label: `Factories (${factories.length})` },
+            { to: '/farmer/worker-payments', label: 'Worker Payments' },
+            { to: '/farmer/farms', label: 'My Farms' },
+            { to: '/farmer/collections', label: `Collections (${collections.count})` },
+            { to: '/farmer/payments', label: 'My Payments' },
+            { to: '/farmer/pluckers', label: 'Find Pluckers' },
+            { to: '/farmer/jobs', label: 'Plucking Jobs' },
           ].map((a) => (
             <Link
               key={a.to}
               to={a.to}
-              className="flex flex-col items-center gap-1.5 rounded-xl border border-gray-100 bg-gray-50 px-3 py-4 text-center text-xs font-medium text-gray-700 transition-colors hover:border-tea-200 hover:bg-tea-50 hover:text-tea-700"
+              className="flex flex-col items-center gap-1.5 rounded-xl bg-gray-50 px-3 py-4 text-center text-xs font-medium text-gray-700 transition-colors hover:bg-tea-50 hover:text-tea-700"
             >
-              <span className="text-xl">{a.icon}</span>
               {a.label}
             </Link>
           ))}

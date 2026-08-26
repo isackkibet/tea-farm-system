@@ -126,7 +126,7 @@ export function AdminPaymentsPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-sm">{p.initiator?.name ?? 'System'}</td>
-                    <td className="px-4 py-3 text-sm">{p.recipientUser?.name ?? '—'}</td>
+                    <td className="px-4 py-3 text-sm">{p.recipientUser?.name ?? '-'}</td>
                     <td className="whitespace-nowrap px-4 py-3 text-right font-semibold">
                       KSh {Number(p.amount).toLocaleString()}
                     </td>

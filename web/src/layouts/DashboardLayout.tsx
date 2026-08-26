@@ -13,69 +13,69 @@ interface NavItem {
 
 const NAV: Record<Role, NavItem[]> = {
   FARMER: [
-    { to: '/farmer', label: 'Overview', icon: '🏡' },
-    { to: '/farmer/operations', label: 'Farm Operations', icon: '🌾' },
-    { to: '/farmer/workers', label: 'Workers', icon: '👷' },
-    { to: '/farmer/attendance', label: 'Attendance', icon: '📋' },
-    { to: '/farmer/production', label: 'Production', icon: '📊' },
-    { to: '/farmer/factories', label: 'Factory Prices', icon: '🏭' },
-    { to: '/farmer/worker-payments', label: 'Worker Payments', icon: '💰' },
-    { to: '/farmer/fields', label: 'Farm Fields', icon: '🗺️' },
-    { to: '/farmer/activities', label: 'Activities', icon: '🧪' },
-    { to: '/farmer/analytics', label: 'Analytics', icon: '📈' },
-    { to: '/farmer/profile', label: 'My Profile', icon: '👤' },
-    { to: '/farmer/farms', label: 'My Farms', icon: '🌿' },
-    { to: '/farmer/managers', label: 'Managers', icon: '🔑' },
-    { to: '/farmer/availability', label: 'Tea Availability', icon: '🍃' },
-    { to: '/farmer/requests', label: 'Requests', icon: '📥' },
-    { to: '/farmer/collections', label: 'Collections', icon: '📦' },
-    { to: '/farmer/payments', label: 'Payments', icon: '💰' },
-    { to: '/farmer/jobs', label: 'Plucking Jobs', icon: '🔧' },
-    { to: '/farmer/pluckers', label: 'Find Pluckers', icon: '🔍' },
-    { to: '/farmer/notifications', label: 'Notifications', icon: '🔔' },
+    { to: '/farmer', label: 'Overview', icon: '' },
+    { to: '/farmer/operations', label: 'Farm Operations', icon: '' },
+    { to: '/farmer/workers', label: 'Workers', icon: '' },
+    { to: '/farmer/attendance', label: 'Attendance', icon: '' },
+    { to: '/farmer/production', label: 'Production', icon: '' },
+    { to: '/farmer/factories', label: 'Factory Prices', icon: '' },
+    { to: '/farmer/worker-payments', label: 'Worker Payments', icon: '' },
+    { to: '/farmer/fields', label: 'Farm Fields', icon: '' },
+    { to: '/farmer/activities', label: 'Activities', icon: '' },
+    { to: '/farmer/analytics', label: 'Analytics', icon: '' },
+    { to: '/farmer/profile', label: 'My Profile', icon: '' },
+    { to: '/farmer/farms', label: 'My Farms', icon: '' },
+    { to: '/farmer/managers', label: 'Managers', icon: '' },
+    { to: '/farmer/availability', label: 'Tea Availability', icon: '' },
+    { to: '/farmer/requests', label: 'Requests', icon: '' },
+    { to: '/farmer/collections', label: 'Collections', icon: '' },
+    { to: '/farmer/payments', label: 'Payments', icon: '' },
+    { to: '/farmer/jobs', label: 'Plucking Jobs', icon: '' },
+    { to: '/farmer/pluckers', label: 'Find Pluckers', icon: '' },
+    { to: '/farmer/notifications', label: 'Notifications', icon: '' },
   ],
   MANAGER: [
-    { to: '/manager', label: 'Overview', icon: '🏡' },
-    { to: '/manager/farms', label: 'My Farms', icon: '🌿' },
-    { to: '/manager/workers', label: 'Workers', icon: '👷' },
-    { to: '/manager/attendance', label: 'Attendance', icon: '📋' },
-    { to: '/manager/production', label: 'Production', icon: '📊' },
-    { to: '/manager/factories', label: 'Factory Prices', icon: '🏭' },
-    { to: '/manager/worker-payments', label: 'Worker Payments', icon: '💰' },
-    { to: '/manager/analytics', label: 'Analytics', icon: '📈' },
-    { to: '/manager/invitations', label: 'Invitations', icon: '✉️' },
-    { to: '/manager/notifications', label: 'Notifications', icon: '🔔' },
+    { to: '/manager', label: 'Overview', icon: '' },
+    { to: '/manager/farms', label: 'My Farms', icon: '' },
+    { to: '/manager/workers', label: 'Workers', icon: '' },
+    { to: '/manager/attendance', label: 'Attendance', icon: '' },
+    { to: '/manager/production', label: 'Production', icon: '' },
+    { to: '/manager/factories', label: 'Factory Prices', icon: '' },
+    { to: '/manager/worker-payments', label: 'Worker Payments', icon: '' },
+    { to: '/manager/analytics', label: 'Analytics', icon: '' },
+    { to: '/manager/invitations', label: 'Invitations', icon: '' },
+    { to: '/manager/notifications', label: 'Notifications', icon: '' },
   ],
   BUYER: [
-    { to: '/buyer', label: 'Overview', icon: '🏡' },
-    { to: '/buyer/transport', label: 'Transport', icon: '🚛' },
-    { to: '/buyer/nearby-map', label: 'Nearby Map', icon: '🗺️' },
-    { to: '/buyer/find-tea', label: 'Find Tea', icon: '🌱' },
-    { to: '/buyer/farmers', label: 'Farmers', icon: '👨‍🌾' },
-    { to: '/buyer/requests', label: 'Requests', icon: '📥' },
-    { to: '/buyer/collections', label: 'Collections', icon: '📦' },
-    { to: '/buyer/stk', label: 'STK Push', icon: '📲' },
-    { to: '/buyer/payments', label: 'Payments', icon: '💰' },
-    { to: '/buyer/reports', label: 'Reports', icon: '📊' },
-    { to: '/buyer/expenses', label: 'Expenses', icon: '🧾' },
-    { to: '/buyer/notifications', label: 'Notifications', icon: '🔔' },
+    { to: '/buyer', label: 'Overview', icon: '' },
+    { to: '/buyer/transport', label: 'Transport', icon: '' },
+    { to: '/buyer/nearby-map', label: 'Nearby Map', icon: '' },
+    { to: '/buyer/find-tea', label: 'Find Tea', icon: '' },
+    { to: '/buyer/farmers', label: 'Farmers', icon: '' },
+    { to: '/buyer/requests', label: 'Requests', icon: '' },
+    { to: '/buyer/collections', label: 'Collections', icon: '' },
+    { to: '/buyer/stk', label: 'STK Push', icon: '' },
+    { to: '/buyer/payments', label: 'Payments', icon: '' },
+    { to: '/buyer/reports', label: 'Reports', icon: '' },
+    { to: '/buyer/expenses', label: 'Expenses', icon: '' },
+    { to: '/buyer/notifications', label: 'Notifications', icon: '' },
   ],
   PLUCKER: [
-    { to: '/plucker', label: 'Overview', icon: '🏡' },
-    { to: '/plucker/find-jobs', label: 'Find Jobs', icon: '🔍' },
-    { to: '/plucker/applications', label: 'Applications', icon: '📝' },
-    { to: '/plucker/profile', label: 'Profile', icon: '👤' },
-    { to: '/plucker/schedule', label: 'Schedule', icon: '📅' },
-    { to: '/plucker/earnings', label: 'Earnings', icon: '💰' },
-    { to: '/plucker/notifications', label: 'Notifications', icon: '🔔' },
+    { to: '/plucker', label: 'Overview', icon: '' },
+    { to: '/plucker/find-jobs', label: 'Find Jobs', icon: '' },
+    { to: '/plucker/applications', label: 'Applications', icon: '' },
+    { to: '/plucker/profile', label: 'Profile', icon: '' },
+    { to: '/plucker/schedule', label: 'Schedule', icon: '' },
+    { to: '/plucker/earnings', label: 'Earnings', icon: '' },
+    { to: '/plucker/notifications', label: 'Notifications', icon: '' },
   ],
   ADMIN: [
-    { to: '/admin', label: 'Overview', icon: '🏡' },
-    { to: '/admin/users', label: 'Users', icon: '👥' },
-    { to: '/admin/verifications', label: 'Verifications', icon: '✅' },
-    { to: '/admin/payments', label: 'Payments', icon: '💰' },
-    { to: '/admin/audit-logs', label: 'Audit Logs', icon: '📋' },
-    { to: '/admin/notifications', label: 'Notifications', icon: '🔔' },
+    { to: '/admin', label: 'Overview', icon: '' },
+    { to: '/admin/users', label: 'Users', icon: '' },
+    { to: '/admin/verifications', label: 'Verifications', icon: '' },
+    { to: '/admin/payments', label: 'Payments', icon: '' },
+    { to: '/admin/audit-logs', label: 'Audit Logs', icon: '' },
+    { to: '/admin/notifications', label: 'Notifications', icon: '' },
   ],
 };
 
@@ -124,9 +124,7 @@ export function DashboardLayout() {
     <>
       {/* Logo */}
       <div className="flex items-center gap-2.5 px-5 py-4">
-        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${ROLE_COLOR[user.role]} text-sm font-bold text-white`}>
-          T
-        </span>
+        <img src="/logo.jpg" alt="TeaLink" className="h-8 w-8 shrink-0 rounded-lg object-cover" />
         <div className="min-w-0">
           <p className="truncate text-sm font-bold leading-tight">TeaLink</p>
           <p className="truncate text-xs text-gray-400">{ROLE_LABEL[user.role]}</p>
@@ -170,12 +168,12 @@ export function DashboardLayout() {
 
   return (
     <div className="flex h-screen overflow-hidden bg-gray-50">
-      {/* ── Desktop sidebar ── */}
+      {/*  Desktop sidebar  */}
       <aside className="hidden w-60 shrink-0 flex-col border-r border-gray-200 bg-white lg:flex">
         {sidebarContent}
       </aside>
 
-      {/* ── Mobile sidebar overlay ── */}
+      {/*  Mobile sidebar overlay  */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-40 lg:hidden" aria-modal="true" role="dialog">
           {/* Backdrop */}
@@ -190,7 +188,7 @@ export function DashboardLayout() {
         </div>
       )}
 
-      {/* ── Main content area ── */}
+      {/*  Main content area  */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top header (visible on all sizes) */}
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-gray-200 bg-white px-4 sm:px-6">
@@ -213,7 +211,7 @@ export function DashboardLayout() {
             <span className="text-sm font-bold">TeaLink</span>
           </div>
 
-          {/* Desktop: page context placeholder — spacer */}
+          {/* Desktop: page context placeholder - spacer */}
           <div className="hidden flex-1 lg:block" />
 
           {/* Right side: notification bell + user avatar */}
@@ -230,7 +228,7 @@ export function DashboardLayout() {
         </main>
       </div>
 
-      {/* ── Mobile bottom nav ── */}
+      {/*  Mobile bottom nav  */}
       <nav
         className="pb-safe fixed inset-x-0 bottom-0 z-30 flex border-t border-gray-200 bg-white lg:hidden"
         aria-label="Mobile navigation"
