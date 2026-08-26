@@ -127,6 +127,9 @@ model User {
   sentInvitations      FarmInvitation[]    @relation("InvitationSender")
   receivedInvitations  FarmInvitation[]    @relation("InvitationRecipient")
   recordedActivities   FarmActivity[]
+  ownedVehicles        TransportVehicle[]
+  ownedDrivers         TransportDriver[]
+  createdPickups       TransportPickup[]
 
   @@map("users")
 }
@@ -201,6 +204,7 @@ model Farm {
   invitations FarmInvitation[]
   fields      FarmField[]
   activities  FarmActivity[]
+  pickups     TransportPickup[]
 
   @@map("farms")
 }
@@ -685,4 +689,139 @@ enum InvitationStatus {
   REJECTED
   EXPIRED
   CANCELLED
+}
+
+// ── Phase 6J: Transport & Lorry Tracking ──────────────────────────────────
+
+enum VehicleStatus {
+  ACTIVE
+  INACTIVE
+  MAINTENANCE
+}
+
+enum PickupStatus {
+  ASSIGNED
+  ACCEPTED
+  ON_THE_WAY
+  ARRIVED
+  LOADING
+  LOADED
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+}
+
+enum TrackingMode {
+  DRIVING
+  STATIONARY
+}
+
+model TransportVehicle {
+  id            String        @id @default(cuid())
+  ownerId       String
+  owner         User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  registration  String
+  vehicleType   String        @default("LORRY")
+  capacityKg    Decimal       @db.Decimal(10, 2)
+  companyName   String?
+  phone         String?
+  status        VehicleStatus @default(ACTIVE)
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  pickups       TransportPickup[]
+
+  @@unique([ownerId, registration])
+  @@map("transport_vehicles")
+}
+
+model TransportDriver {
+  id            String   @id @default(cuid())
+  ownerId       String
+  owner         User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name          String
+  phone         String
+  licenseNumber String?
+  companyName   String?
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  pickups       TransportPickup[]
+
+  @@unique([ownerId, phone])
+  @@map("transport_drivers")
+}
+
+model TransportPickup {
+  id              String        @id @default(cuid())
+  farmId          String
+  farm            Farm          @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  createdById     String
+  createdBy       User          @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  driverId        String?
+  driver          TransportDriver? @relation(fields: [driverId], references: [id], onDelete: SetNull)
+  vehicleId       String?
+  vehicle         TransportVehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  destination     String
+  expectedKg      Decimal       @db.Decimal(10, 2)
+  pickupDate      DateTime
+  status          PickupStatus  @default(ASSIGNED)
+  notes           String?
+  farmLatitude    Float?
+  farmLongitude   Float?
+  destLatitude    Float?
+  destLongitude   Float?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  statusLogs      TransportStatusLog[]
+  locations       TransportLocation[]
+  loadingRecord   TransportLoadingRecord?
+
+  @@map("transport_pickups")
+}
+
+model TransportStatusLog {
+  id        String       @id @default(cuid())
+  pickupId  String
+  pickup    TransportPickup @relation(fields: [pickupId], references: [id], onDelete: Cascade)
+  status    PickupStatus
+  note      String?
+  timestamp DateTime     @default(now())
+
+  @@map("transport_status_logs")
+}
+
+model TransportLocation {
+  id         String       @id @default(cuid())
+  pickupId   String
+  pickup     TransportPickup @relation(fields: [pickupId], references: [id], onDelete: Cascade)
+  latitude   Float
+  longitude  Float
+  speed      Float?
+  mode       TrackingMode @default(DRIVING)
+  recordedAt DateTime     @default(now())
+
+  @@index([pickupId, recordedAt])
+  @@map("transport_locations")
+}
+
+model TransportLoadingRecord {
+  id                String     @id @default(cuid())
+  pickupId          String     @unique
+  pickup            TransportPickup @relation(fields: [pickupId], references: [id], onDelete: Cascade)
+  expectedKg        Decimal    @db.Decimal(10, 2)
+  actualKg          Decimal?   @db.Decimal(10, 2)
+  arrivalTime       DateTime?
+  loadingStartedAt  DateTime?
+  loadingFinishedAt DateTime?
+  departureTime     DateTime?
+  deliveredAt       DateTime?
+  notes             String?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  @@map("transport_loading_records")
 }

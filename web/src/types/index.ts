@@ -350,3 +350,104 @@ export interface NotificationPreferences {
   quietStartHour: number | null;
   quietEndHour: number | null;
 }
+
+// ── Phase 6J: Transport & Lorry Tracking ──────────────────────────────────
+
+export type VehicleStatus = 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE';
+export type PickupStatusType =
+  | 'ASSIGNED' | 'ACCEPTED' | 'ON_THE_WAY' | 'ARRIVED'
+  | 'LOADING' | 'LOADED' | 'IN_TRANSIT' | 'DELIVERED' | 'CANCELLED';
+export type TrackingMode = 'DRIVING' | 'STATIONARY';
+
+export interface TransportVehicle {
+  id: string;
+  ownerId: string;
+  registration: string;
+  vehicleType: string;
+  capacityKg: string;
+  companyName: string | null;
+  phone: string | null;
+  status: VehicleStatus;
+  notes: string | null;
+  createdAt: string;
+  _count?: { pickups: number };
+}
+
+export interface TransportDriver {
+  id: string;
+  ownerId: string;
+  name: string;
+  phone: string;
+  licenseNumber: string | null;
+  companyName: string | null;
+  notes: string | null;
+  createdAt: string;
+  _count?: { pickups: number };
+  pickups?: TransportPickup[];
+}
+
+export interface TransportStatusLog {
+  id: string;
+  pickupId: string;
+  status: PickupStatusType;
+  note: string | null;
+  timestamp: string;
+}
+
+export interface TransportLocation {
+  id: string;
+  pickupId: string;
+  latitude: number;
+  longitude: number;
+  speed: number | null;
+  mode: TrackingMode;
+  recordedAt: string;
+}
+
+export interface TransportLoadingRecord {
+  id: string;
+  pickupId: string;
+  expectedKg: string;
+  actualKg: string | null;
+  arrivalTime: string | null;
+  loadingStartedAt: string | null;
+  loadingFinishedAt: string | null;
+  departureTime: string | null;
+  deliveredAt: string | null;
+  notes: string | null;
+}
+
+export interface TransportPickup {
+  id: string;
+  farmId: string;
+  createdById: string;
+  driverId: string | null;
+  vehicleId: string | null;
+  destination: string;
+  expectedKg: string;
+  pickupDate: string;
+  status: PickupStatusType;
+  notes: string | null;
+  farmLatitude: number | null;
+  farmLongitude: number | null;
+  destLatitude: number | null;
+  destLongitude: number | null;
+  createdAt: string;
+  farm?: { id: string; name: string; location?: string | null; latitude?: number | null; longitude?: number | null };
+  createdBy?: { id: string; name: string; phone?: string };
+  driver?: TransportDriver | null;
+  vehicle?: TransportVehicle | null;
+  statusLogs?: TransportStatusLog[];
+  locations?: TransportLocation[];
+  loadingRecord?: TransportLoadingRecord | null;
+  _count?: { pickups: number };
+}
+
+export interface TransportStats {
+  totalVehicles: number;
+  totalDrivers: number;
+  activePickups: number;
+  todayPickups: number;
+  completedToday: number;
+  activePickupList: TransportPickup[];
+}

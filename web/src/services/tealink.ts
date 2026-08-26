@@ -5,6 +5,8 @@ import type {
   WalletEntry, FarmWorker, Attendance, ProductionRecord, PaymentApproval,
   FarmManager, FarmInvitation, FarmField, FarmActivity, FarmActivityType,
   NotificationPreferences,
+  TransportVehicle, TransportDriver, TransportPickup, TransportStats,
+  TransportLocation, TransportLoadingRecord,
 } from '../types';
 
 export interface FarmPayload {
@@ -594,4 +596,117 @@ export const farmReportService = {
     if (to) qs.set('to', to);
     return download(`/farm-reports/full?${qs}`, `farm-report-${dateStamp()}.txt`);
   },
+};
+
+// ── Phase 6J: Transport & Lorry Tracking ──────────────────────────────────
+
+export const vehicleService = {
+  list: () => api<{ vehicles: TransportVehicle[] }>('/transport/vehicles'),
+
+  create: (payload: {
+    registration: string; vehicleType?: string; capacityKg: number;
+    companyName?: string; phone?: string; notes?: string;
+  }) =>
+    api<{ vehicle: TransportVehicle }>('/transport/vehicles', {
+      method: 'POST', body: JSON.stringify(payload),
+    }),
+
+  get: (id: string) => api<{ vehicle: TransportVehicle & { pickups: TransportPickup[] } }>(`/transport/vehicles/${id}`),
+
+  update: (id: string, payload: Partial<{
+    registration: string; vehicleType: string; capacityKg: number;
+    companyName: string; phone: string; status: string; notes: string;
+  }>) =>
+    api<{ vehicle: TransportVehicle }>(`/transport/vehicles/${id}`, {
+      method: 'PATCH', body: JSON.stringify(payload),
+    }),
+
+  remove: (id: string) => api<{ deleted: boolean }>(`/transport/vehicles/${id}`, { method: 'DELETE' }),
+};
+
+export const driverService = {
+  list: () => api<{ drivers: TransportDriver[] }>('/transport/drivers'),
+
+  create: (payload: {
+    name: string; phone: string; licenseNumber?: string;
+    companyName?: string; notes?: string;
+  }) =>
+    api<{ driver: TransportDriver }>('/transport/drivers', {
+      method: 'POST', body: JSON.stringify(payload),
+    }),
+
+  get: (id: string) =>
+    api<{ driver: TransportDriver & { pickups: TransportPickup[] } }>(`/transport/drivers/${id}`),
+
+  update: (id: string, payload: Partial<{
+    name: string; phone: string; licenseNumber: string;
+    companyName: string; notes: string;
+  }>) =>
+    api<{ driver: TransportDriver }>(`/transport/drivers/${id}`, {
+      method: 'PATCH', body: JSON.stringify(payload),
+    }),
+
+  remove: (id: string) => api<{ deleted: boolean }>(`/transport/drivers/${id}`, { method: 'DELETE' }),
+};
+
+export const pickupService = {
+  list: (params?: { status?: string; farmId?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.status) qs.set('status', params.status);
+    if (params?.farmId) qs.set('farmId', params.farmId);
+    const suffix = qs.toString() ? `?${qs}` : '';
+    return api<{ pickups: TransportPickup[] }>(`/transport/pickups${suffix}`);
+  },
+
+  create: (payload: {
+    farmId: string; driverId?: string; vehicleId?: string;
+    destination: string; expectedKg: number; pickupDate: string; notes?: string;
+  }) =>
+    api<{ pickup: TransportPickup }>('/transport/pickups', {
+      method: 'POST', body: JSON.stringify(payload),
+    }),
+
+  get: (id: string) => api<{ pickup: TransportPickup }>(`/transport/pickups/${id}`),
+
+  updateStatus: (id: string, status: string, note?: string) =>
+    api<{ pickup: TransportPickup }>(`/transport/pickups/${id}/status`, {
+      method: 'PATCH', body: JSON.stringify({ status, note }),
+    }),
+
+  assignDriver: (id: string, driverId: string, vehicleId?: string) =>
+    api<{ pickup: TransportPickup }>(`/transport/pickups/${id}/assign`, {
+      method: 'PATCH', body: JSON.stringify({ driverId, vehicleId }),
+    }),
+};
+
+export const trackingService = {
+  getLatest: (pickupId: string) =>
+    api<{ location: TransportLocation | null }>(`/transport/pickups/${pickupId}/location`),
+
+  getHistory: (pickupId: string) =>
+    api<{ locations: TransportLocation[] }>(`/transport/pickups/${pickupId}/locations`),
+
+  postLocation: (pickupId: string, payload: {
+    latitude: number; longitude: number; speed?: number; mode?: string;
+  }) =>
+    api<{ received: boolean }>(`/transport/pickups/${pickupId}/location`, {
+      method: 'POST', body: JSON.stringify(payload),
+    }),
+};
+
+export const loadingService = {
+  get: (pickupId: string) =>
+    api<{ record: TransportLoadingRecord | null }>(`/transport/pickups/${pickupId}/loading`),
+
+  upsert: (pickupId: string, payload: Partial<{
+    actualKg: number; arrivalTime: string; loadingStartedAt: string;
+    loadingFinishedAt: string; departureTime: string; deliveredAt: string; notes: string;
+  }>) =>
+    api<{ record: TransportLoadingRecord }>(`/transport/pickups/${pickupId}/loading`, {
+      method: 'PUT', body: JSON.stringify(payload),
+    }),
+};
+
+export const transportService = {
+  stats: () => api<TransportStats>('/transport/stats'),
 };

@@ -29,6 +29,7 @@ import farmAiRoutes from './modules/farm-ai/farm-ai.routes.js';
 import weatherRoutes from './modules/weather/weather.routes.js';
 import farmReportsRoutes from './modules/reports/farm-reports.routes.js';
 import eventsRoutes from './modules/events/events.routes.js';
+import transportRoutes from './modules/transport/transport.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 
 export function createApp() {
@@ -76,6 +77,7 @@ export function createApp() {
   app.use('/api/weather', weatherRoutes);
   app.use('/api/farm-reports', farmReportsRoutes);
   app.use('/api/events', eventsRoutes);
+  app.use('/api/transport', transportRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

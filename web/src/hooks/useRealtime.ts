@@ -33,6 +33,8 @@ function connect() {
   source.addEventListener('notification', forward as EventListener);
   source.addEventListener('farm:production', forward as EventListener);
   source.addEventListener('farm:attendance', forward as EventListener);
+  source.addEventListener('transport:status', forward as EventListener);
+  source.addEventListener('transport:location', forward as EventListener);
   source.addEventListener('connected', () => {
     connectedCount++;
   });

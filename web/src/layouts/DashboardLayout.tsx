@@ -44,6 +44,7 @@ const NAV: Record<Role, NavItem[]> = {
   ],
   BUYER: [
     { to: '/buyer', label: 'Overview', icon: '🏡' },
+    { to: '/buyer/transport', label: 'Transport', icon: '🚛' },
     { to: '/buyer/nearby-map', label: 'Nearby Map', icon: '🗺️' },
     { to: '/buyer/find-tea', label: 'Find Tea', icon: '🌱' },
     { to: '/buyer/farmers', label: 'Farmers', icon: '👨‍🌾' },

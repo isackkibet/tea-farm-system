@@ -55,6 +55,12 @@ import { AdminVerificationsPage } from './pages/admin/AdminVerificationsPage';
 import { AdminPaymentsPage } from './pages/admin/AdminPaymentsPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { AdminAuditLogsPage } from './pages/admin/AdminAuditLogsPage';
+import { TransportDashboard } from './pages/buyer/transport/TransportDashboard';
+import { TransportVehiclesPage } from './pages/buyer/transport/TransportVehiclesPage';
+import { TransportDriversPage } from './pages/buyer/transport/TransportDriversPage';
+import { TransportPickupsPage } from './pages/buyer/transport/TransportPickupsPage';
+import { TransportTrackingPage } from './pages/buyer/transport/TransportTrackingPage';
+import { TransportLiveMapPage } from './pages/buyer/transport/TransportLiveMapPage';
 
 /**
  * "/" — show landing page to guests; redirect logged-in users to their dashboard.
@@ -152,6 +158,12 @@ export default function App() {
           <Route path="stk" element={<BuyerStkPushPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="notifications/settings" element={<NotificationSettingsPage />} />
+          <Route path="transport" element={<TransportDashboard />} />
+          <Route path="transport/vehicles" element={<TransportVehiclesPage />} />
+          <Route path="transport/drivers" element={<TransportDriversPage />} />
+          <Route path="transport/pickups" element={<TransportPickupsPage />} />
+          <Route path="transport/tracking" element={<TransportLiveMapPage />} />
+          <Route path="transport/tracking/:id" element={<TransportTrackingPage />} />
           <Route path="*" element={<PlaceholderPage title="Buyer section" phase={4} />} />
         </Route>
 
