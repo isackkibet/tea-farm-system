@@ -19,7 +19,11 @@ export default function AppLayout() {
 
   return (
     <Stack>
-      <Stack.Screen name="index" options={{ title: 'Home' }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="pickups/[id]"
+        options={{ title: 'Pickup Detail', headerBackTitle: 'Back' }}
+      />
     </Stack>
   );
 }

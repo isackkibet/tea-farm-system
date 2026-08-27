@@ -128,7 +128,8 @@ model User {
   receivedInvitations  FarmInvitation[]    @relation("InvitationRecipient")
   recordedActivities   FarmActivity[]
   ownedVehicles        TransportVehicle[]
-  ownedDrivers         TransportDriver[]
+  ownedDrivers         TransportDriver[]    @relation("TransportDriverOwner")
+  driverProfiles       TransportDriver[]    @relation("TransportDriverUser")
   createdPickups       TransportPickup[]
 
   @@map("users")
@@ -785,7 +786,9 @@ model TransportVehicle {
 model TransportDriver {
   id            String   @id @default(cuid())
   ownerId       String
-  owner         User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner         User     @relation("TransportDriverOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  userId        String   @unique
+  user          User     @relation("TransportDriverUser", fields: [userId], references: [id], onDelete: Cascade)
   name          String
   phone         String
   licenseNumber String?

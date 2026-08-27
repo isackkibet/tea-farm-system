@@ -9,7 +9,8 @@ import React, {
 import type { ReactNode } from 'react';
 import type { User } from '../types';
 import { authService } from '../api/auth';
-import { getStoredUser, clearToken } from '../api/token-storage';
+import { getStoredUser, clearToken, clearStoredUser } from '../api/token-storage';
+import { AUTH_BYPASS } from '../config/env';
 
 interface AuthContextValue {
   user: User | null;
@@ -45,13 +46,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
-    const data = await authService.login(email, password);
-    setUser(data.user);
+    if (!AUTH_BYPASS) {
+      const data = await authService.login(email, password);
+      setUser(data.user);
+      return;
+    }
+    const localPart = (email.split('@')[0] || 'Test').replace(/[^a-zA-Z]/g, '');
+    setUser({
+      id: 'test-user',
+      name: localPart.replace(/^./, (c) => c.toUpperCase()) || 'Test',
+      email: email || 'test@tealink.co.ke',
+      phone: '0700000000',
+      role: 'BUYER',
+      status: 'ACTIVE',
+      createdAt: new Date().toISOString(),
+    });
   }, []);
 
   const logout = useCallback(async () => {
     await authService.logout();
     await clearToken();
+    await clearStoredUser();
     setUser(null);
   }, []);
 

@@ -31,7 +31,7 @@ export interface TransportPickup {
   destination: string;
   expectedKg: number;
   pickupDate: string;
-  status: string;
+  status: PickupStatus;
   notes?: string | null;
   farm: {
     id: string;
@@ -52,4 +52,65 @@ export interface TransportPickup {
     arrivalTime?: string | null;
     departureTime?: string | null;
   } | null;
+}
+
+export type PickupStatus =
+  | 'ASSIGNED'
+  | 'ACCEPTED'
+  | 'ON_THE_WAY'
+  | 'ARRIVED'
+  | 'LOADING'
+  | 'LOADED'
+  | 'IN_TRANSIT'
+  | 'DELIVERED'
+  | 'CANCELLED';
+
+export interface TransportVehicleFull {
+  id: string;
+  registration: string;
+  vehicleType?: string | null;
+  capacityKg: number;
+  status?: string;
+}
+
+export interface TransportLoadingRecord {
+  id: string;
+  pickupId: string;
+  expectedKg: number;
+  actualKg?: number | null;
+  arrivalTime?: string | null;
+  loadingStartedAt?: string | null;
+  loadingFinishedAt?: string | null;
+  departureTime?: string | null;
+  deliveredAt?: string | null;
+  notes?: string | null;
+}
+
+export interface PickupStatusLog {
+  id: string;
+  pickupId: string;
+  status: PickupStatus;
+  note?: string | null;
+  timestamp: string;
+}
+
+export interface TransportPickupDetail {
+  id: string;
+  destination: string;
+  expectedKg: number;
+  pickupDate: string;
+  status: PickupStatus;
+  notes?: string | null;
+  farmLatitude?: number | null;
+  farmLongitude?: number | null;
+  farm: {
+    id: string;
+    name: string;
+    location: string | null;
+    latitude: number | null;
+    longitude: number | null;
+  };
+  vehicle?: TransportVehicleFull | null;
+  loadingRecord?: TransportLoadingRecord | null;
+  statusLogs?: PickupStatusLog[];
 }
