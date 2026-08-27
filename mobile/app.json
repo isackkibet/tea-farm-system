@@ -17,7 +17,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.tealink.mobile"
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -27,11 +28,16 @@
       "typedRoutes": true
     },
     "extra": {
-      "apiUrl": "http://localhost:4000"
+      "apiUrl": "http://192.168.0.105:4000",
+      "router": {},
+      "eas": {
+        "projectId": "5a4a81dd-07f5-4618-8603-e4d3127d9789"
+      }
     },
     "plugins": [
       "expo-secure-store",
       "expo-router"
-    ]
+    ],
+    "owner": "isack_kibet"
   }
 }
