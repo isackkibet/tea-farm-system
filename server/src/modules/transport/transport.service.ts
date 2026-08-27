@@ -103,7 +103,15 @@ export async function createDriver(ownerId: string, input: CreateDriverInput) {
   if (existing) throw ApiError.conflict('A driver with this phone number already exists');
 
   return prisma.transportDriver.create({
-    data: { ownerId, ...input },
+    data: {
+      ownerId,
+      userId: input.userId ?? ownerId,
+      name: input.name,
+      phone: input.phone,
+      licenseNumber: input.licenseNumber,
+      companyName: input.companyName,
+      notes: input.notes,
+    },
   });
 }
 
@@ -198,9 +206,9 @@ export async function createPickup(createdById: string, input: CreatePickupInput
     data: { pickupId: pickup.id, status: 'ASSIGNED', note: 'Pickup created' },
   });
 
-  if (input.driverId) {
+  if (input.driverId && pickup.driver) {
     await createNotification({
-      userId: input.driverId,
+      userId: pickup.driver.userId,
       title: 'New pickup assigned',
       body: `Pickup at ${farm.name} for ${input.expectedKg} KG of tea. Destination: ${input.destination}`,
       type: 'TRANSPORT_PICKUP',
@@ -249,7 +257,10 @@ export async function getPickup(id: string, userId: string) {
 export async function updatePickupStatus(id: string, userId: string, input: UpdatePickupStatusInput) {
   const pickup = await prisma.transportPickup.findUnique({ where: { id } });
   if (!pickup) throw ApiError.notFound('Pickup not found');
-  if (pickup.createdById !== userId && pickup.driverId !== userId) {
+  const driver = await resolveDriverByUser(userId);
+  const isCreator = pickup.createdById === userId;
+  const isAssignedDriver = !!driver && pickup.driverId === driver.id;
+  if (!isCreator && !isAssignedDriver) {
     throw ApiError.forbidden('Access denied');
   }
 
@@ -285,9 +296,9 @@ export async function updatePickupStatus(id: string, userId: string, input: Upda
       metadata: { pickupId: id, status: input.status },
     });
   }
-  if (pickup.driverId && pickup.driverId !== userId) {
+  if (updated.driver && updated.driver.userId !== userId) {
     await createNotification({
-      userId: pickup.driverId,
+      userId: updated.driver.userId,
       title,
       body,
       type: 'TRANSPORT_STATUS',
@@ -301,10 +312,10 @@ export async function updatePickupStatus(id: string, userId: string, input: Upda
     payload: { pickupId: id, status: input.status, farmName: farm?.name },
   });
 
-  if (pickup.driverId && pickup.driverId !== userId) {
+  if (updated.driver && updated.driver.userId !== userId) {
     publish({
       type: 'transport:status',
-      userId: pickup.driverId,
+      userId: updated.driver.userId,
       payload: { pickupId: id, status: input.status, farmName: farm?.name },
     });
   }
@@ -344,7 +355,7 @@ export async function assignDriver(pickupId: string, ownerId: string, input: Ass
   });
 
   await createNotification({
-    userId: input.driverId,
+    userId: driver.userId,
     title: 'Pickup assigned to you',
     body: `You have been assigned a pickup. Check your dashboard for details.`,
     type: 'TRANSPORT_ASSIGNED',
@@ -356,9 +367,11 @@ export async function assignDriver(pickupId: string, ownerId: string, input: Ass
 
 // ── Location Tracking ─────────────────────────────────────────────────────
 
-export async function updateDriverLocation(pickupId: string, driverId: string, input: LocationUpdateInput) {
+export async function updateDriverLocation(pickupId: string, userId: string, input: LocationUpdateInput) {
+  const driver = await resolveDriverByUser(userId);
+  if (!driver) throw ApiError.forbidden('No driver profile linked to this account');
   const pickup = await prisma.transportPickup.findFirst({
-    where: { id: pickupId, driverId },
+    where: { id: pickupId, driverId: driver.id },
   });
   if (!pickup) throw ApiError.notFound('Pickup not found or not assigned to you');
 
@@ -387,10 +400,17 @@ export async function updateDriverLocation(pickupId: string, driverId: string, i
   return { received: true };
 }
 
+async function driverAccessWhere(userId: string): Promise<Prisma.TransportPickupWhereInput> {
+  const driver = await resolveDriverByUser(userId);
+  return {
+    OR: [{ createdById: userId }, driver ? { driverId: driver.id } : { driverId: null }],
+  };
+}
+
 export async function getPickupLocations(pickupId: string, userId: string) {
-  const pickup = await prisma.transportPickup.findFirst({
-    where: { id: pickupId, OR: [{ createdById: userId }, { driverId: userId }] },
-  });
+  const where = await driverAccessWhere(userId);
+  where.id = pickupId;
+  const pickup = await prisma.transportPickup.findFirst({ where });
   if (!pickup) throw ApiError.notFound('Pickup not found');
 
   return prisma.transportLocation.findMany({
@@ -400,9 +420,9 @@ export async function getPickupLocations(pickupId: string, userId: string) {
 }
 
 export async function getLatestLocation(pickupId: string, userId: string) {
-  const pickup = await prisma.transportPickup.findFirst({
-    where: { id: pickupId, OR: [{ createdById: userId }, { driverId: userId }] },
-  });
+  const where = await driverAccessWhere(userId);
+  where.id = pickupId;
+  const pickup = await prisma.transportPickup.findFirst({ where });
   if (!pickup) throw ApiError.notFound('Pickup not found');
 
   const location = await prisma.transportLocation.findFirst({
@@ -416,8 +436,10 @@ export async function getLatestLocation(pickupId: string, userId: string) {
 // ── Loading Records ───────────────────────────────────────────────────────
 
 export async function upsertLoadingRecord(pickupId: string, userId: string, input: UpdateLoadingRecordInput) {
+  const where = await driverAccessWhere(userId);
+  where.id = pickupId;
   const pickup = await prisma.transportPickup.findFirst({
-    where: { id: pickupId, OR: [{ createdById: userId }, { driverId: userId }] },
+    where,
     include: { farm: { select: { name: true } } },
   });
   if (!pickup) throw ApiError.notFound('Pickup not found');
@@ -436,9 +458,9 @@ export async function upsertLoadingRecord(pickupId: string, userId: string, inpu
 }
 
 export async function getLoadingRecord(pickupId: string, userId: string) {
-  const pickup = await prisma.transportPickup.findFirst({
-    where: { id: pickupId, OR: [{ createdById: userId }, { driverId: userId }] },
-  });
+  const where = await driverAccessWhere(userId);
+  where.id = pickupId;
+  const pickup = await prisma.transportPickup.findFirst({ where });
   if (!pickup) throw ApiError.notFound('Pickup not found');
 
   const record = await prisma.transportLoadingRecord.findUnique({
@@ -502,11 +524,19 @@ export async function getTransportStats(ownerId: string) {
   };
 }
 
+// ── Driver resolution (driverId on pickups is a TransportDriver.id) ───────
+
+async function resolveDriverByUser(userId: string): Promise<{ id: string } | null> {
+  return prisma.transportDriver.findUnique({ where: { userId }, select: { id: true } });
+}
+
 // ── Driver App Endpoints (prepared for Expo) ──────────────────────────────
 
-export async function getDriverPickups(driverId: string) {
+export async function getDriverPickups(userId: string) {
+  const driver = await resolveDriverByUser(userId);
+  if (!driver) return [];
   return prisma.transportPickup.findMany({
-    where: { driverId, status: { notIn: ['DELIVERED', 'CANCELLED'] } },
+    where: { driverId: driver.id, status: { notIn: ['DELIVERED', 'CANCELLED'] } },
     orderBy: { pickupDate: 'asc' },
     include: {
       farm: { select: { id: true, name: true, location: true, latitude: true, longitude: true } },
@@ -516,9 +546,11 @@ export async function getDriverPickups(driverId: string) {
   });
 }
 
-export async function getDriverPickupDetail(pickupId: string, driverId: string) {
+export async function getDriverPickupDetail(pickupId: string, userId: string) {
+  const driver = await resolveDriverByUser(userId);
+  if (!driver) throw ApiError.forbidden('No driver profile linked to this account');
   const pickup = await prisma.transportPickup.findFirst({
-    where: { id: pickupId, driverId },
+    where: { id: pickupId, driverId: driver.id },
     include: {
       farm: { select: { id: true, name: true, location: true, latitude: true, longitude: true } },
       vehicle: true,

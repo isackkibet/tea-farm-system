@@ -140,11 +140,78 @@ async function main() {
     });
   }
 
+  const driverUser = await upsertUser({
+    name: 'Kiprono Explorer',
+    email: 'driver@tealink.co.ke',
+    phone: '0700000005',
+    password: 'Driver123!',
+    role: 'MANAGER',
+  });
+
+  const farm = await prisma.farm.findFirst({ where: { farmerId: john.id } });
+  if (!farm) throw new Error('Farm for demo pickup not found');
+
+  const vehicle = await prisma.transportVehicle.upsert({
+    where: { ownerId_registration: { ownerId: john.id, registration: 'KDA 321X' } },
+    update: {},
+    create: {
+      ownerId: john.id,
+      registration: 'KDA 321X',
+      vehicleType: 'LORRY',
+      capacityKg: 8000,
+      companyName: 'John Transport',
+      phone: '0700000003',
+    },
+  });
+
+  const transportDriver = await prisma.transportDriver.upsert({
+    where: { ownerId_phone: { ownerId: john.id, phone: '0700000005' } },
+    update: {
+      name: 'Kiprono Explorer',
+      licenseNumber: 'DL-KER-5512',
+      companyName: 'John Transport',
+      userId: driverUser.id,
+    },
+    create: {
+      ownerId: john.id,
+      userId: driverUser.id,
+      name: 'Kiprono Explorer',
+      phone: '0700000005',
+      licenseNumber: 'DL-KER-5512',
+      companyName: 'John Transport',
+    },
+  });
+
+  const existingPickup = await prisma.transportPickup.findFirst({
+    where: { destination: 'Kapsoit Tea Factory', createdById: john.id },
+  });
+  if (!existingPickup) {
+    const pickup = await prisma.transportPickup.create({
+      data: {
+        farmId: farm.id,
+        createdById: john.id,
+        driverId: transportDriver.id,
+        vehicleId: vehicle.id,
+        destination: 'Kapsoit Tea Factory',
+        expectedKg: 4500,
+        pickupDate: new Date(Date.now() + 3 * 3600 * 1000),
+        status: 'ASSIGNED',
+        notes: 'Deliver to Kapsoit Tea Factory loading bay 3.',
+        farmLatitude: farm.latitude,
+        farmLongitude: farm.longitude,
+      },
+    });
+    await prisma.transportStatusLog.create({
+      data: { pickupId: pickup.id, status: 'ASSIGNED', note: 'Pickup created' },
+    });
+  }
+
   console.log('Seeded users:');
   console.log(`  Admin:   ${admin.email} / Admin123!`);
   console.log(`  Buyer:   ${buyer.email} / Buyer123!`);
   console.log(`  Farmer:  ${john.email} / Farmer123!`);
   console.log(`  Plucker: ${mary.email} / Plucker123!`);
+  console.log(`  Driver:  ${driverUser.email} / Driver123!`);
 
   await prisma.$disconnect();
 }

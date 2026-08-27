@@ -25,6 +25,7 @@ export const createDriverSchema = z.object({
   licenseNumber: z.string().max(50).optional(),
   companyName: z.string().max(100).optional(),
   notes: z.string().max(500).optional(),
+  userId: z.string().cuid().optional(),
 });
 
 export const updateDriverSchema = z.object({
