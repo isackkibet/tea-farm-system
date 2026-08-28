@@ -52,6 +52,34 @@ export default function TabsLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="routes"
+        options={{
+          title: 'Routes',
+          headerTitle: 'My Routes',
+          tabBarIcon: ({ focused, color, size }) => (
+            <Ionicons
+              name={icon(focused, 'git-branch', 'git-branch-outline')}
+              size={size}
+              color={color}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="settings"
+        options={{
+          title: 'Settings',
+          headerTitle: 'Settings',
+          tabBarIcon: ({ focused, color, size }) => (
+            <Ionicons
+              name={icon(focused, 'settings', 'settings-outline')}
+              size={size}
+              color={color}
+            />
+          ),
+        }}
+      />
     </Tabs>
   );
 }

@@ -365,6 +365,8 @@ export type VehicleStatus = 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE';
 export type PickupStatusType =
   | 'ASSIGNED' | 'ACCEPTED' | 'ON_THE_WAY' | 'ARRIVED'
   | 'LOADING' | 'LOADED' | 'IN_TRANSIT' | 'DELIVERED' | 'CANCELLED';
+export type RouteStatusType =
+  | 'PENDING' | 'ASSIGNED' | 'ACCEPTED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 export type TrackingMode = 'DRIVING' | 'STATIONARY';
 
 export interface TransportVehicle {
@@ -445,10 +447,36 @@ export interface TransportPickup {
   createdBy?: { id: string; name: string; phone?: string };
   driver?: TransportDriver | null;
   vehicle?: TransportVehicle | null;
+  routeId?: string | null;
+  route?: TransportRoute | null;
   statusLogs?: TransportStatusLog[];
   locations?: TransportLocation[];
   loadingRecord?: TransportLoadingRecord | null;
   _count?: { pickups: number };
+}
+
+export interface TransportRoute {
+  id: string;
+  createdById: string;
+  name: string;
+  destination: string;
+  routeDate: string;
+  driverId: string | null;
+  vehicleId: string | null;
+  status: RouteStatusType;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+  expectedKg: number;
+  loadedKg: number;
+  remainingKg: number | null;
+  capacityKg: number | null;
+  full: boolean;
+  stopsCount: number;
+  doneStops: number;
+  driver?: TransportDriver | null;
+  vehicle?: TransportVehicle | null;
+  pickups?: (TransportPickup & { farm?: { id: string; name: string; location?: string | null } })[];
 }
 
 export interface TransportStats {

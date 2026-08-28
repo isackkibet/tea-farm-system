@@ -65,6 +65,37 @@ export type PickupStatus =
   | 'DELIVERED'
   | 'CANCELLED';
 
+export type RouteStatus =
+  | 'PENDING'
+  | 'ASSIGNED'
+  | 'ACCEPTED'
+  | 'IN_PROGRESS'
+  | 'COMPLETED'
+  | 'CANCELLED';
+
+export interface TransportRoute {
+  id: string;
+  name: string;
+  destination: string;
+  routeDate: string;
+  status: RouteStatus;
+  notes?: string | null;
+  driverId: string | null;
+  expectedKg: number;
+  loadedKg: number;
+  remainingKg: number | null;
+  capacityKg: number | null;
+  full: boolean;
+  stopsCount: number;
+  doneStops: number;
+  vehicle?: {
+    id: string;
+    registration: string;
+    capacityKg: number;
+  } | null;
+  pickups?: TransportPickup[];
+}
+
 export interface TransportVehicleFull {
   id: string;
   registration: string;

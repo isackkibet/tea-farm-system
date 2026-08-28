@@ -35,11 +35,12 @@ const activeStatuses = new Set([
 ]);
 
 export default function HomeScreen() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const router = useRouter();
 
   const [pickups, setPickups] = useState<TransportPickup[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [tab, setTab] = useState<Tab>('Active');
   const [query, setQuery] = useState('');
@@ -47,8 +48,13 @@ export default function HomeScreen() {
   const firstName = user?.name?.split(' ')[0] ?? 'Driver';
 
   const load = useCallback(async () => {
-    const data = await transportService.driverPickups();
-    setPickups(data);
+    setError(null);
+    try {
+      const data = await transportService.driverPickups();
+      setPickups(data);
+    } catch (err) {
+      setError('Failed to load pickups. Check your connection and try again.');
+    }
   }, []);
 
   useEffect(() => {
@@ -115,8 +121,8 @@ export default function HomeScreen() {
           <Text style={styles.brandName}>TeaLink Driver</Text>
           <Text style={styles.brandSub}>{shortDate()}</Text>
         </View>
-        <Pressable style={styles.iconBtn} onPress={logout} hitSlop={10}>
-          <Ionicons name="log-out-outline" size={22} color={MUTED} />
+        <Pressable style={styles.iconBtn} hitSlop={10} onPress={() => router.push('/notifications')}>
+          <Ionicons name="notifications-outline" size={22} color={MUTED} />
         </Pressable>
       </View>
 
@@ -187,10 +193,21 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
+      {/* Error state */}
+      {error && !loading && (
+        <View style={styles.errorContainer}>
+          <Ionicons name="alert-circle-outline" size={48} color="#dc2626" />
+          <Text style={styles.errorText}>{error}</Text>
+          <Pressable style={styles.retryButton} onPress={load}>
+            <Text style={styles.retryButtonText}>Try Again</Text>
+          </Pressable>
+        </View>
+      )}
+
       {/* List / empty state */}
       {loading ? (
         <ActivityIndicator style={styles.listLoading} size="large" color={ACCENT} />
-      ) : visible.length === 0 ? (
+      ) : error ? null : visible.length === 0 ? (
         <View style={styles.empty}>
           <View style={styles.emptyIcon}>
             <Ionicons name="calendar-outline" size={40} color="#9db2a5" />
@@ -357,4 +374,27 @@ const styles = StyleSheet.create({
   },
   emptyTitle: { fontSize: 16, fontWeight: '700', color: INK },
   emptySub: { fontSize: 13, color: MUTED, marginTop: 4, textAlign: 'center' },
+  errorContainer: {
+    alignItems: 'center',
+    paddingVertical: 40,
+    paddingHorizontal: 24,
+  },
+  errorText: {
+    fontSize: 16,
+    color: '#dc2626',
+    textAlign: 'center',
+    marginTop: 12,
+    marginBottom: 16,
+  },
+  retryButton: {
+    backgroundColor: ACCENT,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 8,
+  },
+  retryButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
 });

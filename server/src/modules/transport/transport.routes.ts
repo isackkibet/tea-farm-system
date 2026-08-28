@@ -7,8 +7,10 @@ import {
   createPickupSchema, updatePickupStatusSchema,
   assignDriverSchema, locationUpdateSchema,
   updateLoadingRecordSchema,
+  createRouteSchema, assignRouteSchema,
 } from './transport.schemas.js';
 import * as controller from './transport.controller.js';
+import * as routesController from './transport-routes.controller.js';
 
 const router = Router();
 
@@ -47,8 +49,20 @@ router.get('/pickups/:id/locations', controller.getLocations);
 router.get('/pickups/:id/loading', controller.getLoadingRecord);
 router.put('/pickups/:id/loading', validate(updateLoadingRecordSchema), controller.upsertLoadingRecord);
 
+// ── Routes (manager groups multiple pickups) ─────────────────────────────
+router.get('/routes', routesController.listRoutes);
+router.post('/routes', validate(createRouteSchema), routesController.createRoute);
+router.get('/routes/:id', routesController.getRoute);
+router.patch('/routes/:id/assign', validate(assignRouteSchema), routesController.assignRoute);
+router.post('/routes/:id/cancel', routesController.cancelRoute);
+
 // ── Driver App (Expo-ready) ───────────────────────────────────────────────
 router.get('/driver/pickups', controller.driverPickups);
 router.get('/driver/pickups/:id', controller.driverPickupDetail);
+router.patch('/driver/pickups/:id/status', validate(updatePickupStatusSchema), controller.updatePickupStatus);
+router.post('/driver/pickups/:id/location', validate(locationUpdateSchema), controller.updateLocation);
+router.put('/driver/pickups/:id/loading', validate(updateLoadingRecordSchema), controller.upsertLoadingRecord);
+router.get('/driver/routes', routesController.driverRoutes);
+router.post('/driver/routes/:id/accept', routesController.driverAcceptRoute);
 
 export default router;

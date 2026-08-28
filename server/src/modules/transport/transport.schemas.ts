@@ -52,6 +52,7 @@ export const updatePickupStatusSchema = z.object({
     'LOADING', 'LOADED', 'IN_TRANSIT', 'DELIVERED', 'CANCELLED',
   ]),
   note: z.string().max(500).optional(),
+  actualKg: z.coerce.number().min(0).max(100000).optional(),
 });
 
 export const assignDriverSchema = z.object({
@@ -85,3 +86,30 @@ export type UpdatePickupStatusInput = z.infer<typeof updatePickupStatusSchema>;
 export type AssignDriverInput = z.infer<typeof assignDriverSchema>;
 export type LocationUpdateInput = z.infer<typeof locationUpdateSchema>;
 export type UpdateLoadingRecordInput = z.infer<typeof updateLoadingRecordSchema>;
+
+// ── Routes ────────────────────────────────────────────────────────────────
+
+export const routeStopSchema = z.object({
+  farmId: z.string().cuid(),
+  expectedKg: z.coerce.number().positive().max(100000),
+  notes: z.string().max(500).optional(),
+});
+
+export const createRouteSchema = z.object({
+  name: z.string().min(1).max(120),
+  destination: z.string().min(1).max(200),
+  routeDate: z.coerce.date(),
+  driverId: z.string().cuid().optional(),
+  vehicleId: z.string().cuid().optional(),
+  notes: z.string().max(500).optional(),
+  stops: z.array(routeStopSchema).min(1).max(50),
+});
+
+export const assignRouteSchema = z.object({
+  driverId: z.string().cuid(),
+  vehicleId: z.string().cuid().optional(),
+});
+
+export type CreateRouteInput = z.infer<typeof createRouteSchema>;
+export type AssignRouteInput = z.infer<typeof assignRouteSchema>;
+export type RouteStopInput = z.infer<typeof routeStopSchema>;

@@ -279,6 +279,22 @@ export async function updatePickupStatus(id: string, userId: string, input: Upda
     },
   });
 
+  if (input.status === 'LOADED' && input.actualKg != null) {
+    await prisma.transportLoadingRecord.upsert({
+      where: { pickupId: id },
+      update: {
+        actualKg: input.actualKg,
+        loadingFinishedAt: input.actualKg != null ? new Date() : undefined,
+      },
+      create: {
+        pickupId: id,
+        expectedKg: pickup.expectedKg,
+        actualKg: input.actualKg,
+        loadingFinishedAt: new Date(),
+      },
+    });
+  }
+
   await prisma.transportStatusLog.create({
     data: { pickupId: id, status: input.status as PickupStatus, note: input.note },
   });

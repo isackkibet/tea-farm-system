@@ -9,7 +9,7 @@ import React, {
 import type { ReactNode } from 'react';
 import type { User } from '../types';
 import { authService } from '../api/auth';
-import { getStoredUser, clearToken, clearStoredUser } from '../api/token-storage';
+import { getStoredUser, setStoredUser, clearToken, clearStoredUser } from '../api/token-storage';
 import { AUTH_BYPASS } from '../config/env';
 
 interface AuthContextValue {
@@ -18,6 +18,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  updateUser: (updates: { name?: string; phone?: string }) => Promise<User>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -70,9 +71,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
+  const updateUser = useCallback(async (updates: { name?: string; phone?: string }) => {
+    const { user: fresh } = await authService.updateMe(updates);
+    setUser(fresh);
+    await setStoredUser(fresh);
+    return fresh;
+  }, []);
+
   const value = useMemo(
-    () => ({ user, isLoading, isAuthenticated: !!user, login, logout }),
-    [user, isLoading, login, logout],
+    () => ({ user, isLoading, isAuthenticated: !!user, login, logout, updateUser }),
+    [user, isLoading, login, logout, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

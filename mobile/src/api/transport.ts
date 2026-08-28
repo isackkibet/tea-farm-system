@@ -1,5 +1,5 @@
 import { api } from './client';
-import type { TransportPickup, TransportPickupDetail } from '../types';
+import type { TransportPickup, TransportPickupDetail, PickupStatus, TransportRoute, RouteStatus } from '../types';
 
 function nowIso(): string {
   return new Date().toISOString();
@@ -121,20 +121,88 @@ function normalizeDetail(p: any): TransportPickupDetail {
 
 export const transportService = {
   async driverPickups(): Promise<TransportPickup[]> {
-    try {
-      const data = await api<{ pickups: any[] }>('/transport/driver/pickups');
-      return data.pickups.map(normalizePickup);
-    } catch {
-      return mockPickups;
-    }
+    const data = await api<{ pickups: any[] }>('/transport/driver/pickups');
+    return data.pickups.map(normalizePickup);
   },
 
   async driverPickupDetail(id: string): Promise<TransportPickupDetail> {
-    try {
-      const data = await api<{ pickup: any }>(`/transport/driver/pickups/${id}`);
-      return normalizeDetail(data.pickup);
-    } catch {
-      return mockDetail;
+    const data = await api<{ pickup: any }>(`/transport/driver/pickups/${id}`);
+    return normalizeDetail(data.pickup);
+  },
+
+  async updatePickupStatus(id: string, status: PickupStatus, note?: string, actualKg?: number): Promise<TransportPickupDetail> {
+    const data = await api<{ pickup: any }>(`/transport/driver/pickups/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status, note, actualKg }),
+    });
+    return normalizeDetail(data.pickup);
+  },
+
+  async updateLocation(
+    pickupId: string,
+    latitude: number,
+    longitude: number,
+    speed?: number,
+    mode: 'DRIVING' | 'STATIONARY' = 'DRIVING'
+  ): Promise<{ received: boolean }> {
+    return api(`/transport/driver/pickups/${pickupId}/location`, {
+      method: 'POST',
+      body: JSON.stringify({ latitude, longitude, speed, mode }),
+    });
+  },
+
+  async updateLoadingRecord(
+    pickupId: string,
+    input: {
+      actualKg?: number;
+      arrivalTime?: string;
+      loadingStartedAt?: string;
+      loadingFinishedAt?: string;
+      departureTime?: string;
+      notes?: string;
     }
+  ): Promise<{ record: any }> {
+    return api(`/transport/driver/pickups/${pickupId}/loading`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    });
+  },
+
+  async driverRoutes(): Promise<TransportRoute[]> {
+    const data = await api<{ routes: any[] }>('/transport/driver/routes');
+    return data.routes.map((r) => ({
+      ...r,
+      expectedKg: Number(r.expectedKg ?? 0),
+      loadedKg: Number(r.loadedKg ?? 0),
+      remainingKg: r.remainingKg != null ? Number(r.remainingKg) : null,
+      capacityKg: r.capacityKg != null ? Number(r.capacityKg) : null,
+      full: Boolean(r.full),
+      stopsCount: Number(r.stopsCount ?? 0),
+      doneStops: Number(r.doneStops ?? 0),
+      vehicle: r.vehicle
+        ? { id: r.vehicle.id, registration: r.vehicle.registration, capacityKg: Number(r.vehicle.capacityKg ?? 0) }
+        : r.vehicle,
+      pickups: (r.pickups ?? []).map(normalizePickup),
+    }));
+  },
+
+  async driverAcceptRoute(id: string): Promise<TransportRoute> {
+    const data = await api<{ route: any }>(`/transport/driver/routes/${id}/accept`, {
+      method: 'POST',
+    });
+    return {
+      ...data.route,
+      expectedKg: Number(data.route.expectedKg ?? 0),
+      loadedKg: Number(data.route.loadedKg ?? 0),
+      remainingKg: data.route.remainingKg != null ? Number(data.route.remainingKg) : null,
+      capacityKg: data.route.capacityKg != null ? Number(data.route.capacityKg) : null,
+      full: Boolean(data.route.full),
+      stopsCount: Number(data.route.stopsCount ?? 0),
+      doneStops: Number(data.route.doneStops ?? 0),
+      vehicle: data.route.vehicle
+        ? { id: data.route.vehicle.id, registration: data.route.vehicle.registration, capacityKg: Number(data.route.vehicle.capacityKg ?? 0) }
+        : data.route.vehicle,
+      pickups: (data.route.pickups ?? []).map(normalizePickup),
+    };
   },
 };

@@ -61,6 +61,7 @@ import { TransportDashboard } from './pages/buyer/transport/TransportDashboard';
 import { TransportVehiclesPage } from './pages/buyer/transport/TransportVehiclesPage';
 import { TransportDriversPage } from './pages/buyer/transport/TransportDriversPage';
 import { TransportPickupsPage } from './pages/buyer/transport/TransportPickupsPage';
+import { TransportRoutesPage } from './pages/buyer/transport/TransportRoutesPage';
 import { TransportTrackingPage } from './pages/buyer/transport/TransportTrackingPage';
 import { TransportLiveMapPage } from './pages/buyer/transport/TransportLiveMapPage';
 
@@ -168,6 +169,7 @@ export default function App() {
           <Route path="transport/vehicles" element={<TransportVehiclesPage />} />
           <Route path="transport/drivers" element={<TransportDriversPage />} />
           <Route path="transport/pickups" element={<TransportPickupsPage />} />
+          <Route path="transport/routes" element={<TransportRoutesPage />} />
           <Route path="transport/tracking" element={<TransportLiveMapPage />} />
           <Route path="transport/tracking/:id" element={<TransportTrackingPage />} />
           <Route path="*" element={<PlaceholderPage title="Buyer section" phase={4} />} />

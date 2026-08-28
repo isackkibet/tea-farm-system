@@ -6,6 +6,7 @@ import type {
   FarmManager, FarmInvitation, FarmField, FarmActivity, FarmActivityType,
   NotificationPreferences,
   TransportVehicle, TransportDriver, TransportPickup, TransportStats,
+  TransportRoute,
   TransportLocation, TransportLoadingRecord,
   Factory, WorkerPayment, WorkerPaymentSummary,
 } from '../types';
@@ -678,6 +679,29 @@ export const pickupService = {
     api<{ pickup: TransportPickup }>(`/transport/pickups/${id}/assign`, {
       method: 'PATCH', body: JSON.stringify({ driverId, vehicleId }),
     }),
+};
+
+export const routeService = {
+  list: () => api<{ routes: TransportRoute[] }>('/transport/routes'),
+
+  get: (id: string) => api<{ route: TransportRoute }>(`/transport/routes/${id}`),
+
+  create: (payload: {
+    name: string; destination: string; routeDate: string;
+    driverId?: string; vehicleId?: string; notes?: string;
+    stops: { farmId: string; expectedKg: number; notes?: string }[];
+  }) =>
+    api<{ route: TransportRoute }>('/transport/routes', {
+      method: 'POST', body: JSON.stringify(payload),
+    }),
+
+  assignDriver: (id: string, driverId: string, vehicleId?: string) =>
+    api<{ route: TransportRoute }>(`/transport/routes/${id}/assign`, {
+      method: 'PATCH', body: JSON.stringify({ driverId, vehicleId }),
+    }),
+
+  cancel: (id: string) =>
+    api<{ route: TransportRoute }>(`/transport/routes/${id}/cancel`, { method: 'POST' }),
 };
 
 export const trackingService = {

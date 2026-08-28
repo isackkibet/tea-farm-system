@@ -80,9 +80,14 @@ export function TransportDashboard() {
           <h1 className="text-2xl font-bold tracking-tight">Transport</h1>
           <p className="text-sm text-gray-500">Manage vehicles, drivers, and tea pickups</p>
         </div>
-        <Link to="/buyer/transport/pickups">
-          <Button>+ New Pickup</Button>
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link to="/buyer/transport/routes">
+            <Button variant="outline">Routes</Button>
+          </Link>
+          <Link to="/buyer/transport/pickups">
+            <Button>+ New Pickup</Button>
+          </Link>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

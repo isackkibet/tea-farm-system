@@ -99,38 +99,39 @@ model User {
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
-  farmerProfile        FarmerProfile?
-  buyerProfile         BuyerProfile?
-  pluckerProfile       PluckerProfile?
-  farms                Farm[]
-  teaCollectionsFarmer TeaCollection[]      @relation("CollectionFarmer")
-  teaCollectionsBuyer  TeaCollection[]      @relation("CollectionBuyer")
-  availabilityPosts    TeaAvailability[]
-  collectionRequests   CollectionRequest[]
-  paymentsInitiated    Payment[]            @relation("PaymentInitiator")
-  paymentsReceived     Payment[]            @relation("PaymentRecipientUser")
-  pluckingJobsPosted   PluckingJob[]       @relation("PluckingJobFarmer")
-  pluckingJobsBuyer    PluckingJob[]       @relation("PluckingJobBuyer")
-  jobApplications      JobApplication[]
-  ratingsGiven         Rating[]            @relation("RatingFrom")
-  ratingsReceived      Rating[]            @relation("RatingTo")
-  pluckerSchedule      PluckerSchedule[]
-  notifications        Notification[]
-  walletEntries        WalletLedger[]
-  expenses             Expense[]
+  farmerProfile           FarmerProfile?
+  buyerProfile            BuyerProfile?
+  pluckerProfile          PluckerProfile?
+  farms                   Farm[]
+  teaCollectionsFarmer    TeaCollection[]          @relation("CollectionFarmer")
+  teaCollectionsBuyer     TeaCollection[]          @relation("CollectionBuyer")
+  availabilityPosts       TeaAvailability[]
+  collectionRequests      CollectionRequest[]
+  paymentsInitiated       Payment[]                @relation("PaymentInitiator")
+  paymentsReceived        Payment[]                @relation("PaymentRecipientUser")
+  pluckingJobsPosted      PluckingJob[]            @relation("PluckingJobFarmer")
+  pluckingJobsBuyer       PluckingJob[]            @relation("PluckingJobBuyer")
+  jobApplications         JobApplication[]
+  ratingsGiven            Rating[]                 @relation("RatingFrom")
+  ratingsReceived         Rating[]                 @relation("RatingTo")
+  pluckerSchedule         PluckerSchedule[]
+  notifications           Notification[]
+  walletEntries           WalletLedger[]
+  expenses                Expense[]
   notificationPreferences NotificationPreferences?
-  auditLogs            AuditLog[]
-  teaPricesAsBuyer     TeaPrice[]          @relation("TeaPriceBuyer")
-  payoutAccount        PaymentRecipient?   @relation("PaymentRecipientProfile")
-  incomingRequests     CollectionRequest[] @relation("CollectionRequestBuyer")
-  managedFarms         FarmManager[]
-  sentInvitations      FarmInvitation[]    @relation("InvitationSender")
-  receivedInvitations  FarmInvitation[]    @relation("InvitationRecipient")
-  recordedActivities   FarmActivity[]
-  ownedVehicles        TransportVehicle[]
-  ownedDrivers         TransportDriver[]    @relation("TransportDriverOwner")
-  driverProfiles       TransportDriver[]    @relation("TransportDriverUser")
-  createdPickups       TransportPickup[]
+  auditLogs               AuditLog[]
+  teaPricesAsBuyer        TeaPrice[]               @relation("TeaPriceBuyer")
+  payoutAccount           PaymentRecipient?        @relation("PaymentRecipientProfile")
+  incomingRequests        CollectionRequest[]      @relation("CollectionRequestBuyer")
+  managedFarms            FarmManager[]
+  sentInvitations         FarmInvitation[]         @relation("InvitationSender")
+  receivedInvitations     FarmInvitation[]         @relation("InvitationRecipient")
+  recordedActivities      FarmActivity[]
+  ownedVehicles           TransportVehicle[]
+  ownedDrivers            TransportDriver[]        @relation("TransportDriverOwner")
+  driverProfiles          TransportDriver[]        @relation("TransportDriverUser")
+  createdPickups          TransportPickup[]
+  transportRoutes         TransportRoute[]
 
   @@map("users")
 }
@@ -200,34 +201,34 @@ model Farm {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  workers     FarmWorker[]
-  managers    FarmManager[]
-  invitations FarmInvitation[]
-  fields      FarmField[]
-  activities  FarmActivity[]
-  pickups     TransportPickup[]
-  factories   Factory[]
+  workers        FarmWorker[]
+  managers       FarmManager[]
+  invitations    FarmInvitation[]
+  fields         FarmField[]
+  activities     FarmActivity[]
+  pickups        TransportPickup[]
+  factories      Factory[]
   workerPayments WorkerPayment[]
 
   @@map("farms")
 }
 
 model FarmField {
-  id          String   @id @default(cuid())
-  farmId      String
-  farm        Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
-  name        String
-  areaAcres   Decimal? @db.Decimal(8, 2)
-  teaVariety  String?
-  latitude    Float?
-  longitude   Float?
-  notes       String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id         String   @id @default(cuid())
+  farmId     String
+  farm       Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  name       String
+  areaAcres  Decimal? @db.Decimal(8, 2)
+  teaVariety String?
+  latitude   Float?
+  longitude  Float?
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
-  activities     FarmActivity[]
-  productions    ProductionRecord[]
-  attendance     Attendance[]
+  activities  FarmActivity[]
+  productions ProductionRecord[]
+  attendance  Attendance[]
 
   @@map("farm_fields")
 }
@@ -245,30 +246,30 @@ enum FarmActivityType {
 }
 
 model FarmActivity {
-  id            String            @id @default(cuid())
-  farmId        String
-  farm          Farm              @relation(fields: [farmId], references: [id], onDelete: Cascade)
-  fieldId       String?
-  field         FarmField?        @relation(fields: [fieldId], references: [id], onDelete: SetNull)
-  activityType  FarmActivityType
-  description   String?
-  date          DateTime          @db.Date
-  cost          Decimal?          @db.Decimal(12, 2)
-  recordedById  String?
-  recordedBy    User?             @relation(fields: [recordedById], references: [id], onDelete: SetNull)
-  createdAt     DateTime          @default(now())
+  id           String           @id @default(cuid())
+  farmId       String
+  farm         Farm             @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  fieldId      String?
+  field        FarmField?       @relation(fields: [fieldId], references: [id], onDelete: SetNull)
+  activityType FarmActivityType
+  description  String?
+  date         DateTime         @db.Date
+  cost         Decimal?         @db.Decimal(12, 2)
+  recordedById String?
+  recordedBy   User?            @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime         @default(now())
 
-  workers       FarmActivityWorker[]
+  workers FarmActivityWorker[]
 
   @@map("farm_activities")
 }
 
 model FarmActivityWorker {
-  id          String      @id @default(cuid())
-  activityId  String
-  activity    FarmActivity @relation(fields: [activityId], references: [id], onDelete: Cascade)
-  workerId    String
-  worker      FarmWorker  @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  id         String       @id @default(cuid())
+  activityId String
+  activity   FarmActivity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  workerId   String
+  worker     FarmWorker   @relation(fields: [workerId], references: [id], onDelete: Cascade)
 
   @@unique([activityId, workerId])
   @@map("farm_activity_workers")
@@ -301,19 +302,19 @@ model TeaPrice {
 }
 
 model TeaCollection {
-  id              String           @id @default(cuid())
-  farmerId        String
-  farmer          User             @relation("CollectionFarmer", fields: [farmerId], references: [id], onDelete: Cascade)
-  buyerId         String
-  buyer           User             @relation("CollectionBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
-  collectionDate  DateTime         @default(now())
-  weightKg        Decimal          @db.Decimal(10, 2)
-  pricePerKg      Decimal          @db.Decimal(10, 2)
-  grossAmount     Decimal          @db.Decimal(12, 2)
-  paymentStatus   PaymentStatus    @default(PENDING)
+  id               String           @id @default(cuid())
+  farmerId         String
+  farmer           User             @relation("CollectionFarmer", fields: [farmerId], references: [id], onDelete: Cascade)
+  buyerId          String
+  buyer            User             @relation("CollectionBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  collectionDate   DateTime         @default(now())
+  weightKg         Decimal          @db.Decimal(10, 2)
+  pricePerKg       Decimal          @db.Decimal(10, 2)
+  grossAmount      Decimal          @db.Decimal(12, 2)
+  paymentStatus    PaymentStatus    @default(PENDING)
   collectionStatus CollectionStatus @default(RECORDED)
-  notes           String?
-  createdAt       DateTime         @default(now())
+  notes            String?
+  createdAt        DateTime         @default(now())
 
   payments Payment[]
 
@@ -321,17 +322,17 @@ model TeaCollection {
 }
 
 model CollectionRequest {
-  id           String                 @id @default(cuid())
-  farmerId     String
-  farmer       User                   @relation(fields: [farmerId], references: [id], onDelete: Cascade)
-  buyerId      String
-  buyer        User                   @relation("CollectionRequestBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
-  estimatedKg  Decimal                @db.Decimal(10, 2)
+  id            String                  @id @default(cuid())
+  farmerId      String
+  farmer        User                    @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  buyerId       String
+  buyer         User                    @relation("CollectionRequestBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  estimatedKg   Decimal                 @db.Decimal(10, 2)
   requestedDate DateTime
-  status       CollectionRequestStatus @default(PENDING)
-  location     String?
-  createdAt    DateTime               @default(now())
-  updatedAt    DateTime               @updatedAt
+  status        CollectionRequestStatus @default(PENDING)
+  location      String?
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
 
   @@map("collection_requests")
 }
@@ -350,23 +351,23 @@ model PaymentRecipient {
 }
 
 model Payment {
-  id                String          @id @default(cuid())
+  id                String           @id @default(cuid())
   initiatorId       String
-  initiator         User            @relation("PaymentInitiator", fields: [initiatorId], references: [id])
+  initiator         User             @relation("PaymentInitiator", fields: [initiatorId], references: [id])
   recipientUserId   String?
-  recipientUser     User?           @relation("PaymentRecipientUser", fields: [recipientUserId], references: [id])
+  recipientUser     User?            @relation("PaymentRecipientUser", fields: [recipientUserId], references: [id])
   teaCollectionId   String?
-  teaCollection     TeaCollection?  @relation(fields: [teaCollectionId], references: [id], onDelete: SetNull)
+  teaCollection     TeaCollection?   @relation(fields: [teaCollectionId], references: [id], onDelete: SetNull)
   direction         PaymentDirection
-  amount            Decimal         @db.Decimal(12, 2)
-  currency          String          @default("KES")
+  amount            Decimal          @db.Decimal(12, 2)
+  currency          String           @default("KES")
   method            PaymentMethod
   provider          PaymentProvider
-  providerReference String          @unique
+  providerReference String           @unique
   purpose           String?
-  status            PaymentStatus   @default(PENDING)
+  status            PaymentStatus    @default(PENDING)
   failureReason     String?
-  initiatedAt       DateTime        @default(now())
+  initiatedAt       DateTime         @default(now())
   completedAt       DateTime?
 
   transactions PaymentTransaction[]
@@ -387,24 +388,24 @@ model PaymentTransaction {
 }
 
 model PluckingJob {
-  id             String    @id @default(cuid())
-  farmerId       String
-  farmer         User      @relation("PluckingJobFarmer", fields: [farmerId], references: [id], onDelete: Cascade)
-  buyerId        String?
-  buyer          User?     @relation("PluckingJobBuyer", fields: [buyerId], references: [id], onDelete: SetNull)
-  title          String
-  description    String?
-  farmName       String
-  location       String
-  latitude       Float?
-  longitude      Float?
-  workersNeeded  Int
-  expectedDate   DateTime
-  estimatedKg    Decimal?  @db.Decimal(10, 2)
-  payPerKg       Decimal   @db.Decimal(10, 2)
-  status         JobStatus @default(OPEN)
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  id            String    @id @default(cuid())
+  farmerId      String
+  farmer        User      @relation("PluckingJobFarmer", fields: [farmerId], references: [id], onDelete: Cascade)
+  buyerId       String?
+  buyer         User?     @relation("PluckingJobBuyer", fields: [buyerId], references: [id], onDelete: SetNull)
+  title         String
+  description   String?
+  farmName      String
+  location      String
+  latitude      Float?
+  longitude     Float?
+  workersNeeded Int
+  expectedDate  DateTime
+  estimatedKg   Decimal?  @db.Decimal(10, 2)
+  payPerKg      Decimal   @db.Decimal(10, 2)
+  status        JobStatus @default(OPEN)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   applications JobApplication[]
 
@@ -412,15 +413,15 @@ model PluckingJob {
 }
 
 model JobApplication {
-  id         String            @id @default(cuid())
-  jobId      String
-  job        PluckingJob       @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  pluckerId  String
-  plucker    User              @relation(fields: [pluckerId], references: [id], onDelete: Cascade)
-  message    String?
-  status     ApplicationStatus @default(PENDING)
-  appliedAt  DateTime          @default(now())
-  decidedAt  DateTime?
+  id        String            @id @default(cuid())
+  jobId     String
+  job       PluckingJob       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  pluckerId String
+  plucker   User              @relation(fields: [pluckerId], references: [id], onDelete: Cascade)
+  message   String?
+  status    ApplicationStatus @default(PENDING)
+  appliedAt DateTime          @default(now())
+  decidedAt DateTime?
 
   @@unique([jobId, pluckerId])
   @@map("job_applications")
@@ -457,15 +458,15 @@ model PluckerSchedule {
 }
 
 model Notification {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title     String
-  body      String
-  type      String?
-  read      Boolean  @default(false)
-  metadata  Json?
-  createdAt DateTime @default(now())
+  id         String                 @id @default(cuid())
+  userId     String
+  user       User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String
+  body       String
+  type       String?
+  read       Boolean                @default(false)
+  metadata   Json?
+  createdAt  DateTime               @default(now())
   deliveries NotificationDelivery[]
 
   @@index([userId, read])
@@ -488,28 +489,28 @@ model NotificationPreferences {
 }
 
 model NotificationDelivery {
-  id             String   @id @default(cuid())
+  id             String       @id @default(cuid())
   notificationId String
   notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
   channel        String
   status         String
   detail         String?
-  createdAt      DateTime @default(now())
+  createdAt      DateTime     @default(now())
 
   @@index([notificationId])
   @@map("notification_deliveries")
 }
 
 model WalletLedger {
-  id           String         @id @default(cuid())
+  id           String          @id @default(cuid())
   userId       String
-  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   direction    LedgerDirection
-  amount       Decimal        @db.Decimal(12, 2)
+  amount       Decimal         @db.Decimal(12, 2)
   reference    String?
   description  String?
-  balanceAfter Decimal?       @db.Decimal(12, 2)
-  createdAt    DateTime       @default(now())
+  balanceAfter Decimal?        @db.Decimal(12, 2)
+  createdAt    DateTime        @default(now())
 
   @@index([userId, createdAt])
   @@map("wallet_ledger")
@@ -563,18 +564,18 @@ enum PaymentApprovalStatus {
 }
 
 model FarmWorker {
-  id            String       @id @default(cuid())
-  farmId        String
-  farm          Farm         @relation(fields: [farmId], references: [id], onDelete: Cascade)
-  name          String
-  phone         String?
-  role          String       @default("PLUCKER")
-  payPerKg      Decimal      @db.Decimal(8, 2) @default(0)
-  dailyRate     Decimal?     @db.Decimal(8, 2)
-  status        WorkerStatus @default(ACTIVE)
-  joinedAt      DateTime     @default(now())
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  id        String       @id @default(cuid())
+  farmId    String
+  farm      Farm         @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String?
+  role      String       @default("PLUCKER")
+  payPerKg  Decimal      @default(0) @db.Decimal(8, 2)
+  dailyRate Decimal?     @db.Decimal(8, 2)
+  status    WorkerStatus @default(ACTIVE)
+  joinedAt  DateTime     @default(now())
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
 
   attendance       Attendance[]
   productions      ProductionRecord[]
@@ -586,145 +587,145 @@ model FarmWorker {
 }
 
 model Attendance {
-  id            String           @id @default(cuid())
-  workerId      String
-  worker        FarmWorker       @relation(fields: [workerId], references: [id], onDelete: Cascade)
-  fieldId       String?
-  field         FarmField?       @relation(fields: [fieldId], references: [id], onDelete: SetNull)
-  date          DateTime         @db.Date
-  status        AttendanceStatus @default(PRESENT)
-  checkInTime   DateTime?
-  checkOutTime  DateTime?
-  hoursWorked   Decimal?         @db.Decimal(4, 2)
-  checkInLat    Float?
-  checkInLng    Float?
-  checkOutLat   Float?
-  checkOutLng   Float?
-  distanceM     Float?
-  notes         String?
-  createdAt     DateTime         @default(now())
+  id           String           @id @default(cuid())
+  workerId     String
+  worker       FarmWorker       @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  fieldId      String?
+  field        FarmField?       @relation(fields: [fieldId], references: [id], onDelete: SetNull)
+  date         DateTime         @db.Date
+  status       AttendanceStatus @default(PRESENT)
+  checkInTime  DateTime?
+  checkOutTime DateTime?
+  hoursWorked  Decimal?         @db.Decimal(4, 2)
+  checkInLat   Float?
+  checkInLng   Float?
+  checkOutLat  Float?
+  checkOutLng  Float?
+  distanceM    Float?
+  notes        String?
+  createdAt    DateTime         @default(now())
 
   @@unique([workerId, date])
   @@map("attendance")
 }
 
 model ProductionRecord {
-  id            String   @id @default(cuid())
-  workerId      String
-  worker        FarmWorker @relation(fields: [workerId], references: [id], onDelete: Cascade)
-  fieldId       String?
-  field         FarmField? @relation(fields: [fieldId], references: [id], onDelete: SetNull)
-  factoryId     String?
-  factory       Factory?  @relation(fields: [factoryId], references: [id], onDelete: SetNull)
-  lorryId       String?
-  lorry         TransportVehicle? @relation(fields: [lorryId], references: [id], onDelete: SetNull)
-  date          DateTime @db.Date
-  weightKg      Decimal  @db.Decimal(10, 2)
-  payPerKg      Decimal  @db.Decimal(8, 2)
-  factoryPricePerKg Decimal? @db.Decimal(8, 2)
-  bonusPerKg    Decimal? @db.Decimal(8, 2)
-  totalPay      Decimal  @db.Decimal(12, 2)
-  totalBonus    Decimal? @db.Decimal(12, 2)
-  destination   String?
-  notes         String?
-  recordedBy    String?
-  createdAt     DateTime @default(now())
+  id                String            @id @default(cuid())
+  workerId          String
+  worker            FarmWorker        @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  fieldId           String?
+  field             FarmField?        @relation(fields: [fieldId], references: [id], onDelete: SetNull)
+  factoryId         String?
+  factory           Factory?          @relation(fields: [factoryId], references: [id], onDelete: SetNull)
+  lorryId           String?
+  lorry             TransportVehicle? @relation(fields: [lorryId], references: [id], onDelete: SetNull)
+  date              DateTime          @db.Date
+  weightKg          Decimal           @db.Decimal(10, 2)
+  payPerKg          Decimal           @db.Decimal(8, 2)
+  factoryPricePerKg Decimal?          @db.Decimal(8, 2)
+  bonusPerKg        Decimal?          @db.Decimal(8, 2)
+  totalPay          Decimal           @db.Decimal(12, 2)
+  totalBonus        Decimal?          @db.Decimal(12, 2)
+  destination       String?
+  notes             String?
+  recordedBy        String?
+  createdAt         DateTime          @default(now())
 
   @@map("production_records")
 }
 
 model PaymentApproval {
-  id            String                @id @default(cuid())
-  workerId      String
-  worker        FarmWorker            @relation(fields: [workerId], references: [id], onDelete: Cascade)
-  amount        Decimal               @db.Decimal(12, 2)
-  period        String?
-  status        PaymentApprovalStatus @default(PENDING)
-  approvedBy    String?
-  approvedAt    DateTime?
-  paidAt        DateTime?
-  notes         String?
-  createdAt     DateTime               @default(now())
-  updatedAt     DateTime               @updatedAt
+  id         String                @id @default(cuid())
+  workerId   String
+  worker     FarmWorker            @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  amount     Decimal               @db.Decimal(12, 2)
+  period     String?
+  status     PaymentApprovalStatus @default(PENDING)
+  approvedBy String?
+  approvedAt DateTime?
+  paidAt     DateTime?
+  notes      String?
+  createdAt  DateTime              @default(now())
+  updatedAt  DateTime              @updatedAt
 
   @@map("payment_approvals")
 }
 
 model Factory {
-  id              String   @id @default(cuid())
-  farmId          String
-  farm            Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
-  name            String
-  location        String?
-  pluckingPricePerKg Decimal @db.Decimal(8, 2)
-  factoryPricePerKg  Decimal @db.Decimal(8, 2)
-  notes           String?
-  active          Boolean  @default(true)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id                 String   @id @default(cuid())
+  farmId             String
+  farm               Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  name               String
+  location           String?
+  pluckingPricePerKg Decimal  @db.Decimal(8, 2)
+  factoryPricePerKg  Decimal  @db.Decimal(8, 2)
+  notes              String?
+  active             Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
-  productions     ProductionRecord[]
+  productions ProductionRecord[]
 
   @@map("factories")
 }
 
 model WorkerPayment {
-  id            String   @id @default(cuid())
-  workerId      String
-  worker        FarmWorker @relation(fields: [workerId], references: [id], onDelete: Cascade)
-  farmId        String
-  farm          Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
-  amount        Decimal  @db.Decimal(12, 2)
-  bonus         Decimal  @db.Decimal(12, 2) @default(0)
-  period        String?
-  description   String?
-  paidAt        DateTime @default(now())
-  recordedBy    String?
-  createdAt     DateTime @default(now())
+  id          String     @id @default(cuid())
+  workerId    String
+  worker      FarmWorker @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  farmId      String
+  farm        Farm       @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  amount      Decimal    @db.Decimal(12, 2)
+  bonus       Decimal    @default(0) @db.Decimal(12, 2)
+  period      String?
+  description String?
+  paidAt      DateTime   @default(now())
+  recordedBy  String?
+  createdAt   DateTime   @default(now())
 
   @@map("worker_payments")
 }
 
 model FarmManager {
-  id            String   @id @default(cuid())
-  farmId        String
-  farm          Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
-  userId        String
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  canManageWorkers     Boolean @default(true)
-  canManageAttendance  Boolean @default(true)
-  canManageProduction  Boolean @default(true)
-  canViewReports       Boolean @default(true)
-  canManagePayments    Boolean @default(false)
-  canManageSettings    Boolean @default(false)
-  canInviteManagers    Boolean @default(false)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id                  String   @id @default(cuid())
+  farmId              String
+  farm                Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  userId              String
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  canManageWorkers    Boolean  @default(true)
+  canManageAttendance Boolean  @default(true)
+  canManageProduction Boolean  @default(true)
+  canViewReports      Boolean  @default(true)
+  canManagePayments   Boolean  @default(false)
+  canManageSettings   Boolean  @default(false)
+  canInviteManagers   Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
   @@unique([farmId, userId])
   @@map("farm_managers")
 }
 
 model FarmInvitation {
-  id            String   @id @default(cuid())
-  farmId        String
-  farm          Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
-  senderId      String
-  sender        User     @relation("InvitationSender", fields: [senderId], references: [id], onDelete: Cascade)
-  recipientId   String?
-  recipient     User?    @relation("InvitationRecipient", fields: [recipientId], references: [id], onDelete: SetNull)
-  recipientEmail String
-  status        InvitationStatus @default(PENDING)
-  canManageWorkers     Boolean @default(true)
-  canManageAttendance  Boolean @default(true)
-  canManageProduction  Boolean @default(true)
-  canViewReports       Boolean @default(true)
-  canManagePayments    Boolean @default(false)
-  canManageSettings    Boolean @default(false)
-  canInviteManagers    Boolean @default(false)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  expiresAt     DateTime
+  id                  String           @id @default(cuid())
+  farmId              String
+  farm                Farm             @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  senderId            String
+  sender              User             @relation("InvitationSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId         String?
+  recipient           User?            @relation("InvitationRecipient", fields: [recipientId], references: [id], onDelete: SetNull)
+  recipientEmail      String
+  status              InvitationStatus @default(PENDING)
+  canManageWorkers    Boolean          @default(true)
+  canManageAttendance Boolean          @default(true)
+  canManageProduction Boolean          @default(true)
+  canViewReports      Boolean          @default(true)
+  canManagePayments   Boolean          @default(false)
+  canManageSettings   Boolean          @default(false)
+  canInviteManagers   Boolean          @default(false)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  expiresAt           DateTime
 
   @@map("farm_invitations")
 }
@@ -762,22 +763,55 @@ enum TrackingMode {
   STATIONARY
 }
 
-model TransportVehicle {
-  id            String        @id @default(cuid())
-  ownerId       String
-  owner         User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  registration  String
-  vehicleType   String        @default("LORRY")
-  capacityKg    Decimal       @db.Decimal(10, 2)
-  companyName   String?
-  phone         String?
-  status        VehicleStatus @default(ACTIVE)
-  notes         String?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+enum RouteStatus {
+  PENDING
+  ASSIGNED
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
 
-  pickups       TransportPickup[]
-  productions   ProductionRecord[]
+model TransportRoute {
+  id          String            @id @default(cuid())
+  createdById String
+  createdBy   User              @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  name        String
+  destination String
+  routeDate   DateTime
+  driverId    String?
+  driver      TransportDriver?  @relation("RouteDriver", fields: [driverId], references: [id], onDelete: SetNull)
+  vehicleId   String?
+  vehicle     TransportVehicle? @relation("RouteVehicle", fields: [vehicleId], references: [id], onDelete: SetNull)
+  status      RouteStatus       @default(PENDING)
+  notes       String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  pickups TransportPickup[]
+
+  @@index([driverId])
+  @@index([createdById])
+  @@map("transport_routes")
+}
+
+model TransportVehicle {
+  id           String        @id @default(cuid())
+  ownerId      String
+  owner        User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  registration String
+  vehicleType  String        @default("LORRY")
+  capacityKg   Decimal       @db.Decimal(10, 2)
+  companyName  String?
+  phone        String?
+  status       VehicleStatus @default(ACTIVE)
+  notes        String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  pickups     TransportPickup[]
+  routes      TransportRoute[]   @relation("RouteVehicle")
+  productions ProductionRecord[]
 
   @@unique([ownerId, registration])
   @@map("transport_vehicles")
@@ -797,80 +831,83 @@ model TransportDriver {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  pickups       TransportPickup[]
+  pickups TransportPickup[]
+  routes  TransportRoute[]  @relation("RouteDriver")
 
   @@unique([ownerId, phone])
   @@map("transport_drivers")
 }
 
 model TransportPickup {
-  id              String        @id @default(cuid())
-  farmId          String
-  farm            Farm          @relation(fields: [farmId], references: [id], onDelete: Cascade)
-  createdById     String
-  createdBy       User          @relation(fields: [createdById], references: [id], onDelete: Cascade)
-  driverId        String?
-  driver          TransportDriver? @relation(fields: [driverId], references: [id], onDelete: SetNull)
-  vehicleId       String?
-  vehicle         TransportVehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
-  destination     String
-  expectedKg      Decimal       @db.Decimal(10, 2)
-  pickupDate      DateTime
-  status          PickupStatus  @default(ASSIGNED)
-  notes           String?
-  farmLatitude    Float?
-  farmLongitude   Float?
-  destLatitude    Float?
-  destLongitude   Float?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  id            String            @id @default(cuid())
+  farmId        String
+  farm          Farm              @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  createdById   String
+  createdBy     User              @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  driverId      String?
+  driver        TransportDriver?  @relation(fields: [driverId], references: [id], onDelete: SetNull)
+  vehicleId     String?
+  vehicle       TransportVehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  routeId       String?
+  route         TransportRoute?   @relation(fields: [routeId], references: [id], onDelete: SetNull)
+  destination   String
+  expectedKg    Decimal           @db.Decimal(10, 2)
+  pickupDate    DateTime
+  status        PickupStatus      @default(ASSIGNED)
+  notes         String?
+  farmLatitude  Float?
+  farmLongitude Float?
+  destLatitude  Float?
+  destLongitude Float?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
 
-  statusLogs      TransportStatusLog[]
-  locations       TransportLocation[]
-  loadingRecord   TransportLoadingRecord?
+  statusLogs    TransportStatusLog[]
+  locations     TransportLocation[]
+  loadingRecord TransportLoadingRecord?
 
   @@map("transport_pickups")
 }
 
 model TransportStatusLog {
-  id        String       @id @default(cuid())
+  id        String          @id @default(cuid())
   pickupId  String
   pickup    TransportPickup @relation(fields: [pickupId], references: [id], onDelete: Cascade)
   status    PickupStatus
   note      String?
-  timestamp DateTime     @default(now())
+  timestamp DateTime        @default(now())
 
   @@map("transport_status_logs")
 }
 
 model TransportLocation {
-  id         String       @id @default(cuid())
+  id         String          @id @default(cuid())
   pickupId   String
   pickup     TransportPickup @relation(fields: [pickupId], references: [id], onDelete: Cascade)
   latitude   Float
   longitude  Float
   speed      Float?
-  mode       TrackingMode @default(DRIVING)
-  recordedAt DateTime     @default(now())
+  mode       TrackingMode    @default(DRIVING)
+  recordedAt DateTime        @default(now())
 
   @@index([pickupId, recordedAt])
   @@map("transport_locations")
 }
 
 model TransportLoadingRecord {
-  id                String     @id @default(cuid())
-  pickupId          String     @unique
+  id                String          @id @default(cuid())
+  pickupId          String          @unique
   pickup            TransportPickup @relation(fields: [pickupId], references: [id], onDelete: Cascade)
-  expectedKg        Decimal    @db.Decimal(10, 2)
-  actualKg          Decimal?   @db.Decimal(10, 2)
+  expectedKg        Decimal         @db.Decimal(10, 2)
+  actualKg          Decimal?        @db.Decimal(10, 2)
   arrivalTime       DateTime?
   loadingStartedAt  DateTime?
   loadingFinishedAt DateTime?
   departureTime     DateTime?
   deliveredAt       DateTime?
   notes             String?
-  createdAt         DateTime   @default(now())
-  updatedAt         DateTime   @updatedAt
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
 
   @@map("transport_loading_records")
 }

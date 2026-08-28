@@ -24,6 +24,34 @@ export default function AppLayout() {
         name="pickups/[id]"
         options={{ title: 'Pickup Detail', headerBackTitle: 'Back' }}
       />
+      <Stack.Screen
+        name="edit-profile"
+        options={{ title: 'Edit Profile', headerBackTitle: 'Back' }}
+      />
+      <Stack.Screen
+        name="notifications"
+        options={{ title: 'Notifications', headerBackTitle: 'Back' }}
+      />
+      <Stack.Screen
+        name="about"
+        options={{ title: 'About TeaLink', headerBackTitle: 'Back' }}
+      />
+      <Stack.Screen
+        name="appearance"
+        options={{ title: 'Appearance', headerBackTitle: 'Back' }}
+      />
+      <Stack.Screen
+        name="language"
+        options={{ title: 'Language', headerBackTitle: 'Back' }}
+      />
+      <Stack.Screen
+        name="security"
+        options={{ title: 'Security', headerBackTitle: 'Back' }}
+      />
+      <Stack.Screen
+        name="notification-prefs"
+        options={{ title: 'Notification Settings', headerBackTitle: 'Back' }}
+      />
     </Stack>
   );
 }
