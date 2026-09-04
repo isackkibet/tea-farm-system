@@ -12,7 +12,9 @@
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "TeaLink needs your location to track delivery progress and show your position on the live map.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "TeaLink needs your location to track delivery progress even when the app is in background.",
-        "UIBackgroundModes": ["location"]
+        "UIBackgroundModes": [
+          "location"
+        ]
       }
     },
     "android": {
@@ -49,7 +51,8 @@
     "plugins": [
       "expo-secure-store",
       "expo-router",
-      "expo-location"
+      "expo-location",
+      "expo-status-bar"
     ],
     "owner": "isack_kibet"
   }
